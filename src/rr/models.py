@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-import scipy.sparse as sp
 
 from rr.samples import BEHAVIORS
 
@@ -46,23 +45,6 @@ def rank_long(row, item, score, n_rows: int, width: int):
     items[row[keep], rank[keep]] = item[keep]
     scores[row[keep], rank[keep]] = score[keep]
     return items, scores
-
-
-def topn_csr(matrix: sp.csr_matrix, n: int) -> sp.csr_matrix:
-    """Keep the n largest entries of every row of a CSR matrix (ties: lower column first)."""
-    m = sp.csr_matrix(matrix)
-    m.sum_duplicates()
-    rows = np.repeat(np.arange(m.shape[0]), np.diff(m.indptr))
-    order = np.lexsort((m.indices, -m.data, rows))
-    start = np.repeat(m.indptr[:-1], np.diff(m.indptr))
-    rank = np.arange(len(order)) - start
-    keep = order[rank < n]
-    return sp.csr_matrix((m.data[keep], (rows[keep], m.indices[keep])), shape=m.shape)
-
-
-def csr_to_ranked(m: sp.csr_matrix, col_items: np.ndarray, width: int):
-    rows = np.repeat(np.arange(m.shape[0]), np.diff(m.indptr))
-    return rank_long(rows, col_items[m.indices], m.data, m.shape[0], width)
 
 
 class ItemIndex:

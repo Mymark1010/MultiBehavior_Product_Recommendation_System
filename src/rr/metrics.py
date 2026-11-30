@@ -110,6 +110,9 @@ def evaluate(topk, queries: pd.DataFrame, targets: pd.DataFrame, ks=KS) -> dict:
     against those targets only: new / repeat (``target_is_repeat``) and addtocart-or-transaction /
     view-only (``has_strong_behavior``, when present).
 
+    When ``queries`` has ``target_equals_last_group`` (notebook 04) the report also splits the queries into
+    ``same_as_last_group`` (the target set is exactly the last prefix group) and ``other_queries``.
+
     queries: rows aligned with ``topk``; needs ``query_id, prefix_len_groups``.
     targets: needs ``query_id, itemid, target_is_repeat``.
     """
@@ -122,6 +125,11 @@ def evaluate(topk, queries: pd.DataFrame, targets: pd.DataFrame, ks=KS) -> dict:
         part = base[base["prefix_bin"] == label]
         if len(part):
             report["by_prefix_len"][label] = summarize(part, ks)
+    if "target_equals_last_group" in queries:
+        same = queries["target_equals_last_group"].to_numpy(dtype=bool)
+        for name, mask in [("same_as_last_group", same), ("other_queries", ~same)]:
+            if mask.any():
+                report[name] = summarize(base[mask], ks)
     subsets = [("new_targets", "target_is_repeat", False), ("repeat_targets", "target_is_repeat", True),
                ("strong_behavior_targets", "has_strong_behavior", True),
                ("view_only_targets", "has_strong_behavior", False)]
@@ -150,7 +158,9 @@ def bootstrap_ci(values, n_resamples: int = 1000, seed: int = 0, level: float = 
 def paired_bootstrap(a, b, n_resamples: int = 1000, seed: int = 0, level: float = 0.95) -> dict:
     """Paired percentile bootstrap of mean(a - b) over the same resampled queries.
 
-    ``p_not_better`` is the share of resamples with mean difference <= 0 (one-sided).
+    ``p_not_better`` is the share of resamples with mean difference <= 0 (one-sided). ``mde_80`` is the
+    smallest true difference this sample would detect with 80% power at a two-sided 5% level
+    (2.8 x bootstrap standard error): a smaller difference means "not enough data", not "no effect".
     """
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     if a.shape != b.shape:
@@ -163,4 +173,5 @@ def paired_bootstrap(a, b, n_resamples: int = 1000, seed: int = 0, level: float 
     alpha = (1 - level) / 2
     return {"mean_diff": float(diff.mean()), "low": float(np.quantile(means, alpha)),
             "high": float(np.quantile(means, 1 - alpha)), "p_not_better": float((means <= 0).mean()),
+            "mde_80": float(2.8 * means.std(ddof=1)), "n": int(len(diff)),
             "n_resamples": n_resamples, "seed": seed}

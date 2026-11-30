@@ -106,3 +106,48 @@ def asof_property(keys: pd.DataFrame, history: pd.DataFrame, prop: str, time_col
     merged = merged.set_index("index").reindex(keys.index)
     return pd.DataFrame({f"{prop}_asof": merged["value"].astype("string"),
                          f"{prop}_asof_ms": merged["timestamp"].astype("Int64")}, index=keys.index)
+
+
+def flag_same_as_last(queries: pd.DataFrame, targets: pd.DataFrame, events: pd.DataFrame) -> np.ndarray:
+    """True where the target item set is exactly the item set of the last prefix group (aligned with queries)."""
+    ev = events[["session_id", "group_index", "itemid"]].drop_duplicates()
+    last = queries[["query_id", "session_id", "prefix_len_groups"]].merge(
+        ev, left_on=["session_id", "prefix_len_groups"], right_on=["session_id", "group_index"])[["query_id", "itemid"]]
+    tgt = targets[["query_id", "itemid"]].drop_duplicates()
+    q = queries["query_id"]
+    n_last = q.map(last.groupby("query_id").size()).fillna(0).to_numpy()
+    n_tgt = q.map(tgt.groupby("query_id").size()).fillna(0).to_numpy()
+    n_both = q.map(last.merge(tgt, on=["query_id", "itemid"]).groupby("query_id").size()).fillna(0).to_numpy()
+    return (n_last == n_tgt) & (n_both == n_tgt) & (n_tgt > 0)
+
+
+def carted_not_bought(prefix: pd.DataFrame) -> pd.DataFrame:
+    """Items added to cart and not bought within each prefix, most recent first (then itemid).
+
+    prefix: :func:`prefix_events` (``query_id, itemid, event, distance``). Returns ``query_id, itemid, distance``
+    where ``distance`` is that of the latest addtocart.
+    """
+    event = prefix["event"].astype(str)
+    cart = prefix[event == "addtocart"].groupby(["query_id", "itemid"], as_index=False)["distance"].min()
+    bought = prefix.loc[event == "transaction", ["query_id", "itemid"]].drop_duplicates().assign(bought=True)
+    out = cart.merge(bought, on=["query_id", "itemid"], how="left")
+    out = out[out["bought"].isna()].drop(columns="bought")
+    return out.sort_values(["query_id", "distance", "itemid"]).reset_index(drop=True)
+
+
+def rest_of_session_targets(queries: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
+    """Purchase-intent targets: every item added to cart or bought after the query, in the same session.
+
+    One row per (query, item) with ``target_is_repeat`` (item already in the prefix) and
+    ``has_strong_behavior`` (always True). Queries without such an item have no row.
+    """
+    ev = events[["session_id", "group_index", "itemid", "event"]]
+    first_seen = ev.groupby(["session_id", "itemid"], observed=True)["group_index"].min().rename("first_group_index")
+    strong = ev[ev["event"].astype(str) != "view"][["session_id", "group_index", "itemid"]].drop_duplicates()
+    m = queries[["query_id", "session_id", "prefix_len_groups"]].merge(strong, on="session_id")
+    m = m[m["group_index"] > m["prefix_len_groups"]]
+    m = m.drop_duplicates(["query_id", "itemid"]).join(first_seen, on=["session_id", "itemid"])
+    m["target_is_repeat"] = m["first_group_index"] <= m["prefix_len_groups"]
+    m["has_strong_behavior"] = True
+    out = m[["query_id", "itemid", "target_is_repeat", "has_strong_behavior"]]
+    return out.sort_values(["query_id", "itemid"]).reset_index(drop=True)

@@ -59,6 +59,20 @@ def test_from_frames():
     assert main.eligible(np.array([5, 6]), np.array([1, 1])).tolist() == [True, False]  # known_at still applies
 
 
+def test_from_protocol_follows_the_flag():
+    vocab = pd.DataFrame({"itemid": [5, 6]})
+    catalog = pd.DataFrame({"itemid": [5, 6], "known_at_train_ms": [1, 2]})
+    history = pd.DataFrame({"itemid": [5], "timestamp": [0], "property": ["available"], "value": ["0"]})
+    on = CandidateFilter.from_protocol({"candidates": {"use_availability": True}}, vocab, catalog, history,
+                                       "known_at_train_ms")
+    off = CandidateFilter.from_protocol({"candidates": {"use_availability": False}}, vocab, catalog, history,
+                                        "known_at_train_ms")
+    assert on.eligible(np.array([5, 6]), np.array([10, 10])).tolist() == [False, True]
+    assert off.eligible(np.array([5, 6]), np.array([10, 10])).tolist() == [True, True]
+    with pytest.raises(ValueError):
+        CandidateFilter.from_protocol({"candidates": {}}, vocab, catalog, history, "known_at_train_ms")
+
+
 def test_chunking_is_transparent(flt):
     rng = np.random.default_rng(0)
     candidates = rng.choice([10, 20, 30, 40, 99, -1], size=(50, 4))

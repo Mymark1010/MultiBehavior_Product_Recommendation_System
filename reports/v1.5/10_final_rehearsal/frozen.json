@@ -1,0 +1,161 @@
+{
+  "split": "validation",
+  "files": {
+    "configs/protocol.json": {
+      "bytes": 17729,
+      "sha256": "2e7084ed173d78c39b41fdecb29f9f6fad68c082ddebb8762ba663def41518ae"
+    },
+    "reports/v1.5/05_popularity.json": {
+      "bytes": 47870,
+      "sha256": "6dac4281786af467b69827d68ef824878a72a9b8e9b1f87bf3c5f5f0e46affd6"
+    },
+    "reports/v1.5/06_knn.json": {
+      "bytes": 212490,
+      "sha256": "a876c682db31881ebe6717c6871572b8605d5e7d47b07a7803dde469f990394f"
+    },
+    "reports/v1.5/07_gru_tuning.json": {
+      "bytes": 41513,
+      "sha256": "b3d1361ece5ad28183771367ca075cc076b4aeb4b6ad81d33ffb05acaceb6aab"
+    },
+    "reports/v1.5/08_gru_seeds/metrics.json": {
+      "bytes": 56011,
+      "sha256": "c5e06dbd327c22c68618f673ba59571748d336ee4b993d4149903e12e9f303f2"
+    },
+    "reports/v1.5/09_reranker/metrics.json": {
+      "bytes": 141835,
+      "sha256": "e5aa6abdc42f4f7abaea224146a71c1d08cf207611926434afc8208c9a9f5c65"
+    },
+    "models/v1.5/reranker/next_no_behavior_s2026.txt": {
+      "bytes": 1018527,
+      "sha256": "28f2fdd2836a7cdc818233be79bc2a9c5c5ac104c2ff6e3973d73e7672c9081e"
+    },
+    "models/v1.5/reranker/next_no_behavior_s2027.txt": {
+      "bytes": 1373568,
+      "sha256": "bbeeb0c73347f51e9126fd89ce2d0e10094191a299b78d1ede36556c7283373b"
+    },
+    "models/v1.5/reranker/next_no_behavior_s2028.txt": {
+      "bytes": 1192757,
+      "sha256": "d2cc6a7161865c2996b0c7cc45a19bedfe2cde67a173016bb8d49a193af37d08"
+    },
+    "models/v1.5/reranker/next_behavior_features_s2026.txt": {
+      "bytes": 1033828,
+      "sha256": "eed4be0b424be39a2e7b8276b1431eb272453b9dc53f6e7a018632f6b5f8af0a"
+    },
+    "models/v1.5/reranker/next_behavior_features_s2027.txt": {
+      "bytes": 1293761,
+      "sha256": "44a43778b09d587929d79af80dc6c2536972490d637a87b8dd0b5838417cce9f"
+    },
+    "models/v1.5/reranker/next_behavior_features_s2028.txt": {
+      "bytes": 1371372,
+      "sha256": "71d63bdf737d765f5b4aa65451f613456d75961272caf234c4cd9ab5df4d4df0"
+    },
+    "models/v1.5/reranker/next_full_s2026.txt": {
+      "bytes": 1223496,
+      "sha256": "31a25c70dc8bf3e7bbaf2eee1684656815c97681e06433474614f0ef815ba782"
+    },
+    "models/v1.5/reranker/demo_fold0.txt": {
+      "bytes": 1150175,
+      "sha256": "d1897465b6f6668a4fcecabd74bb22c7d03260e1245079f36cc77a9feee15a58"
+    },
+    "models/v1.5/reranker/demo_fold1.txt": {
+      "bytes": 1284129,
+      "sha256": "64088b3acb6c06f630337d3bf18f5ecae033a7a4889c6ceba68af5c49a6df777"
+    },
+    "models/v1.5/reranker/next_full_s2027.txt": {
+      "bytes": 1230213,
+      "sha256": "4a723b858a3676478c8f884f62aaecd13611efe78f631022c3b82f7c35f3dc74"
+    },
+    "models/v1.5/reranker/next_full_s2028.txt": {
+      "bytes": 1145649,
+      "sha256": "da48107437aa4aa9c0efa4f6bb0e5840aa4caf86ffeb6cb26d92608070604be1"
+    },
+    "models/v1.5/reranker/strong_no_behavior_s2026.txt": {
+      "bytes": 307736,
+      "sha256": "950fa5d857abaa73c74637e0a85945105f538ee8d048233a0ef637915e9cbd48"
+    },
+    "models/v1.5/reranker/strong_no_behavior_s2027.txt": {
+      "bytes": 363221,
+      "sha256": "8dad8ef82cc6aa21902a294bf982907fedeecbfa7536dfd583459bffd8e67fde"
+    },
+    "models/v1.5/reranker/strong_no_behavior_s2028.txt": {
+      "bytes": 557658,
+      "sha256": "f3cbd87b27f7bb50f5f0ef8d52d924c53d4f9ba592331f94ad38355582396a30"
+    },
+    "models/v1.5/reranker/strong_behavior_features_s2026.txt": {
+      "bytes": 212808,
+      "sha256": "94db83efbfedcf9c83244129d6cf5da3a4446f8c95b1e682ddebcc0ad9d3bf26"
+    },
+    "models/v1.5/reranker/strong_behavior_features_s2027.txt": {
+      "bytes": 303429,
+      "sha256": "2e78ce187941a8b7cfe1693de852b35e6ae713446c976a8af76077179ac607a2"
+    },
+    "models/v1.5/reranker/strong_behavior_features_s2028.txt": {
+      "bytes": 485555,
+      "sha256": "405e25a498edc2a0f1a526c2cca634b2667b3f2ffa8ac97acb7024ee1763e501"
+    },
+    "models/v1.5/reranker/strong_full_s2026.txt": {
+      "bytes": 457522,
+      "sha256": "432d7fd9974c3e39fa7a989b45daf18dca213745742d46cc66ee4eb20b4b302f"
+    },
+    "models/v1.5/reranker/strong_full_s2027.txt": {
+      "bytes": 219708,
+      "sha256": "2624277fb34267f1558e769871218aa2fb022a8654d15aa7608376d2c4254cbf"
+    },
+    "models/v1.5/reranker/strong_full_s2028.txt": {
+      "bytes": 380339,
+      "sha256": "295b77b1506d1145f1cae60190d32377ed5f026242526ae588dd8b947e1e04a4"
+    },
+    "models/v1.5/reranker/strong_rest_no_behavior_s2026.txt": {
+      "bytes": 149267,
+      "sha256": "7cc6ecf0f0e26e720badf4c25413940f17406d30b06a8cba131546e69396a94f"
+    },
+    "models/v1.5/reranker/strong_rest_no_behavior_s2027.txt": {
+      "bytes": 72743,
+      "sha256": "1e5d6fa698a36a7f1fb5d93ea37cf1893de2bbd9d191fa47c7cbea1d5f704604"
+    },
+    "models/v1.5/reranker/strong_rest_no_behavior_s2028.txt": {
+      "bytes": 448501,
+      "sha256": "f85b69b1595c5884549bc9d8db2071112443c239a9a974e147c52f5d46c2da92"
+    },
+    "models/v1.5/reranker/strong_rest_behavior_features_s2026.txt": {
+      "bytes": 672788,
+      "sha256": "0450d03c71847f6ebc4d91b82f682bef25a2065ed29dd5b936c56e15e4bd9adf"
+    },
+    "models/v1.5/reranker/strong_rest_behavior_features_s2027.txt": {
+      "bytes": 567144,
+      "sha256": "0a8943bcf78fe9e65f93c15c68fd64642d3d6ffd69edfe1b31768b6901f6d42e"
+    },
+    "models/v1.5/reranker/strong_rest_behavior_features_s2028.txt": {
+      "bytes": 292147,
+      "sha256": "920968ff4766864429e3816b0eb54b6d5ac3739bbe95f73371ea7833c8bb0766"
+    },
+    "models/v1.5/reranker/strong_rest_full_s2026.txt": {
+      "bytes": 433240,
+      "sha256": "bec3d97e60b150051f15f5ab9543aad8e6057be5a0e766aa0acdef5fdb648dbb"
+    },
+    "models/v1.5/reranker/strong_rest_full_s2027.txt": {
+      "bytes": 496685,
+      "sha256": "2be0c5d31bb7c7da9918118c82ce8b0d0c206a9bcc545623e5ce676d9ee17e07"
+    },
+    "models/v1.5/reranker/strong_rest_full_s2028.txt": {
+      "bytes": 609364,
+      "sha256": "ac52f6591fb5c196dcd1d32b10e9387d787d600aaed92f148246fb8e50ca7264"
+    },
+    "models/v1.5/gru4rec_item/model.pt": {
+      "bytes": 192837781,
+      "sha256": "720a17f44bdb2c9905fe571120ed25785cf01339a79e5628cf28a84ab2054757"
+    },
+    "models/v1.5/gru4rec_item/config.json": {
+      "bytes": 377,
+      "sha256": "8b484a59bb8b29610ec74ddb64edeb89190425d07bbbff1994067217d094a0ff"
+    },
+    "models/v1.5/gru4rec/model.pt": {
+      "bytes": 192840657,
+      "sha256": "d03ff848383423705c91eb31d84690222f27a35e36d03b9765c35a9131d7eb48"
+    },
+    "models/v1.5/gru4rec/config.json": {
+      "bytes": 376,
+      "sha256": "845042dc9205f61da79005ddd0fddfa09969fdfd2f30fcc929a60bd90da54575"
+    }
+  }
+}

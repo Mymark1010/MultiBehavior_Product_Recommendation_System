@@ -4,10 +4,11 @@ An item is a candidate for a query at time t when (configs/protocol.json -> cand
 
 1. it is in the vocabulary of the fitting data (train, or train+validation);
 2. ``known_at_ms <= t`` (first event in the fitting data or first property record);
-3. only in the ``availability_variant`` (protocol v1.2.0: secondary report): the latest
-   ``available`` update with ``timestamp <= t`` is not 0 (unknown is kept).
+3. when ``candidates.use_availability`` is true in the protocol (v1.4.0: on for every evaluation and
+   the demo): the latest ``available`` update with ``timestamp <= t`` is not 0 (unknown is kept).
 
-The same filter applies to model candidates and to fallback items.
+The same filter applies to model candidates and to fallback items. Build it with
+:meth:`CandidateFilter.from_protocol` so that evaluation and demo always share one rule.
 """
 from __future__ import annotations
 
@@ -51,6 +52,20 @@ class CandidateFilter:
         avail = history[history["property"].astype(str) == "available"]
         return cls(items, known.to_numpy(dtype=np.int64), avail["itemid"].to_numpy(),
                    avail["timestamp"].to_numpy(), avail["value"].astype(str).astype(int).to_numpy(), use_availability)
+
+    @classmethod
+    def from_protocol(cls, protocol: dict, vocab: pd.DataFrame, catalog: pd.DataFrame, history: pd.DataFrame,
+                      known_at_column: str):
+        """:meth:`from_frames` with the availability rule read from ``protocol["candidates"]["use_availability"]``.
+
+        Every notebook and the demo build their filter here, so offline scores and what the demo shows
+        follow the same rule. A protocol without the key is refused (older than v1.4.0).
+        """
+        candidates = protocol["candidates"]
+        if "use_availability" not in candidates:
+            raise ValueError("protocol.candidates thiếu use_availability (cần protocol >= 1.4.0).")
+        return cls.from_frames(vocab, catalog, history, known_at_column,
+                               use_availability=bool(candidates["use_availability"]))
 
     def _positions(self, itemids):
         itemids = np.asarray(itemids, dtype=np.int64)
@@ -117,7 +132,7 @@ FALLBACK_WINDOW = 64  # fallback items examined per pass; rows already full stop
 
 
 def finalize_topk(candidates, times, candidate_filter: CandidateFilter, fallback_items,
-                  k: int = 20, candidate_scores=None, fallback_scores=None, chunk: int = 20000):
+                  k: int = 20, candidate_scores=None, fallback_scores=None, chunk: int = 20000, exclude=None):
     """Chunked wrapper of :func:`finalize_topk_block` (same arguments and results).
 
     ``fallback_items`` must already be cut to the protocol's ``fallback_top_n``; the chunk size is
@@ -132,7 +147,8 @@ def finalize_topk(candidates, times, candidate_filter: CandidateFilter, fallback
         sl = slice(start, start + chunk)
         parts.append(finalize_topk_block(
             candidates[sl], times[sl], candidate_filter, fallback_items, k,
-            None if candidate_scores is None else np.asarray(candidate_scores)[sl], fallback_scores))
+            None if candidate_scores is None else np.asarray(candidate_scores)[sl], fallback_scores,
+            None if exclude is None else np.asarray(exclude, dtype=np.int64)[sl]))
     if not parts:
         return (np.empty((0, k), np.int64), np.empty((0, k)), np.empty((0, k), bool))
     return tuple(np.concatenate([p[i] for p in parts]) for i in range(3))
@@ -148,13 +164,32 @@ def _row_member(values, row_sets):
     return np.isin(np.arange(n)[:, None] * width + values, keys) & (values != PAD_ITEM)
 
 
+def item_sets(pairs: pd.DataFrame, query_ids) -> np.ndarray:
+    """Distinct items of each query as a -1 padded matrix aligned with ``query_ids``.
+
+    pairs: long frame with ``query_id, itemid`` (e.g. prefix events). Used as ``exclude`` in
+    :func:`finalize_topk`.
+    """
+    query_ids = np.asarray(query_ids)
+    p = pairs[["query_id", "itemid"]].drop_duplicates()
+    row = pd.Series(np.arange(len(query_ids)), index=query_ids).reindex(p["query_id"].to_numpy()).to_numpy(dtype=float)
+    keep = ~np.isnan(row)
+    row, items = row[keep].astype(np.int64), p["itemid"].to_numpy(dtype=np.int64)[keep]
+    col = pd.Series(row).groupby(row).cumcount().to_numpy()
+    out = np.full((len(query_ids), int(col.max()) + 1 if len(col) else 0), PAD_ITEM, dtype=np.int64)
+    out[row, col] = items
+    return out
+
+
 def finalize_topk_block(candidates, times, candidate_filter: CandidateFilter, fallback_items,
-                        k: int = 20, candidate_scores=None, fallback_scores=None):
+                        k: int = 20, candidate_scores=None, fallback_scores=None, exclude=None):
     """Filter ranked model candidates, de-duplicate, cut at k, then fill with eligible fallback items.
 
     candidates: int64 [n, N] original item IDs ranked best-first (-1 padding allowed).
     times: query time (ms) per row.
     fallback_items: 1-D ranked item IDs (Popularity of the fitting data).
+    exclude: optional int64 [n, m] (-1 padded) of items never shown for that row, neither from the model
+    nor from the fallback (e.g. items already in the session, see :func:`item_sets`).
     Returns (topk [n, k], scores [n, k], is_fallback [n, k]).
     """
     candidates = np.asarray(candidates, dtype=np.int64)
@@ -167,6 +202,7 @@ def finalize_topk_block(candidates, times, candidate_filter: CandidateFilter, fa
     if candidates.shape[1]:
         mask = (candidates != PAD_ITEM) & _dedupe_rows(candidates)
         mask &= candidate_filter.eligible(candidates, times[:, None])
+        mask &= ~_row_member(candidates, exclude)
         filled = _compact(candidates, mask, k, out=topk)
         if candidate_scores is not None:
             _compact(np.asarray(candidate_scores, dtype=float), mask, k, out=scores)
@@ -181,6 +217,8 @@ def finalize_topk_block(candidates, times, candidate_filter: CandidateFilter, fa
         block = np.broadcast_to(window, (len(rows), len(window)))
         mask = candidate_filter.eligible(block, times[rows][:, None])
         mask &= ~_row_member(block, topk[rows])
+        if exclude is not None:
+            mask &= ~_row_member(block, exclude[rows])
         sub_topk, sub_scores, sub_flag = topk[rows], scores[rows], is_fallback[rows]
         new_filled = _compact(block, mask, k, start=filled[rows], out=sub_topk, out_mask=sub_flag)
         if fs_all is not None:

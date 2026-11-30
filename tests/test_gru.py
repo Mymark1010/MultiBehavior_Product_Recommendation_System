@@ -49,7 +49,7 @@ def test_states_are_independent_of_batching_and_sessions():
     # hidden state reset: session 2 prefix {10} equals session 1 prefix {10}
     torch.testing.assert_close(seq[0], seq[2])
     with pytest.raises(ValueError):
-        query_states(model, data, q, mode="shuffled")
+        query_states(model, data, q, mode="reversed")
 
 
 def test_loss_decreases_and_learns_transition():

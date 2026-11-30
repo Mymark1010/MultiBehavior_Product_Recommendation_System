@@ -229,11 +229,14 @@ def negative_distribution(data: GroupData, n_items: int, alpha: float = 0.75):
 
 
 @torch.no_grad()
-def query_states(model, data: GroupData, queries: pd.DataFrame, batch_size: int = 512, mode: str = "sequential"):
+def query_states(model, data: GroupData, queries: pd.DataFrame, batch_size: int = 512, mode: str = "sequential",
+                 seed: int = 0):
     """Output vector after the prefix of every query (rows aligned with ``queries``).
 
     mode ``sequential``: run every session once and read step ``prefix_len_groups``.
     mode ``per_query``: run each prefix as its own sequence (same result; used as a leakage check).
+    mode ``shuffled`` / ``shuffled_keep_last`` (order ablation): ``per_query`` with the prefix groups in random
+    order, all of them / all but the last one (keeps the recency of the last group). Same weights and inputs.
     """
     model.eval()
     pos = np.searchsorted(data.sessions, queries["session_id"].to_numpy())
@@ -255,8 +258,9 @@ def query_states(model, data: GroupData, queries: pd.DataFrame, batch_size: int 
         for k in range(len(queries)):
             out[k] = result[int(pos[k])][t[k] - 1]
         return out
-    if mode != "per_query":
+    if mode not in ("per_query", "shuffled", "shuffled_keep_last"):
         raise ValueError(f"mode không hợp lệ: {mode}")
+    rng = np.random.default_rng(seed)
     starts, lengths = start, t
     order_idx = np.argsort(lengths, kind="stable")
     for i in range(0, len(order_idx), batch_size):
@@ -264,13 +268,19 @@ def query_states(model, data: GroupData, queries: pd.DataFrame, batch_size: int 
         L = int(lengths[sel].max())
         grid = starts[sel][:, None] + np.arange(L)[None, :]
         grid = np.where(np.arange(L)[None, :] < lengths[sel][:, None], grid, 0)
+        if mode != "per_query":
+            for row, n in enumerate(lengths[sel]):
+                m = int(n) - 1 if mode == "shuffled_keep_last" else int(n)
+                if m > 1:
+                    grid[row, :m] = rng.permutation(grid[row, :m])
         o, _ = model(data, starts[sel], lengths[sel], order=grid)
         out[torch.from_numpy(sel)] = o[torch.arange(len(sel)), torch.from_numpy(lengths[sel] - 1)]
     return out
 
 
 @torch.no_grad()
-def topn_items(model, h: torch.Tensor, idx_to_item: np.ndarray, n: int = 200, chunk: int = 1024):
+def topn_items(model, h: torch.Tensor, idx_to_item: np.ndarray, n: int = 200, chunk: int = 256):
+    """Top-n items of every state, ``chunk`` states at a time (256 keeps the score matrix of ~213k items small)."""
     items = np.empty((len(h), n), dtype=np.int64)
     scores = np.empty((len(h), n))
     for i in range(0, len(h), chunk):

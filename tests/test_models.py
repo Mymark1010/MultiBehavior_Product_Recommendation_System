@@ -1,9 +1,8 @@
 import numpy as np
 import pandas as pd
 import pytest
-import scipy.sparse as sp
 
-from rr.models import SessionKNN, popularity, rank_long, topn_csr
+from rr.models import SessionKNN, popularity, rank_long
 
 
 def ev(rows):
@@ -16,11 +15,9 @@ def pre(rows):
     return pd.DataFrame(rows, columns=["query_id", "itemid", "event", "distance"])
 
 
-def test_rank_long_and_topn_csr():
+def test_rank_long():
     items, scores = rank_long([0, 0, 0, 1], [5, 3, 4, 9], [1.0, 2.0, 2.0, 0.5], 3, 2)
     assert items.tolist() == [[3, 4], [9, -1], [-1, -1]]  # tie 3/4 -> lower itemid first
-    m = sp.csr_matrix(np.array([[0, 3, 1, 3], [2, 0, 0, 0]], dtype=float))
-    assert topn_csr(m, 2).toarray().tolist() == [[0, 3, 0, 3], [2, 0, 0, 0]]
 
 
 def test_popularity_weights():

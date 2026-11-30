@@ -1,12 +1,8 @@
-"""Session thresholds and model scoring shared by notebooks 09 and 10.
+"""Fit frozen configurations and score one evaluation sample (notebooks 08-10).
 
-Nothing here changes the locked protocol: every function returns new in-memory frames and the
-main pipeline (notebooks 01-10) keeps reading its own artifacts.
-
-* :func:`sessionize` repeats notebook 02 (sessions, timestamp groups, whole-session split with the
-  same cutoffs) for any inactivity threshold; with 30 minutes it must reproduce notebook 02 exactly.
-* :func:`score_models` fits the frozen configuration of each model on a frame of fitting events and
-  scores one evaluation sample, through the same filter/fallback/metrics as notebook 10.
+:func:`fit_context` builds the vocabulary, candidate filter and Popularity fallback of a set of fitting
+events; :func:`score_models` fits each model on them and scores the queries through that same filter,
+fallback and metric code.
 """
 from __future__ import annotations
 
@@ -15,81 +11,15 @@ import time
 import numpy as np
 import pandas as pd
 
-from rr.samples import build_queries, build_targets
+from rr.candidates import CandidateFilter
+from rr.evaluation import fit_neighbour_model, recommend_neighbour, run
+from rr.models import popularity
+from rr.samples import build_vocab, prefix_events
 
-SPLIT_NAMES = ["train", "validation", "test", "boundary_drop"]
-
-
-# ---------------------------------------------------------------- sessions and split
-def make_session_ids(frame: pd.DataFrame, inactivity_ms: int) -> pd.Series:
-    """Same rule as notebook 02; ``frame`` sorted by visitorid, timestamp, event_id."""
-    visitor_changes = frame["visitorid"].ne(frame["visitorid"].shift(fill_value=-1))
-    gaps = frame.groupby("visitorid", sort=False)["timestamp"].diff()
-    starts = (visitor_changes | gaps.gt(inactivity_ms)).fillna(True)
-    return starts.cumsum().astype("int64")
+NON_NEURAL = ["popularity", "sknn", "stan", "vstan"]
 
 
-def assign_session_splits(start_ms, end_ms, cut80: int, cut90: int) -> np.ndarray:
-    """Whole-session split of notebook 02; sessions crossing a cutoff -> boundary_drop."""
-    start_ms, end_ms = np.asarray(start_ms), np.asarray(end_ms)
-    labels = np.full(len(start_ms), "", dtype=object)
-    labels[end_ms <= cut80] = "train"
-    labels[(start_ms > cut80) & (end_ms <= cut90)] = "validation"
-    labels[start_ms > cut90] = "test"
-    boundary = np.zeros(len(start_ms), dtype=bool)
-    for cut in (cut80, cut90):
-        boundary |= (start_ms <= cut) & (end_ms > cut)
-    labels[boundary] = "boundary_drop"
-    if (labels == "").any():
-        raise ValueError("Có phiên chưa được gán split.")
-    return labels
-
-
-def sessionize(events_clean: pd.DataFrame, inactivity_ms: int, cutoffs) -> pd.DataFrame:
-    """Sessions, timestamp groups and split of the clean events (columns as events_sessionized)."""
-    cut80, cut90 = (int(c) for c in cutoffs)
-    e = events_clean[["event_id", "timestamp", "visitorid", "event", "itemid"]]
-    e = e.sort_values(["visitorid", "timestamp", "event_id"], kind="stable").reset_index(drop=True)
-    e["session_id"] = make_session_ids(e, inactivity_ms)
-    new_group = (e["session_id"].ne(e["session_id"].shift(fill_value=-1))
-                 | e["timestamp"].ne(e["timestamp"].shift(fill_value=-1)))
-    e["group_id"] = new_group.cumsum().astype("int64")
-    first = new_group.to_numpy()
-    group_index = pd.Series(np.where(first, 1, 0)).groupby(e["session_id"].to_numpy()).cumsum()
-    e["group_index"] = group_index.to_numpy().astype("int32")
-    span = e.groupby("session_id", sort=False)["timestamp"].agg(["min", "max"])
-    labels = pd.Series(assign_session_splits(span["min"], span["max"], cut80, cut90), index=span.index)
-    e["split"] = pd.Categorical(labels.reindex(e["session_id"]).to_numpy(), categories=SPLIT_NAMES)
-    return e
-
-
-def groups_of(events: pd.DataFrame) -> pd.DataFrame:
-    """One row per timestamp group (input of :func:`rr.samples.build_queries`)."""
-    g = events.drop_duplicates("group_id")[["group_id", "session_id", "visitorid", "timestamp", "group_index", "split"]]
-    return g.sort_values(["session_id", "group_index"]).reset_index(drop=True)
-
-
-def split_summary(events: pd.DataFrame) -> dict:
-    out = {}
-    for name in SPLIT_NAMES:
-        part = events[events["split"] == name]
-        groups = part.groupby("session_id")["group_index"].max()
-        out[name] = {"sessions": int(len(groups)), "events": int(len(part)), "timestamp_groups": int(groups.sum()),
-                     "prefix_target_pairs": int((groups - 1).sum())}
-    return out
-
-
-# ---------------------------------------------------------------- samples
-def build_samples(events: pd.DataFrame, split: str, first_query_id: int = 0):
-    """Queries and targets of one split (targets carry the flags :func:`rr.metrics.evaluate` uses)."""
-    part = events[events["split"] == split]
-    q = build_queries(groups_of(part), split, first_query_id)
-    t = build_targets(q, part)
-    t["has_strong_behavior"] = t["behaviors"].map(lambda b: "addtocart" in b or "transaction" in b)
-    return q, t[["query_id", "itemid", "target_is_repeat", "has_strong_behavior"]]
-
-
-def known_at_for(catalog: pd.DataFrame, fit_events: pd.DataFrame, column: str = "known_at_fit_ms") -> pd.DataFrame:
+def known_at_for(catalog: pd.DataFrame, fit_events: pd.DataFrame, column: str) -> pd.DataFrame:
     """Catalog with ``known_at = min(first fitting event, first property record)`` (protocol rule)."""
     first = fit_events.groupby("itemid")["timestamp"].min()
     out = catalog[["itemid", "first_property_ms"]].copy()
@@ -110,37 +40,47 @@ def topk_matrix(long: pd.DataFrame, query_ids, k: int = 20) -> np.ndarray:
     return out
 
 
-# ---------------------------------------------------------------- model scoring
-NON_NEURAL = ["popularity", "sknn", "stan", "vstan"]
+def fit_context(fit_events: pd.DataFrame, catalog: pd.DataFrame, history: pd.DataFrame, known_at_column: str,
+                cfg: dict):
+    """(vocab, candidate filter, (fallback items, scores)) of the fitting data.
+
+    ``cfg["use_availability"]`` (``protocol["candidates"]["use_availability"]``) is required so that no caller
+    silently drops the rule.
+    """
+    if "use_availability" not in cfg:
+        raise ValueError('cfg thiếu use_availability: truyền PROTOCOL["candidates"]["use_availability"].')
+    vocab = build_vocab(fit_events)
+    flt = CandidateFilter.from_frames(vocab, catalog, history, known_at_column,
+                                      use_availability=bool(cfg["use_availability"]))
+    top_n = cfg["fallback_top_n"]
+    fallback = tuple(a[:top_n] for a in popularity(fit_events, cfg["popularity"]["fallback_weights"]))
+    return vocab, flt, fallback
 
 
 def score_models(fit_events: pd.DataFrame, eval_events: pd.DataFrame, eval_q: pd.DataFrame, eval_t: pd.DataFrame,
                  catalog: pd.DataFrame, history: pd.DataFrame, known_at_column: str, cfg: dict, neural: str,
-                 neural_models=None, log=print, keep_topk=()):
+                 neural_models=None, log=print, keep_topk=(), keep_lists=()):
     """Fit the frozen configuration of each model on ``fit_events`` and score ``eval_q``.
 
-    ``cfg``: ``popularity``, ``knn_selected`` (frozen configs), ``fallback_top_n``,
+    ``cfg``: ``popularity``, ``knn_selected`` (frozen configs), ``fallback_top_n``, ``use_availability``,
     ``max_groups``, ``max_len``, ``seed``, ``width``, ``root`` and optionally
     ``models`` (names to score, default every name of ``NON_NEURAL`` + GRU variants),
-    ``gru_variants`` (``{name: config}`` of GRU4Rec models, default ``{"gru4rec": cfg["gru"]}``) and
+    ``gru_variants`` (``{name: config}`` of GRU4Rec models) and
     ``model_dir`` (folder with ``<name>/model.pt``, default ``root/models``).
     ``neural``: ``"load"`` (saved models, vocabulary must equal theirs), ``"train"`` (retrain with the selected
     epochs on ``fit_events``),
     ``"reuse"`` (``neural_models`` from an earlier call with the same vocabulary) or ``"skip"``.
     Returns ``(results, models)``; ``results[name] = {"report", "per_query", "fit_seconds", "query_seconds"}``,
-    plus ``"topk"`` = (Top-K item matrix, is_fallback matrix) for the names in ``keep_topk``.
+    plus ``"topk"`` = (Top-K item matrix, is_fallback matrix) for ``keep_topk`` and ``"lists"`` =
+    (raw candidate items, scores) for ``keep_lists``.
     """
     import torch
 
     from rr import gru as G
-    from rr.candidates import CandidateFilter
-    from rr.evaluation import fit_neighbour_model, recommend_neighbour, run
-    from rr.models import popularity
-    from rr.samples import build_vocab, prefix_events
 
     if fit_events["timestamp"].max() >= eval_q["query_time_ms"].min():
         raise ValueError("Dữ liệu fit phải nằm trước mọi query đánh giá.")
-    gru_variants = cfg.get("gru_variants") or ({"gru4rec": cfg["gru"]} if "gru" in cfg else {})
+    gru_variants = cfg.get("gru_variants") or {}
     wanted = list(cfg.get("models") or NON_NEURAL + list(gru_variants))
     unknown = set(wanted) - set(NON_NEURAL) - set(gru_variants)
     if unknown:
@@ -148,11 +88,11 @@ def score_models(fit_events: pd.DataFrame, eval_events: pd.DataFrame, eval_q: pd
     width, seed = cfg["width"], cfg["seed"]
     model_dir = cfg.get("model_dir") or cfg["root"] / "models"
     qids, qtimes = eval_q["query_id"].to_numpy(), eval_q["query_time_ms"].to_numpy()
-    vocab = build_vocab(fit_events)
-    flt = CandidateFilter.from_frames(vocab, catalog, history, known_at_column)
-    top_n = cfg["fallback_top_n"]
-    fb_items, fb_scores = (a[:top_n] for a in popularity(fit_events, cfg["popularity"]["fallback_weights"]))
-    pop_items, pop_scores = (a[:top_n] for a in popularity(fit_events, cfg["popularity"]["popularity_behavior_weights"]))
+    vocab, flt, (fb_items, fb_scores) = fit_context(fit_events, catalog, history, known_at_column, cfg)
+    pop_items = pop_scores = None
+    if "popularity" in wanted:
+        top_n = cfg["fallback_top_n"]
+        pop_items, pop_scores = (a[:top_n] for a in popularity(fit_events, cfg["popularity"]["popularity_behavior_weights"]))
     prefix_full = prefix_events(eval_q, eval_events, ("itemid", "event"))
     prefix = prefix_full[prefix_full["distance"] < cfg["max_groups"]]
     lists, fit_s, query_s = {}, {}, {}
@@ -212,4 +152,6 @@ def score_models(fit_events: pd.DataFrame, eval_events: pd.DataFrame, eval_q: pd
                          "query_seconds": round(query_s[name], 1)}
         if name in keep_topk:
             results[name]["topk"] = (topk, is_fb)
+        if name in keep_lists:
+            results[name]["lists"] = (items, scores)
     return results, models

@@ -12,3 +12,7 @@ scipy==1.18.1
 torch==2.15.0
 narwhals==2.29.0
 pytest==9.2.0
+# P3 — reranker đa hành vi (notebook 09)
+lightgbm==4.7.0
+# Demo tương tác (app/streamlit_app.py)
+streamlit==1.67.0

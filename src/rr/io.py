@@ -24,6 +24,10 @@ def find_root(marker: str = "data/raw/events.csv", start: Path | None = None) ->
     raise FileNotFoundError(f"Không tìm thấy thư mục project chứa {marker}; mở notebook từ project hoặc notebooks/.")
 
 
+# Outputs of the protocol v1.5 runs (notebooks 05-11). Older results stay where they are.
+REPORTS_RUN = "reports/v1.5"
+MODELS_RUN = "models/v1.5"
+
 # Report folder of each pipeline step; the number prefix is the notebook that writes it.
 REPORT_DIRS = {
     "events_clean": "01_events_clean",        # notebook 01

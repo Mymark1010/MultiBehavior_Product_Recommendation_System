@@ -23,4 +23,6 @@ Thumbs.db
 
 # Model artifacts (large; reproducible via notebooks)
 models/**/*.pt
+models/**/reranker/*.txt
+reports/**/progress.log
 
