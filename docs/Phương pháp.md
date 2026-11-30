@@ -50,7 +50,7 @@ flowchart LR
     E --> F2["Danh sách Top-20 cuối<br/>(gắn cờ is_fallback = True)"]
 ```
 
-- Nguồn fallback là danh sách **Popularity của tập fit** (dùng trọng số hành vi đều $(1, 1, 1)$ trừ khi cấu hình có trọng số hành vi vượt trội hơn trên Validation trong NB05; lưu tại `reports/v1.5/05_popularity.json`), giới hạn quét trong `fallback_top_n = 2000` item đứng đầu để giới hạn bộ nhớ (mọi lần chạy đều kiểm tra `short_lists == 0`, tức 100% truy vấn nhận đủ 20 ứng viên hợp lệ).
+- Nguồn fallback là danh sách **Popularity của tập fit** (cấu hình chọn trên Validation ở NB05 là **`pop_v1_c10_b10`** với $w = (1, 10, 10)$, vượt trọng số đều `0,0061` so với `0,0049`; lưu tại `reports/v1.5/05_popularity.json`), giới hạn quét trong `fallback_top_n = 2000` item đứng đầu để giới hạn bộ nhớ (mọi lần chạy đều kiểm tra `short_lists == 0`, tức 100% truy vấn nhận đủ 20 ứng viên hợp lệ).
 
 ---
 
@@ -58,7 +58,7 @@ flowchart LR
 
 Xếp hạng toàn cục các item trên tập huấn luyện theo tổng số tương tác có trọng số hành vi:
 $$\text{score}_{\text{Pop}}(i) = \sum_{e \in \mathcal{E}_{\text{fit}},\; i_e = i} w_{b_e}$$
-với lưới tìm kiếm trên Validation: $w_{\text{view}} = 1$, $w_{\text{addtocart}} \in \{1, 2, 5, 10\}$, $w_{\text{transaction}} \in \{1, 2, 5, 10\}$, phá hòa theo `itemid` tăng dần. Cấu hình fallback `v1.5.0` được chọn lại trong NB05 dưới bộ lọc `available` và lưu tại `reports/v1.5/05_popularity.json` *(ở bản cũ `v1.3.2` không lọc `available`, cấu hình được chọn là `pop_v1_c2_b1` với $w = (1, 2, 1)$)*.
+với lưới tìm kiếm trên Validation: $w_{\text{view}} = 1$, $w_{\text{addtocart}} \in \{1, 2, 5, 10\}$, $w_{\text{transaction}} \in \{1, 2, 5, 10\}$, phá hòa theo `itemid` tăng dần. Dưới bộ lọc `available` của `v1.5.0`, NB05 chọn **`pop_v1_c10_b10`** ($w = (1, 10, 10)$, NDCG@20 Validation = `0,0061` so với trọng số đều `0,0049`; lưu tại `reports/v1.5/05_popularity.json`). *(Ở bản cũ `v1.3.2` không lọc `available`, cấu hình được chọn là `pop_v1_c2_b1`.)*
 
 ---
 
@@ -82,7 +82,10 @@ với lưới tìm kiếm trên Validation: $w_{\text{view}} = 1$, $w_{\text{add
    $$\text{idf}(i) = \ln\!\left(\frac{N_{\text{sessions}}}{\max(\text{df}(i), 1)}\right), \qquad f_{\text{idf}}(i) = \max(\text{idf}(i), 10^{-6})^{\lambda_{\text{idf}}}$$
    Hệ số $f_{\text{idf}}(\cdot)$ được nhân vào **hai vị trí**: (i) trọng số item chia sẻ $i$ trong tử số tính $\text{sim}(q, s)$, và (ii) điểm đóng góp của ứng viên $j \in s$ nhằm ưu tiên sản phẩm đặc trưng thay vì sản phẩm đại trà.
 
-**Lưới tham số (`v1.5.0`, `protocol.knn.grid`).** Ở `v1.3.2`, giá trị tốt nhất (`k = 200`, $\lambda_2 = 7$ ngày, $\lambda_1 = \lambda_3 = 1$) đều nằm ở biên lưới, nên lưới được mở rộng: $k \in \{100, 200, 500\}$, `sample_size` $\in \{500, 1000, 2000\}$, $\lambda_1, \lambda_3 \in \{0{,}25; 0{,}5; 1; 2\}$, $\lambda_2 \in \{7, 14, 30\}$ ngày, $\lambda_{\text{idf}} \in \{0{,}25; 0{,}5; 1; 2\}$. Cấu hình chọn và các tham số còn nằm ở biên được ghi trong `reports/v1.5/06_knn.json`.
+**Lưới tham số và cấu hình chọn (`v1.5.0`, `reports/v1.5/06_knn.json`).** Ở `v1.3.2`, giá trị tốt nhất (`k = 200`, $\lambda_2 = 7$ ngày, $\lambda_1 = \lambda_3 = 1$) đều nằm ở biên lưới, nên lưới được mở rộng: $k \in \{100, 200, 500\}$, `sample_size` $\in \{500, 1000, 2000\}$, $\lambda_1, \lambda_3 \in \{0{,}25; 0{,}5; 1; 2\}$, $\lambda_2 \in \{7, 14, 30\}$ ngày, $\lambda_{\text{idf}} \in \{0{,}25; 0{,}5; 1; 2\}$. Kết quả chọn trên Validation:
+- **SKNN:** $k = 200$, `sample_size = 500`, trọng số hành vi đều `(1, 1, 1)` → NDCG@20 = `0,3085`.
+- **STAN:** kế thừa $k = 200$, `sample_size = 500`, thêm $\lambda_1 = 1$, $\lambda_2 = 30$ ngày, $\lambda_3 = 0{,}5$, trọng số đều `(1, 1, 1)` → NDCG@20 = `0,3244`.
+- **VSTAN (mốc kNN chính):** kế thừa STAN, thêm $\lambda_{\text{idf}} = 2$, trọng số đều `(1, 1, 1)` → NDCG@20 = **`0,3249`** (gán trọng số hành vi cao hơn đều làm điểm giảm xuống `0,3219–0,3237`). Hai tham số còn nằm ở biên lưới là $\lambda_2 = 30$ ngày và $\lambda_{\text{idf}} = 2$ (chênh lệch với giá trị lân cận dưới `0,0005`).
 
 ---
 
@@ -208,7 +211,7 @@ Tệp trọng số `model.pt` và booster không theo dõi trên Git.
 Ứng dụng Streamlit phát lại các phiên `validation` thực tế theo từng bước và dùng **booster out-of-fold** (`demo_fold0.txt` / `demo_fold1.txt` không hề train trên phiên đang xem):
 - **Ba khối hiển thị** (mỗi khối tối đa `list_length = 10` món, đều đi qua cùng `CandidateFilter` như đánh giá và thống kê số món hết hàng đã ẩn):
   1. **Xem lại gần đây (`recently_viewed`):** các món đã tương tác trong phiên, mới nhất trước (không dùng mô hình).
-  2. **Có thể bạn thích (`discover`):** lấy từ top 50 ứng viên xếp hạng của mô hình, loại bỏ món đã có trong phiên, giới hạn tối đa `max_per_category = 3` món mỗi danh mục (danh mục không rõ không bị giới hạn), kèm giải thích lý do bằng ngôn ngữ tự nhiên (`reasons()`).
+  2. **Có thể bạn thích (`discover`):** duyệt toàn bộ danh sách ứng viên đã xếp hạng của mô hình (tối đa `200`), loại bỏ món đã có trong phiên, giới hạn tối đa `max_per_category = 3` món mỗi danh mục (danh mục không rõ không bị giới hạn), kèm giải thích lý do bằng ngôn ngữ tự nhiên (`reasons()`).
   3. **Thường mua kèm (`bought_together`):** hàng xóm từ đồ thị `CoCartGraph` của các món đang trong giỏ chưa mua (chỉ hiển thị khi giỏ có hàng, loại món đã xem).
 - **Tương tác đối chứng:** hỗ trợ đổi mô hình (`rerank`, `gru4rec`, `gru4rec_item`, `knn`) và **"Thử đổi hành vi ở bước cuối"** (`view` ↔ `addtocart`) để quan sát trực quan sự thay đổi danh sách gợi ý. Luật hiển thị **không** áp vào Top-20 dùng để chấm điểm.
 

@@ -187,6 +187,8 @@ class SessionKNN:
             sess = self.i_sess[lo[rep] + off]
             key = r[rep].astype(np.int64) * n_sess + sess
             uniq, inv = np.unique(key, return_inverse=True)
+            if not len(uniq):  # no prefix item of this chunk occurs in a stored session
+                continue
             dot = np.bincount(inv, weights=wq[rep] * self.idf_factor[p[rep]], minlength=len(uniq))
             qr, qs = uniq // n_sess, uniq % n_sess
             sim = dot / (qnorm[qr] * np.sqrt(self.s_len[qs]))

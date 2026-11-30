@@ -129,7 +129,9 @@ st.markdown("**Khách thực sự làm tiếp:** " + ", ".join(
     f"{EVENT_NAMES[e]} #{i} {'✅' if i in recommended else '❌'}" for i, e in zip(upcoming["itemid"], upcoming["event"])))
 
 rules = data.protocol["display"]
-shown = blocks(frame, t, rec.last_candidates[:50], data.filter, data.builder.graph,
+# the whole candidate ranking: with only the first 50, sold-out items and the category cap left fewer than
+# 10 items in about half of the steps
+shown = blocks(frame, t, rec.last_candidates, data.filter, data.builder.graph,
                lambda items: data.categories(items, t), rules["max_per_category"], rules["list_length"])
 marks = {int(i): "✅" for i in actual}
 
@@ -166,3 +168,5 @@ with after:
     chips(alternative[:10], t, {i: "🆕" for i in alternative[:10] if i not in recommended[:10]})
 if kind == "gru4rec_item":
     st.info("GRU4Rec gốc không nhận loại hành vi, nên hai danh sách giống nhau.")
+elif kind == "knn" and len(set(data.knn_report["selected"][load_recommender("knn").family]["weights"].values())) == 1:
+    st.info("Láng giềng theo phiên đã chọn trọng số hành vi đều trên validation, nên đổi hành vi không làm đổi danh sách.")

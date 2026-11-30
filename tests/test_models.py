@@ -71,6 +71,20 @@ def test_unknown_prefix_items_are_ignored():
             SessionKNN(removed)
 
 
+@pytest.mark.parametrize("variant", ["sknn", "stan", "vstan"])
+def test_prefix_items_without_stored_sessions_give_empty_lists(variant):
+    # item 7 is known (in the index) but only occurs in a single-item session, which is not stored;
+    # a lone query like this one (the demo asks one query at a time) used to crash STAN/VSTAN
+    e = ev([(1, 1, 1, "view", 0), (1, 2, 2, "view", 1), (4, 1, 7, "view", 7)])
+    model = SessionKNN(variant, k=5, sample_size=5).fit(e)
+    items, scores = model.recommend(pre([(0, 7, "view", 0)]), [0], [100], width=3)
+    assert (items == -1).all() and np.isnan(scores).all()
+    # mixed with a query that has neighbours, the result for that query is unchanged
+    both, _ = model.recommend(pre([(0, 7, "view", 0), (1, 1, "view", 0)]), [0, 1], [100, 100], width=3)
+    alone, _ = model.recommend(pre([(1, 1, "view", 0)]), [1], [100], width=3)
+    assert (both[0] == -1).all() and both[1].tolist() == alone[0].tolist()
+
+
 def test_vstan_idf_downweights_ubiquitous_items():
     rows = [(s, 1, 1, "view", s) for s in range(1, 6)]
     rows += [(s, 2, 2, "view", s) for s in range(1, 6)]      # item 2 in every session

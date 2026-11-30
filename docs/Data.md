@@ -146,7 +146,7 @@ Theo Quyết định **D5**, vocabulary gồm **toàn bộ item xuất hiện tr
 
 - **Vocabulary tập `train` (dùng cho Validation):** **212.915 item** (`212.917` chỉ số gồm `PAD/UNK`). Trong đó có `120.576` item nằm trong phiên $\ge 2$ nhóm, `92.339` item chỉ ở phiên 1 nhóm và `104.450` item từng xuất hiện làm target dương (**71,4%** trong số này chỉ có từ `1–5` lượt target).
 - **Vocabulary tập `train + validation` (refit D2 cho Test):** **224.167 item**.
-- **Ảnh hưởng độ phủ OOV:** Dùng toàn bộ `train` thay vì chỉ phiên $\ge 2$ nhóm giúp giảm OOV ở Validation từ `9,39%` xuống **5,31%** (`4.923 / 92.794` lượt target; `4.915` query toàn bộ OOV) và ở Test từ `13,71%` xuống **9,33%** (`8.639 / 92.634` lượt target; `8.613` query toàn bộ OOV → trần Recall tối đa trên Test là **0,907**).
+- **Ảnh hưởng độ phủ OOV:** Dùng toàn bộ `train` thay vì chỉ phiên $\ge 2$ nhóm giúp giảm OOV ở Validation từ `9,39%` xuống **5,31%** (`4.923 / 92.794` lượt target; `4.915` query toàn bộ OOV) và ở Test từ `13,71%` xuống **9,33%** (`8.639 / 92.634` lượt target; `8.613` query toàn bộ OOV → trần Recall tối đa trên Test là **0,907** nếu chỉ tính OOV; khi áp thêm luật hết hàng ở mục 4.3, khoảng 27,4% lượt target Test không thể trúng nên trần còn khoảng **0,73**).
 
 ### 4.3. Luật lọc ứng viên hợp lệ tại thời điểm $t$
 
@@ -183,4 +183,4 @@ Mọi bước xử lý dữ liệu đều gắn ràng buộc kiểm tra tự đ�
 2. **Ghi bảng an toàn (`save_verified()`):** Ghi tệp Parquet tạm → đọc lại → kiểm tra `assert_frame_equal(check_exact=True)` → đổi tên nguyên tử.
 3. **36/36 phép kiểm tra độc lập PASS (`reports/02_data_validation/metrics.json`):** Notebook `kiem_tra_ket_qua_xu_ly.ipynb` xác minh độc lập toàn bộ quy tắc từ raw → clean → session → timestamp group → 4 phân vùng split (tổng 4 phân vùng bằng đúng `2.755.641` sự kiện sạch).
 4. **Kiểm tra chống rò rỉ tự động (`reports/04_samples/metrics.json`):** Xác nhận trên cả 3 tập: `targets_after_query = True` (mọi target có timestamp strictly $> t$), `metadata_not_from_future = True` (không có thuộc tính nào có timestamp $> t$), kiểm tra ngẫu nhiên `2.000` mẫu `get_prefix()` khớp 100% chuỗi gốc.
-5. **Kiểm thử tự động & xác thực đầu vào `v1.5.0`:** Bộ `pytest` gồm **72/72** ca kiểm thử đạt (`tests/test_*.py`), phủ toàn bộ metric, lọc ứng viên `available`, GRU4Rec, reranker, luật hiển thị và demo. Mọi notebook `05–11` gọi `rr.pipeline.verify_data()` để đối chiếu SHA-256 dữ liệu đã xử lý trước khi chạy.
+5. **Kiểm thử tự động & xác thực đầu vào `v1.5.0`:** Bộ `pytest` gồm **75/75** ca kiểm thử đạt (`tests/test_*.py`), phủ toàn bộ metric, lọc ứng viên `available`, GRU4Rec, reranker, luật hiển thị và demo. Mọi notebook `05–11` gọi `rr.pipeline.verify_data()` để đối chiếu SHA-256 dữ liệu đã xử lý trước khi chạy.

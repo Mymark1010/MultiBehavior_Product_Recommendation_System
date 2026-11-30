@@ -84,7 +84,7 @@ Embedding hành vi làm GRU4Rec **kém đi một chút** trên tổng thể (tru
 - **Xếp hạng lại là phần đóng góp lớn nhất:** ngay cả không dùng hành vi, reranker đã hơn mô hình tầng 1 tốt nhất khoảng **+0,03** ở `next` và `strong`. Theo `gain` của cấu hình `full` (Validation), nhóm đặc trưng lặp lại (`repeat`) chiếm 54% ở `next` và 77–88% ở hai bài toán hướng mua; điểm của mô hình tầng 1 chiếm 38% ở `next`; nhóm hành vi chỉ chiếm 2–8%.
 - **Đặc trưng hành vi giúp nhỏ nhưng ổn định:** `behavior_features − no_behavior` = +0,0016 ở `next`, +0,0083 đến +0,0090 ở `strong`, +0,0057 ở `strong_rest`; CI > 0 ở cả 3 seed trên mọi query.
 - **Phần lớn mức tăng ở bài toán hướng mua đến từ món đã nằm trong giỏ.** Trên nhóm `cart_targets_not_in_cart`, mức tăng chỉ còn +0,0011 đến +0,0018 ở `strong` và +0,0002 đến +0,0007 ở `strong_rest`, không đạt ở mọi seed, và cỡ của nó gần `mde_80` (0,0009–0,0018). Vì vậy chưa đủ bằng chứng rằng hành vi giúp đoán món **mới** sắp được thêm giỏ/mua.
-- **Thêm ứng viên GRU4Rec đa hành vi (`full − behavior_features`):** +0,0008 đến +0,0009 ở `next` (CI > 0 ở mọi seed), không có tác dụng ở `strong` và `strong_rest`.
+- **Thêm ứng viên GRU4Rec đa hành vi (`full − behavior_features`):** +0,0008 đến +0,0009 ở `next` (CI > 0 ở mọi seed); ở `strong` và `strong_rest` dao động quanh 0 (−0,0002 đến +0,0008), không đạt ở mọi seed.
 
 ### 2.4. Thứ tự trong phiên
 
@@ -106,7 +106,9 @@ Khoảng 87% lợi ích của thứ tự nằm ở việc biết nhóm cuối l�
 | Reranker `strong`: `no_behavior` / `behavior_features` / `full` | 0,7260 / 0,7351 / 0,7347 |
 | Reranker `strong_rest`: `no_behavior` / `behavior_features` / `full` | 0,4844 / 0,4882 / 0,4882 |
 
-Số Validation của reranker là 2-fold OOF; thứ tự giữa các mô hình và các kết luận trùng với Test. Ở bài toán `next`, điểm Test thấp hơn Validation khoảng 0,023–0,024 ở mọi mô hình trừ Popularity, khớp với tỷ lệ target không thể trúng do hết hàng cao hơn ở Test (mục 4, ý 3); ở `strong` và `strong_rest` mức giảm là 0,008–0,016.
+- **Khối khám phá (`discover_block`, NB08, seed chính `2026`):** khi loại bỏ toàn bộ sản phẩm đã xuất hiện trong tiền tố phiên (giống khối *Có thể bạn thích* trong demo), điểm trên nhóm `new_targets` tăng rõ rệt — `gru4rec_item` đạt **0,1668 NDCG@20 (`HR@20 = 0,3039`)** và `gru4rec` đạt **0,1649 (`HR@20 = 0,2990`)**, so với `0,1343` và `0,1328` khi giữ nguyên sản phẩm lặp. Mức tăng này phần lớn là đương nhiên: bỏ món đã xem thì có thêm chỗ cho món mới. Đổi lại, nếu dùng làm danh sách duy nhất thì NDCG@20 trên mọi query giảm từ `0,327` xuống `0,097`, vì mất hết target lặp. Vì vậy cách loại món đã xem phù hợp làm **khối riêng** để gợi ý món mới (*Có thể bạn thích*), đặt cạnh khối *Xem lại gần đây*, chứ không thay cho danh sách chính.
+
+Số Validation của reranker là 2-fold OOF. Thứ tự giữa các mô hình và các kết luận chính trùng với Test. Khác biệt duy nhất ở lát cắt `view_only_prefix`: ba so sánh `next · behavior_features − no_behavior`, `strong_rest · behavior_features − no_behavior` và `strong_rest · full − no_behavior` đạt CI > 0 ở mọi seed trên Test nhưng không đạt trên Validation. Ở bài toán `next`, điểm Test thấp hơn Validation khoảng 0,023–0,024 ở mọi mô hình trừ Popularity, khớp với tỷ lệ target không thể trúng do hết hàng cao hơn ở Test (mục 4, ý 3); ở `strong` và `strong_rest` mức giảm là 0,008–0,016.
 
 ### 2.6. Trả lời câu hỏi trọng tâm
 

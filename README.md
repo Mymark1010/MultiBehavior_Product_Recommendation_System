@@ -74,7 +74,7 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate    |    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 nbstripout --install                 # tránh commit output notebook
-python -m pytest tests               # kiểm thử tự động (72/72 PASS)
+python -m pytest tests               # kiểm thử tự động (75/75 PASS)
 ```
 
 **Dữ liệu gốc:** tải [Kaggle `retailrocket/ecommerce-dataset`](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset) vào `data/raw/` (`events.csv`, `item_properties_part1.csv`, `item_properties_part2.csv`, `category_tree.csv`; mã SHA-256 trong [`docs/Data.md`](docs/Data.md)). Máy mới chạy notebook `01 → 04` trước.
