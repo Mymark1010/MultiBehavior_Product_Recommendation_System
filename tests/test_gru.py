@@ -4,8 +4,8 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from rr.gru import GRU4Rec, GroupData, fit, idx_to_itemid, query_states, target_lists, topn_items
-from rr.samples import build_vocab
+from rr.models.gru import GRU4Rec, GroupData, fit, idx_to_itemid, query_states, target_lists, topn_items
+from rr.data.samples import build_vocab
 
 
 def toy_events():
@@ -72,7 +72,7 @@ def test_loss_decreases_and_learns_transition():
 
 def test_behavior_embedding_switch():
     """Item-only GRU4Rec ignores behaviors; the multi-behavior model separates them."""
-    from rr.gru import build_from_config
+    from rr.models.gru import build_from_config
     ev_view = pd.DataFrame({"session_id": [1, 1], "group_index": [1, 2], "itemid": [10, 11], "event": ["view", "view"]})
     ev_cart = ev_view.assign(event=["addtocart", "view"])
     vocab = build_vocab(ev_view)

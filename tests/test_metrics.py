@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rr.metrics import bootstrap_ci, evaluate, per_query_metrics, prefix_bin
+from rr.eval.metrics import bootstrap_ci, evaluate, per_query_metrics, prefix_bin
 
 
 def run(topk, targets, ks=(3,)):

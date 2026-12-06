@@ -11,6 +11,7 @@
   "bpreg": 1.0,
   "elu": 0.5,
   "loss": "bpr-max",
+  "use_behavior": true,
   "n_items": 212917,
   "epochs": 2,
   "seed": 2026,

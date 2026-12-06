@@ -1,7 +1,7 @@
 {
   "version": "1.5.0",
-  "decided_at": "2026-11-29",
-  "decided_by": "Người dùng xác nhận các đề xuất mặc định D1–D6 trong TASKS_HOAN_THIEN.md; D4 chọn sampled softmax CE vì máy không có GPU CUDA. v1.1.0 (2026-11-23): người dùng duyệt các bổ sung sau review: paired bootstrap, V-SKNN/STAN, biến thể loại item đã xem, giới hạn fallback top-N, cắt prefix cho KNN. v1.2.0 (2026-11-23): người dùng chọn bộ phương pháp theo tài liệu 'Tổng quan phương pháp gợi ý theo phiên trên RetailRocket' (GRU4Rec tự cài theo bản chính thức, SR-GNN nút = item cạnh giữa nhóm) và bỏ luật available khỏi bộ lọc ứng viên chính vì 17,6% target validation có available = 0 tại t. v1.3.0 (2026-11-24): người dùng thu hẹp phạm vi: chỉ bài toán tương tác kế tiếp; so sánh hai ngưỡng phiên 30 và 60 phút; trọng tâm là GRU4Rec gốc (chỉ item) so với GRU4Rec có embedding hành vi; mốc tham chiếu Popularity, Repeat-last, VSTAN, SR-GNN; người dùng duyệt đọc test thêm một lần cho bộ so sánh này (notebook 10). v1.3.1 (2026-11-26): người dùng tạm bỏ SR-GNN khỏi phạm vi và xóa notebook 08, src/rr/srgnn.py, test, mô hình và report của nó; mốc tham chiếu còn Popularity, Repeat-last, VSTAN. Lần chạy test v1.3.0 đang dở (có SR-GNN) bị dừng và xóa toàn bộ output; người dùng duyệt chạy lại test một lần với phạm vi v1.3.1, nên test đã được đọc một phần trước đó. v1.3.2 (2026-11-26): người dùng bỏ S-POP, SR và V-SKNN (notebook 05, 06 và code dùng chung) và chỉ giữ chỉ số tại K = 20; lần chạy test v1.3.1 được chặn trước khi đọc test, chạy lại 04 → 06, 09, 10 rồi mới đọc test một lần. v1.4.0 (2026-11-29, sau phản biện): (1) bật lại luật available cho mọi đánh giá và demo (candidates.use_availability = true) để số offline khớp thứ khách thấy; target có available = 0 tại t vẫn nằm trong mẫu số và tính trượt; (2) thêm reranker đa hành vi (notebook 12, chỉ trên validation, out-of-fold theo phiên) với ablation theo nhóm đặc trưng để tách đóng góp của hành vi. Test đã được đọc ở v1.3.x; mọi thay đổi v1.4.0 được quyết định sau khi đã biết kết quả test và phải được báo cáo là phân tích sau kiểm định. v1.5.0 (2026-11-29, người dùng quyết định sau bản nhận xét repo): bỏ ngưỡng phiên 60 phút, chỉ còn 30 phút; không thêm bộ dữ liệu thứ hai; GRU4Rec nhiều seed và tune cả hai biến thể trên cùng lưới; mở rộng lưới VSTAN; ablation xáo thứ tự nhóm; tách query có target trùng nhóm cuối; bài toán hướng mua; reranker đa hành vi được đánh giá cả trên test; khối gợi ý và demo Streamlit. Các thay đổi v1.4.0 và v1.5.0 đều quyết định sau khi đã biết kết quả test v1.3.x: kết quả test mới là phân tích sau kiểm định (post-hoc). Report cũ (kể cả bản test gốc có biến thể train_only) được giữ tại reports/archive/v1.3.2.",
+  "decided_at": "2026-11-30",
+  "decided_by": "Người dùng chốt giao thức: quyết định D1–D6; phiên 30 phút; lọc ứng viên theo vocabulary, known_at và available; mốc Popularity, SKNN, STAN, VSTAN; GRU4Rec gốc và GRU4Rec đa hành vi (tune riêng, 3 seed); reranker LightGBM với ablation có / không đặc trưng hành vi trên hai bài toán next và strong. Tập test đã được xem trong quá trình phát triển, trước khi chốt một số thiết kế, nên kết quả test là phân tích sau kiểm định (post-hoc).",
   "seed": 2026,
   "raw_files": {
     "data/raw/events.csv": {
@@ -74,7 +74,7 @@
       "latest available value with timestamp <= t is not 0 (unknown kept), when use_availability is true"
     ],
     "use_availability": true,
-    "use_availability_note": "v1.4.0: one rule for evaluation and demo, built with CandidateFilter.from_protocol; targets with available = 0 at t stay in the denominator and count as misses (27.4% of test target occurrences fail the rule vs 9.3% without it, notebook 04)",
+    "use_availability_note": "one rule for every evaluation, built with CandidateFilter.from_protocol; targets with available = 0 at t stay in the denominator and count as misses (27.4% of test target occurrences fail the rule vs 9.3% without it, notebook 04)",
     "known_at": {
       "train": "known_at_train_ms = min(first train event, first property record of any property)",
       "train_validation": "known_at_trainval_ms = min(first train/validation event, first property record)"
@@ -115,7 +115,7 @@
     ],
     "primary_test_variant": "train_validation_refit",
     "refit_rule": "same configuration; GRU uses the epoch count selected on validation; vocabulary, popularity, similarities, session store and known_at recomputed on train+validation",
-    "test_runs": "one run per frozen configuration after a validation rehearsal; test was already read under v1.3.x, so the v1.5.0 test numbers are post-hoc"
+    "test_runs": "one run per frozen configuration after a validation rehearsal; the test split was seen during development, so test numbers are post-hoc"
   },
   "gru4rec": {
     "decision": "D4",
@@ -126,7 +126,7 @@
     "oov_input_items": "mapped to PAD (ignored in the group mean); behavior embedding still used",
     "early_stopping": "validation NDCG@20",
     "device": "cpu",
-    "tuning": "both variants are tuned separately on the same grid (notebook 07, seed 2026)",
+    "tuning": "both variants are tuned separately on the same grid (notebook 07, seed 2026): bpr-max vs cross-entropy, every other hyperparameter at the official RetailRocket setting",
     "seeds": [
       2026,
       2027,
@@ -134,13 +134,30 @@
     ],
     "primary_seed": 2026,
     "seed_rule": "every seed is trained with early stopping (notebook 08) and refit for test with its own epoch count; report mean and standard deviation over seeds; 'behavior helps' only if the paired bootstrap CI is above 0 for every seed",
-    "order_ablation": "evaluation only, same weights: prefix groups shuffled (shuffled) and shuffled except the last group (shuffled_keep_last)"
+    "order_ablation": "evaluation only, same weights: prefix groups shuffled (shuffled) and shuffled except the last group (shuffled_keep_last)",
+    "grid": {
+      "loss": [
+        "bpr-max",
+        "cross-entropy"
+      ],
+      "fixed": {
+        "hidden": 224,
+        "batch_size": 80,
+        "n_neg": 2048,
+        "constrained": true,
+        "dropout_embed": 0.5,
+        "dropout": 0.05,
+        "lr": 0.002,
+        "sample_alpha": 0.5,
+        "bpreg": 1.0,
+        "elu": 0.5
+      }
+    }
   },
   "evaluation": {
     "ks": [
       20
     ],
-    "ks_note": "K = 10 dropped in v1.3.2 (user, 2026-11-26): every report uses K = 20 only",
     "primary_metric": "ndcg@20",
     "metrics": [
       "hit",
@@ -172,8 +189,7 @@
     },
     "tasks": {
       "next": "target = distinct items of group t+1, every behavior, all queries (primary)",
-      "strong": "queries whose group t+1 has an addtocart/transaction item; target = those items",
-      "strong_rest": "queries with any addtocart/transaction item after t in the session; target = those items"
+      "strong": "queries whose group t+1 has an addtocart/transaction item; target = those items"
     },
     "purchase_subgroups": {
       "in_cart": "target item already added to cart and not bought within the prefix (easy; reported with the rule baseline 'recommend the items in the cart')",
@@ -206,7 +222,7 @@
   },
   "code_layout": {
     "decision": "D6",
-    "shared_code": "src/rr (io, metrics, candidates, samples, models, gru, evaluation, scoring, rerank, display, demo); app/streamlit_app.py; scripts/run_pipeline.py",
+    "shared_code": "src/rr: data (io, candidates, samples), eval (metrics, evaluation, pipeline, scoring), models (baselines, gru, rerank)",
     "tests": "python -m pytest tests",
     "independent_notebooks": [
       "01",
@@ -238,21 +254,18 @@
       },
       "stan": {
         "lambda1": [
-          0.25,
           0.5,
           1,
           2
         ],
         "lambda2_days": [
           7,
-          14,
           30
         ],
         "lambda3": [
           0.25,
           0.5,
-          1,
-          2
+          1
         ]
       },
       "vstan": {
@@ -263,7 +276,7 @@
           2
         ]
       },
-      "note": "widened in v1.5.0 because the v1.3.2 optimum sat on the grid boundary; notebook 06 reports which selected values are still on a boundary"
+      "note": "notebook 06 reports which selected values sit on a grid boundary"
     }
   },
   "methods": {
@@ -278,34 +291,35 @@
     },
     "gru4rec": "own implementation following the official GRU4Rec feature set (Hidasi & Czapp 2023): losses cross-entropy and bpr-max (elu, bpreg), shared negative sampling n_sample=2048 with sample_alpha, optional constrained embedding; grid starts from the official RetailRocket setting (hidden 224, batch 80); input = timestamp group, with (gru4rec) or without (gru4rec_item) behavior embedding; optimiser and regularisation differ from the official RetailRocket paramfile (here Adam/SparseAdam lr 0.002, sample_alpha 0.5, bpreg 1.0; official: Adagrad lr 0.05 with momentum 0.4, sample_alpha 0.4, bpreg 1.95, 10 epochs)",
     "not_in_scope": [
-      "SR-GNN (removed in v1.3.1, 2026-11-26)",
-      "S-POP, SR, V-SKNN (removed in v1.3.2, 2026-11-26)",
-      "Repeat-last, ItemKNN (removed on 2026-11-27)",
+      "SR-GNN",
+      "S-POP",
+      "SR",
+      "V-SKNN",
+      "Repeat-last",
+      "ItemKNN",
       "MGNN-SPred",
       "MB-GRL (no code checked)"
     ],
-    "reranker": "LightGBM lambdarank over the union of VSTAN and GRU4Rec candidates (see reranker)"
+    "reranker": "LightGBM lambdarank over the union of VSTAN and item-only GRU4Rec candidates (see reranker)"
   },
   "notebooks": {
     "04": "vocabulary and samples",
     "05": "evaluation and Popularity",
-    "06": "Session-KNN family (SKNN, STAN, VSTAN), widened grid",
+    "06": "Session-KNN family (SKNN, STAN, VSTAN)",
     "07": "GRU4Rec: tuning of the item-only and multi-behavior variants",
     "08": "GRU4Rec: seeds, order ablation, validation comparison",
-    "09": "multi-behavior reranker and feature-group ablation, three tasks (validation)",
-    "10": "final test run (post-hoc)",
-    "11": "demo check"
+    "09": "multi-behavior reranker, behavior-feature ablation, two tasks (validation)",
+    "10": "final test run (post-hoc)"
   },
   "scope": {
-    "version": "1.5.0",
-    "task": "next interaction (primary) plus two purchase-intent tasks (see evaluation.tasks)",
+    "task": "next interaction (primary) plus one purchase-intent task (see evaluation.tasks)",
     "session_thresholds_ms": [
       1800000
     ],
     "focus_models": {
       "gru4rec_item": "original GRU4Rec input: mean item embedding of the timestamp group only",
       "gru4rec": "multi-behavior GRU4Rec: mean item embedding + mean behavior embedding (view/addtocart/transaction) of the group",
-      "reranker": "LightGBM reranker: no_behavior / behavior_features / full"
+      "reranker": "LightGBM reranker: no_behavior / behavior_features"
     },
     "reference_models": [
       "popularity",
@@ -313,7 +327,7 @@
     ],
     "comparisons": [
       "gru4rec vs gru4rec_item on the same queries (paired bootstrap), every seed",
-      "behavior_features vs no_behavior and full vs no_behavior, every LightGBM seed",
+      "behavior_features vs no_behavior, every LightGBM seed",
       "shuffled vs ordered prefix, both GRU4Rec variants"
     ]
   },
@@ -333,19 +347,13 @@
     ],
     "ablations": {
       "no_behavior": "sources vstan + gru4rec_item; groups repeat, popularity, category, context",
-      "behavior_features": "no_behavior + behavior group",
-      "full": "behavior_features + gru4rec as a source"
+      "behavior_features": "no_behavior + behavior group"
     },
-    "primary_comparison": "behavior_features vs no_behavior and full vs no_behavior, paired bootstrap ndcg@20, every LightGBM seed",
+    "primary_comparison": "behavior_features vs no_behavior, paired bootstrap ndcg@20, every LightGBM seed; on all queries and, for strong, on targets not already in the cart",
     "tasks": [
       "next",
-      "strong",
-      "strong_rest"
+      "strong"
     ],
-    "strata": {
-      "cart_prefix": "prefix has an addtocart/transaction",
-      "view_only_prefix": "prefix has views only"
-    },
     "negatives_per_query": 60,
     "negatives_note": "for each set of sources separately: queries with a positive among those candidates, every positive and 60 sampled negatives of those candidates (memory bound); scoring uses every candidate",
     "early_stopping": "on 1/8 of the sessions of the training fold (never on the held-out fold), sampled rows",
@@ -355,15 +363,5 @@
       2027,
       2028
     ]
-  },
-  "display": {
-    "blocks": {
-      "recently_viewed": "items of the session, most recent first (no model)",
-      "discover": "model ranking without items already in the session, category cap",
-      "bought_together": "co-cart graph neighbours of the items in the cart; only when the cart is not empty"
-    },
-    "max_per_category": 3,
-    "list_length": 10,
-    "note": "display rules only; the evaluation Top-20 has no category cap and keeps session items"
   }
 }

@@ -1,96 +1,158 @@
-# Gợi ý sản phẩm theo phiên từ tương tác đa hành vi (RetailRocket)
+# Hệ thống Gợi ý Theo Phiên Đa Hành vi trên Dữ liệu RetailRocket (Project 3)
 
-Khi khách hàng duyệt sàn thương mại điện tử, hệ thống quan sát chuỗi tương tác trong phiên hiện tại (**xem**, **thêm giỏ**, **mua**) và gợi ý **Top-20 sản phẩm có khả năng được tương tác ở bước kế tiếp**.
+- **Sinh viên thực hiện:** Vũ Hải Minh — MSSV `20235166`
+- **Kho lưu trữ:** `Mymark1010/MultiBehavior_Product_Recommendation_System`
+- **Giao thức & Hạt giống tái lập:** Protocol `v1.5.0` (`configs/protocol.json`), đơn hạt giống cố định `seed = 2026`
 
-Câu hỏi trọng tâm: **thông tin loại hành vi giúp được bao nhiêu?** Đo ở hai chỗ — mô hình chuỗi (GRU4Rec gốc so với GRU4Rec đa hành vi) và bước xếp hạng lại (có / không đặc trưng hành vi). Giao thức chống rò rỉ: [`configs/protocol.json`](configs/protocol.json) (`v1.5.0`).
+Đồ án xây dựng đường ống gợi ý sản phẩm theo phiên hai tầng trên dữ liệu thương mại điện tử **RetailRocket** (`2.755.641` sự kiện sạch: `96,68%` `view`, `2,50%` `addtocart`, `0,81%` `transaction` trên `1.761.675` phiên 30 phút), áp dụng kiểm soát rò rỉ tương lai (*timestamp groups*, chia nguyên phiên 80/10/10, thuộc tính *as-of*, lọc `available = 0`, giữ nguyên truy vấn ngoài từ vựng trong mẫu số) và kiểm định đối chứng bằng Paired Bootstrap (`1.000` lần lặp).
 
-> **Kết quả `v1.5.0` (Test, NDCG@20):** VSTAN 0,3013 · GRU4Rec gốc 0,3026 · GRU4Rec đa hành vi 0,3007 · reranker LightGBM 0,3344.
->
-> - Đưa hành vi vào GRU4Rec **không giúp ích**.
-> - Đặc trưng hành vi trong reranker giúp nhỏ nhưng ổn định qua seed: +0,0016 ở `next`, +0,009 ở bài toán hướng mua. Phần tăng ở bài toán hướng mua chủ yếu là nhận ra món đã có trong giỏ.
->
-> Chi tiết ở [`docs/Đánh giá.md`](<docs/Đánh giá.md>); kết quả `v1.3.2` (bộ lọc ứng viên khác) ở [`docs/Đánh giá (v1.3.2).md`](<docs/Đánh giá (v1.3.2).md>).
+---
 
-```text
-Ví dụ một phiên:   xem A  →  xem B  →  thêm giỏ B
-Tại đây hệ thống gợi ý 20 sản phẩm cho bước tiếp theo, chấm chính bằng NDCG@20.
-```
+## 1. Kết quả chính thức (Test `92.468` truy vấn — `seed = 2026`)
 
-## Thành phần
+> **Lưu ý giao thức:** Một số quyết định thiết kế (lọc `available`, bộ đặc trưng Reranker) được hoàn thiện sau khi đã quan sát tập Test nên kết quả Test ở `reports/10_final/metrics.json` là **phân tích sau kiểm định (*post-hoc*)**. Nguồn số liệu chính thức nằm tại [reports/10_final/metrics.json](reports/10_final/metrics.json).
 
-| Thành phần | Nội dung |
-| --- | --- |
-| Mốc đối chứng | Popularity; láng giềng theo phiên SKNN → STAN → VSTAN (lưới mở rộng) |
-| Mô hình chuỗi | GRU4Rec gốc (chỉ sản phẩm) và GRU4Rec đa hành vi, mỗi biến thể tune riêng trên cùng lưới 4 cấu hình, 3 seed |
-| Xếp hạng lại (tầng 2) | LightGBM `lambdarank` trên ứng viên VSTAN (trọng số đều) + GRU4Rec, ablation `no_behavior` / `behavior_features` / `full` |
-| Bài toán | Tương tác kế tiếp (`next`, chính) và hai bài toán hướng mua (`strong`, `strong_rest`) |
-| Demo | Ba khối "Xem lại gần đây", "Có thể bạn thích", "Thường mua kèm"; ẩn hàng hết; lý do gợi ý; thử đổi hành vi bước cuối |
+### Bài toán chính (`next` — `92.468` truy vấn)
 
-**Vai trò 3 tập dữ liệu (`train / validation / test`):** mô hình tầng 1 (Popularity, VSTAN, GRU4Rec) học trên `train` và chọn cấu hình trên `validation`; LightGBM tầng 2 học **2-fold out-of-fold theo phiên trên `validation`** (không học trên `train` để tránh rò rỉ điểm in-sample từ tầng 1); `test` khóa kín đến bước cuối (NB10, tầng 1 refit trên `train + validation`, reranker fit trên toàn bộ `validation`).
+| Mô hình | HR@20 | Recall@20 | MRR@20 | NDCG@20 |
+| --- | ---: | ---: | ---: | ---: |
+| Popularity (`pop_v1_c10_b10`) | 0,0139 | 0,0138 | 0,0041 | 0,0061 |
+| VSTAN (`uniform`, CSR) | 0,4238 | 0,4235 | 0,2648 | 0,3013 |
+| GRU4Rec gốc (`gru4rec_item`, BPR-max) | 0,4227 | 0,4224 | 0,2668 | 0,3024 |
+| GRU4Rec đa hành vi (`gru4rec`, BPR-max) | 0,4208 | 0,4205 | 0,2663 | 0,3015 |
+| LightGBM Reranker (`no_behavior`, 13 ĐT) | 0,4685 | 0,4683 | 0,2906 | 0,3314 |
+| **LightGBM Reranker (`behavior_features`, 29 ĐT)** | **0,4687** | **0,4686** | **0,2933** | **0,3334** |
 
-Thay đổi so với `v1.3.2`: chỉ giữ ngưỡng phiên 30 phút; bật lại luật không gợi ý hàng hết cho cả đánh giá và demo; thêm reranker, nhiều seed, ablation xáo trộn thứ tự, tách query có target trùng nhóm cuối. **Test đã được đọc trước những thay đổi này**, nên kết quả Test mới là phân tích sau kiểm định (*post-hoc*).
+### Bài toán hướng mua (`strong` — `7.827` truy vấn `addtocart` / `transaction`)
 
-## Tài liệu (`docs/`)
+| Mô hình | HR@20 | Recall@20 | MRR@20 | NDCG@20 |
+| --- | ---: | ---: | ---: | ---: |
+| Luật mốc: "món đang trong giỏ" | 0,2486 | 0,2463 | 0,2273 | 0,2306 |
+| Mốc Tầng 1: GRU4Rec gốc | 0,7299 | — | 0,6335 | 0,6544 |
+| Mốc Tầng 1: VSTAN (`uniform`) | 0,7472 | — | 0,6639 | 0,6820 |
+| LightGBM Reranker (`no_behavior`, 13 ĐT) | 0,7827 | 0,7806 | 0,7000 | 0,7181 |
+| **LightGBM Reranker (`behavior_features`, 29 ĐT)** | **0,7845** | **0,7828** | **0,7121** | **0,7275** |
 
-| Tài liệu | Nội dung |
-| --- | --- |
-| [`docs/Data.md`](docs/Data.md) | Bộ dữ liệu, tiền xử lý, ngưỡng phiên 30', chia tập theo thời gian, đặc tả Input–Output, bộ lọc ứng viên |
-| [`docs/Phương pháp.md`](<docs/Phương pháp.md>) | Công thức và cài đặt: Popularity, SKNN/STAN/VSTAN, GRU4Rec, LightGBM reranker, demo, quy trình đóng băng |
-| [`docs/Đánh giá.md`](<docs/Đánh giá.md>) | Kết quả `v1.5.0` (Validation, Test), cách đánh giá, kiểm định thống kê, giới hạn |
-| [`docs/Đánh giá (v1.3.2).md`](<docs/Đánh giá (v1.3.2).md>) | Bản lưu kết quả `v1.3.2` (không lọc `available`, có 30'/60') và đối chiếu công bố |
+- **RQ1 (Đa hành vi):** Cộng embedding hành vi vào đầu vào GRU4Rec làm giảm `NDCG@20` Test (`−0,0008 [−0,0016; −0,0001]` toàn bộ; `−0,0079` ở `strong`); trong khi bổ sung 16 đặc trưng hành vi tại Reranker Tầng 2 tăng dương vượt ngưỡng `mde_80` ở cả `next` (`+0,0021 [+0,0017; +0,0025]`), `strong` (`+0,0094 [+0,0079; +0,0110]`), lẫn nhóm chưa từng nằm trong giỏ `cart_targets_not_in_cart` (`+0,0022 [+0,0012; +0,0034]`).
+- **RQ2 (Thứ tự chuỗi):** Xáo trộn toàn bộ tiền tố làm giảm `NDCG@20` GRU4Rec gốc `0,0211` trên Test, nhưng khi giữ nguyên nhóm tương tác cuối cùng mức chênh giảm xuống chỉ còn `0,0027` (~85–88% lợi ích thứ tự nằm ở nhóm cuối).
 
-Slide `docs/BAO_CAO_TIEN_DO_PROJECT3_HUST_27_11_v3.pptx` mô tả bản `v1.3.2`, cần cập nhật sau khi có số mới.
+---
 
-## Cấu trúc thư mục
+## 2. Yêu cầu hệ thống & cài đặt môi trường
 
-```text
-├── configs/protocol.json    Giao thức thực nghiệm (v1.5.0)
-├── data/                    CSV gốc (không lên git) và Parquet đã xử lý
-├── notebooks/               Pipeline 01 → 11
-├── src/rr/                  Mã dùng chung: xử lý, metric, lọc ứng viên, kNN, GRU4Rec, reranker, demo
-├── app/streamlit_app.py     Demo tương tác
-├── scripts/run_pipeline.py  Chạy notebook theo thứ tự
-├── tests/                   Kiểm thử tự động (pytest)
-├── models/v1.5/             Mô hình của bản hiện tại (thư mục khác trong models/ là bản v1.3.2)
-└── reports/v1.5/            Kết quả của bản hiện tại (thư mục khác trong reports/ là bản cũ, giữ nguyên)
-```
+- **Hệ điều hành:** Windows / Linux / macOS
+- **Python:** `3.14` (đã kiểm thử toàn bộ trên `3.14.5`)
+- **Phần cứng khuyến nghị:** CPU tối thiểu 4 nhân, RAM `>= 16 GB`, dung lượng trống `~5 GB` cho dữ liệu thô, parquet trung gian và trọng số PyTorch. Không yêu cầu GPU.
 
-## Pipeline (`notebooks/`)
+### Danh sách các gói phần mềm cố định (`requirements.txt`)
 
-| Giai đoạn | Notebook | Nhiệm vụ |
+| Gói | Phiên bản | Vai trò |
 | --- | --- | --- |
-| Dữ liệu | [01](notebooks/01_kiem_tra_va_lam_sach_events.ipynb), [02](notebooks/02_tao_phien_nhom_timestamp_va_chia_tap.ipynb), [Kiểm tra](notebooks/kiem_tra_ket_qua_xu_ly.ipynb), [03](notebooks/03_lich_su_thuoc_tinh_va_catalog.ipynb), [04](notebooks/04_vocabulary_va_bo_mau.ipynb) | Làm sạch, cắt phiên, chia tập, thuộc tính as-of, tạo mẫu `prefix → target` |
-| Validation | [05](notebooks/05_danh_gia_va_popularity.ipynb), [06](notebooks/06_sessionknn.ipynb), [07](notebooks/07_gru4rec.ipynb), [08](notebooks/08_gru_nhieu_seed.ipynb), [09](notebooks/09_reranker_da_hanh_vi.ipynb) | Popularity, Session-KNN, tune GRU4Rec, nhiều seed + ablation, reranker |
-| Test & demo | [10](notebooks/10_thuc_nghiem_cuoi_test.ipynb), [11](notebooks/11_demo.ipynb) | Diễn tập rồi chấm Test; kiểm tra demo khớp đánh giá |
+| `pandas` | `3.0.3` | Xử lý bảng sự kiện, lịch sử thuộc tính và mẫu truy vấn |
+| `pyarrow` | `25.0.1` | Đọc/ghi định dạng Parquet có kiểm định dtype & hash |
+| `numpy` | `2.5.5` | Tính toán chỉ số mảng và xếp hạng vector |
+| `scipy` | `1.18.1` | Ma trận thưa CSR cho họ mô hình Session-KNN |
+| `torch` | `2.15.0` | Huấn luyện & suy luận GRU4Rec (`2.15.0+cpu`, BPR-max / CE) |
+| `lightgbm` | `4.7.0` | Huấn luyện & suy luận Reranker LambdaRank 29 đặc trưng |
+| `narwhals` | `2.29.0` | Phụ thuộc trung gian tương thích hệ sinh thái DataFrame |
+| `pytest` | `9.2.0` | Chạy `65/65` kiểm thử đơn vị và chống rò rỉ dữ liệu |
+| `ipykernel` / `jupyter` / `nbstripout` | `7.4.0` / `1.1.1` / `0.9.2` | Thực thi và làm sạch đầu ra notebook |
 
-## Cài đặt và chạy
+### Cài đặt nhanh
 
-**Yêu cầu:** Python 3.14, chạy trên CPU (không cần GPU), nên có 16 GB RAM và vài GB ổ đĩa trống.
-
-```bash
-git clone https://github.com/Mymark1010/MultiBehavior_Product_Recommendation_System.git
-cd MultiBehavior_Product_Recommendation_System
+Windows (PowerShell):
+```powershell
 python -m venv .venv
-# Windows: .venv\Scripts\activate    |    macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-nbstripout --install                 # tránh commit output notebook
-python -m pytest tests               # kiểm thử tự động (75/75 PASS)
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -e . --no-deps
 ```
 
-**Dữ liệu gốc:** tải [Kaggle `retailrocket/ecommerce-dataset`](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset) vào `data/raw/` (`events.csv`, `item_properties_part1.csv`, `item_properties_part2.csv`, `category_tree.csv`; mã SHA-256 trong [`docs/Data.md`](docs/Data.md)). Máy mới chạy notebook `01 → 04` trước.
-
-**Huấn luyện và đánh giá** (nhiều giờ trên CPU; nên cắm điện và tắt chế độ ngủ; theo dõi tiến độ trong `reports/v1.5/progress.log`):
-
+Linux / macOS:
 ```bash
-python scripts/run_pipeline.py --check     # chỉ kiểm tra môi trường, dữ liệu, ổ đĩa, RAM
-python scripts/run_pipeline.py --list      # liệt kê danh sách các bước sẽ chạy
-python scripts/run_pipeline.py             # validation: 05 → 09, rồi 11
-python scripts/run_pipeline.py --test      # diễn tập trên validation, rồi chấm Test
-python scripts/run_pipeline.py --from 08   # chạy tiếp từ một bước
+python3 -m venv .venv
+.venv/bin/pip install --upgrade pip
+.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -e . --no-deps
 ```
 
-**Demo** (sau khi đã chạy 05 → 09):
+---
 
-```bash
-streamlit run app/streamlit_app.py
+## 3. Tải dữ liệu RetailRocket (Kaggle) & kiểm định mã băm SHA-256
+
+Tải bộ dữ liệu công khai **Retailrocket Recommender System Dataset** trên Kaggle về thư mục `data/raw/` gồm 4 tệp CSV gốc dưới đây (lưu trữ nguyên bản, không chỉnh sửa):
+
+| Tệp trong `data/raw/` | Kích thước (bytes) | SHA-256 gốc đã xác minh |
+| --- | ---: | --- |
+| `events.csv` | `94.237.913` | `3745aa83238b1e6d44d8fda209807899f420084398f94ddf745f3cbcfecbf9e7` |
+| `item_properties_part1.csv` | `484.315.749` | `30aad5aeca58b2dc27dcc73e1708565f5818e45adb3eb57401f91e87355b0b81` |
+| `item_properties_part2.csv` | `408.929.907` | `d5e7d1a91dc40f522aeb596b267e6c87d8aed689a7192d12369cfb165eb987e5` |
+| `category_tree.csv` | `14.454` | `94e865eb0a3d48cbbfe3b79079018dd92509315c88f5fd8d00d0b4b5af434f5b` |
+
+---
+
+## 4. Hướng dẫn chạy kiểm thử và tái tạo đường ống thực nghiệm
+
+### Chạy bộ kiểm thử đơn vị (khuyến nghị chạy đầu tiên)
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest tests -p no:cacheprovider
 ```
+Kết quả chuẩn: `65 passed` (kiểm tra bất biến *as-of*, nhóm timestamp, ranh giới chia tập, `CandidateFilter`, hàm mất mát GRU4Rec, đặc trưng Reranker và thang đo `@20`).
+
+### Thứ tự chạy các notebook (nếu tái tạo từ `data/raw/`)
+
+> **Cảnh báo:** Bộ kết quả đóng băng trong `reports/10_final/` đã cố định 14 mã băm SHA-256 tại `reports/10_final/frozen.json`. Chỉ chạy lại các notebook bên dưới khi muốn tự tái tạo từ dữ liệu thô.
+
+| Bước | Notebook | Nhiệm vụ chính | Thời gian ước lượng (CPU) |
+| :---: | --- | --- | --- |
+| 1 | `01_kiem_tra_va_lam_sach_events.ipynb` | Kiểm tra schema, loại 460 dòng trùng | ~1 phút |
+| 2 | `02_tao_phien_nhom_timestamp_va_chia_tap.ipynb` | Cắt phiên 30', nhóm timestamp, chia 80/10/10 nguyên phiên | ~2 phút |
+| 3 | `kiem_tra_ket_qua_xu_ly.ipynb` | Kiểm định `36/36` quy tắc sạch & ranh giới | ~1 phút |
+| 4 | `03_lich_su_thuoc_tinh_va_catalog.ipynb` | Dựng lịch sử *as-of* và cây danh mục `1.669` nút | ~5 phút |
+| 5 | `04_vocabulary_va_bo_mau.ipynb` | Tạo từ vựng `212.915` item, mẫu truy vấn & độ phủ | ~4 phút |
+| 6 | `05_danh_gia_va_popularity.ipynb` | Lưới Popularity trọng số hành vi & Top-2000 fallback | ~2 phút |
+| 7 | `06_sessionknn.ipynb` | Tìm lưới SKNN / STAN / VSTAN bằng ma trận CSR | ~15–20 phút |
+| 8 | `07_gru4rec.ipynb` | Huấn luyện đối chứng BPR-max vs Log-Q Cross-Entropy | ~60–90 phút |
+| 9 | `08_gru_ablation.ipynb` | Đối chứng `gru4rec_item` vs `gru4rec` và xáo trộn thứ tự | ~40–60 phút |
+| 10 | `09_reranker_da_hanh_vi.ipynb` | Dựng 29 đặc trưng, huấn luyện LightGBM 2-fold OOF (`next`, `strong`) | ~15–25 phút |
+| 11 | `10_thuc_nghiem_cuoi_test.ipynb` | Refit `train + validation`, đóng băng & chấm điểm Test cuối | ~60–90 phút |
+
+---
+
+## 5. Cấu trúc thư mục dự án
+
+```text
+Project/
+├── configs/
+│   └── protocol.json                  # Đặc tả giao thức thực nghiệm v1.5.0 (khóa SHA-256)
+├── docs/
+│   ├── Data.md                        # Thiết kế dữ liệu, chống rò rỉ và bộ lọc ứng viên
+│   ├── Phương pháp.md                 # Kiến trúc hai tầng, 29 đặc trưng & siêu tham số
+│   ├── Đánh giá.md                    # Kết quả chi tiết, đối chiếu công bố & giới hạn
+│   ├── BAO_CAO_CUOI_KY_PROJECT3_HUST.pptx
+│   └── overleaf/                      # Mã nguồn LaTeX hoàn chỉnh (XeLaTeX + Biber)
+│       ├── main.tex
+│       ├── README_OVERLEAF.md
+│       ├── facts.tex / refs.bib
+│       ├── chapters/
+│       └── figures/
+├── notebooks/                         # 11 notebook sạch (đã gỡ output), đánh số 01..10
+├── reports/                           # Kết quả JSON đóng băng (01..10 & 10_final_rehearsal)
+├── src/rr/                            # Thư viện Python cài đặt được: data/, models/, eval/
+├── tests/                             # 65 kiểm thử đơn vị & bất biến chống rò rỉ
+├── pyproject.toml
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## 6. Tài liệu chi tiết & Ghi chú bản quyền
+
+- Chi tiết kỹ thuật dữ liệu: [docs/Data.md](docs/Data.md)
+- Chi tiết thuật toán & đặc trưng: [docs/Phương pháp.md](docs/Phương%20pháp.md)
+- Kết quả thực nghiệm & đối chiếu công bố: [docs/Đánh giá.md](docs/Đánh%20giá.md)
+- Báo cáo LaTeX hoàn chỉnh sẵn sàng biên dịch trên Overleaf: [docs/overleaf/main.tex](docs/overleaf/main.tex) và [docs/overleaf/README_OVERLEAF.md](docs/overleaf/README_OVERLEAF.md)
+
+Dự án được thực hiện phục vụ học phần **Đồ án 3 (Project 3)** tại Đại học Bách khoa Hà Nội. Bộ dữ liệu gốc RetailRocket thuộc quyền sở hữu của RetailRocket trên Kaggle theo điều khoản nghiên cứu học thuật phi thương mại.

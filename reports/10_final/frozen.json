@@ -1,58 +1,61 @@
 {
-  "generated_at_utc": "2026-11-26T17:38:42.524593+00:00",
   "split": "test",
   "files": {
     "configs/protocol.json": {
-      "bytes": 11390,
-      "sha256": "df6fd1903e5c5e5cfa209da31217613969f6fb0d307ef648bd7af73215e086c9"
+      "bytes": 14378,
+      "sha256": "40d3cca81f54a5f8b255e1edaa8c1c3688c80073a374b6692c63fe9fdc931d32"
     },
-    "reports/09_validation_30_60/metrics.json": {
-      "bytes": 128414,
-      "sha256": "62bc116ad042c0053464f9778e83b161185adc1fc860bdf1d89acc62ec610425"
+    "reports/05_popularity/metrics.json": {
+      "bytes": 47869,
+      "sha256": "7e123f69f14dcf75f06518dc0b819e3e879716ff3258795f32af6aaddddb8f82"
     },
-    "reports/05_08_validation/popularity_validation.json": {
-      "bytes": 40789,
-      "sha256": "ad841271c89613ecdfe9b85d78fc9c5616f7c4a323e6a516bd54bf396c95e39b"
+    "reports/06_knn/metrics.json": {
+      "bytes": 123229,
+      "sha256": "c245f2518918afc403c3356ac21f6d24d0dd2d5dc54cb8739f2f26eeaf49f3ae"
     },
-    "reports/05_08_validation/knn_validation.json": {
-      "bytes": 68057,
-      "sha256": "d6126de4f0f8977dfb00b5e96b4369388337620605733bdc7863f5c7c90f97e5"
+    "reports/07_gru_tuning/metrics.json": {
+      "bytes": 22451,
+      "sha256": "ff1786f6bbc2381dd695f7afad92162e46affcf91c18964212368ae0af7708be"
     },
-    "reports/05_08_validation/gru4rec_validation.json": {
-      "bytes": 23006,
-      "sha256": "ea394c4ae749c83b1528b256508fed145b762e8b714839f69cb6083e912631e0"
+    "reports/08_gru_seeds/metrics.json": {
+      "bytes": 27941,
+      "sha256": "161e07d9f2ce913c014f611da73711cddc9066767d721c20dbf562a2e0f5e943"
     },
-    "models/gru4rec/model.pt": {
-      "bytes": 192840657,
-      "sha256": "d03ff848383423705c91eb31d84690222f27a35e36d03b9765c35a9131d7eb48"
+    "reports/09_reranker/metrics.json": {
+      "bytes": 30245,
+      "sha256": "34834c8537893ebaa413945da5eb2a892c725752d74ba871659713b4df480c30"
     },
-    "models/gru4rec/config.json": {
-      "bytes": 352,
-      "sha256": "027c097451924f6e8d83ccd32e9078bc3cd58d2ac8839b6a968858cdde481eaf"
+    "models/reranker/next_no_behavior_s2026.txt": {
+      "bytes": 569047,
+      "sha256": "6fbee51564ba7f50f9ac94dc6b8d65083543959e0d01db4b0674eb06d9cfa136"
+    },
+    "models/reranker/next_behavior_features_s2026.txt": {
+      "bytes": 1546155,
+      "sha256": "570ce5289cb62cfd83ca535ac86ab055f9ca961f42ae23b0c886587bc12a86a4"
+    },
+    "models/reranker/strong_no_behavior_s2026.txt": {
+      "bytes": 446695,
+      "sha256": "4ffaab021fda95e79408d6fc87823ce25007b905bff4b5c0a08c4fd806e4d431"
+    },
+    "models/reranker/strong_behavior_features_s2026.txt": {
+      "bytes": 534649,
+      "sha256": "b760ae1a27d15ce3aa4efc7158ba848423e7b77558a56db533563ea317b9bb4d"
     },
     "models/gru4rec_item/model.pt": {
       "bytes": 192837781,
       "sha256": "720a17f44bdb2c9905fe571120ed25785cf01339a79e5628cf28a84ab2054757"
     },
     "models/gru4rec_item/config.json": {
-      "bytes": 387,
-      "sha256": "9da9691acf894e65cf657510137ca5a127964b28949e6fc9486d45cc92fadc5d"
+      "bytes": 377,
+      "sha256": "8b484a59bb8b29610ec74ddb64edeb89190425d07bbbff1994067217d094a0ff"
     },
-    "models/session60/gru4rec/model.pt": {
+    "models/gru4rec/model.pt": {
       "bytes": 192840657,
-      "sha256": "27b369892ac14c26212c1bec16e36c127b59a971fcfadc9b6c021d1ec1d6c377"
+      "sha256": "d03ff848383423705c91eb31d84690222f27a35e36d03b9765c35a9131d7eb48"
     },
-    "models/session60/gru4rec/config.json": {
-      "bytes": 397,
-      "sha256": "632a4641c07bcfdce2bfd59616542c9334029bff9e85dfd12af92ddda1f454f4"
-    },
-    "models/session60/gru4rec_item/model.pt": {
-      "bytes": 192837781,
-      "sha256": "aa3f92d471b0ccbf499a8fa18d9a635853a3d38cad90cb134cf7a1070ac05906"
-    },
-    "models/session60/gru4rec_item/config.json": {
-      "bytes": 408,
-      "sha256": "8cab69e692a2bab2f6eb305641345c343fb4961518525f1456ea2eafb2ce3f97"
+    "models/gru4rec/config.json": {
+      "bytes": 376,
+      "sha256": "845042dc9205f61da79005ddd0fddfa09969fdfd2f30fcc929a60bd90da54575"
     }
   }
 }

@@ -1,0 +1,34 @@
+\begin{titlepage}
+\centering
+{\large\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI \par}
+{\normalsize TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG \par}
+\vspace{0.8cm}
+\rule{0.7\textwidth}{0.6pt}
+\vspace{1.6cm}
+
+{\Large\bfseries BÁO CÁO ĐỒ ÁN PROJECT 3 \par}
+\vspace{0.8cm}
+
+{\LARGE\bfseries\color{HustNavy} HỆ THỐNG GỢI Ý THEO PHIÊN ĐA HÀNH VI TRÊN DỮ LIỆU THƯƠNG MẠI ĐIỆN TỬ RETAILROCKET \par}
+\vspace{0.6cm}
+{\normalsize\itshape Kiến trúc hai tầng (VSTAN + GRU4Rec + LightGBM Reranker), kiểm soát rò rỉ dữ liệu nghiêm ngặt và kiểm định giả thuyết đa hành vi \par}
+
+\vfill
+
+\begin{tabular}{rl}
+\textbf{Sinh viên thực hiện:} & \StudentName{} \\
+\textbf{Mã số sinh viên:} & \StudentId{} \\
+\textbf{Giảng viên hướng dẫn:} & \textit{[Điền họ tên giảng viên hướng dẫn]} \\
+\textbf{Mã nguồn lưu trữ:} & \texttt{Mymark1010/MultiBehavior\_Product\_Recommendation\_System} \\
+\end{tabular}
+
+\vfill
+{\normalsize Hà Nội, năm 2026 \par}
+\end{titlepage}
+
+\chapter*{Tóm tắt đồ án}
+\addcontentsline{toc}{chapter}{Tóm tắt đồ án}
+
+Đồ án nghiên cứu bài toán gợi ý sản phẩm theo phiên (\textit{session-based recommendation}) trên bộ dữ liệu thương mại điện tử đa hành vi \textbf{RetailRocket} (\EventsClean{} sự kiện sạch gồm \PctView{} \texttt{view}, \PctCart{} \texttt{addtocart} và \PctTrans{} \texttt{transaction} trong \TotalSessions{} phiên 30 phút). Để khắc phục các sai lệch phổ biến trong đánh giá ngoại tuyến như rò rỉ tương lai, cắt xén tập mục tiêu và thổi phồng điểm qua lặp lại, hệ thống xây dựng một giao thức chặt chẽ gồm: đơn vị nhóm sự kiện cùng dấu thời gian, chia tập theo thời gian nguyên phiên 80/10/10, dựng bảng thuộc tính \textit{as-of} chống rò rỉ, bộ lọc ứng viên thống nhất theo điều kiện tồn kho gần nhất (\texttt{available}) và giữ toàn bộ truy vấn ngoài từ vựng trong mẫu số.
+
+Về mô hình hóa, đồ án khảo sát có đối chứng hai hướng trả lời hai câu hỏi nghiên cứu: (\textbf{RQ1}) tín hiệu đa hành vi có thực sự cải thiện chất lượng gợi ý hay phụ thuộc vào cách đưa vào mô hình, và (\textbf{RQ2}) thứ tự chuỗi trước nhóm tương tác cuối đóng góp bao nhiêu lợi ích. Thực nghiệm đối chứng đơn hạt giống cố định (\texttt{seed = \SeedVal{}}) cho thấy: khi cộng trực tiếp embedding hành vi vào đầu vào \textbf{GRU4Rec} ở Tầng~1, \texttt{NDCG@20} giảm nhẹ trên tổng thể Test (\DeltaGruBehAllTest{}, \texttt{95\% CI} \CiGruBehAllTest{}) và giảm rõ ở nhóm mục tiêu hướng mua (\DeltaGruBehStrongTest{}); tương tự, tăng trọng số hành vi trong \textbf{VSTAN} làm giảm điểm Validation (\NdcgVstanVal{} xuống \NdcgVstanBehVal{}). Ngược lại, một \textbf{tầng xếp hạng lại (LightGBM Reranker)} kết hợp ứng viên bổ trợ giữa \textbf{VSTAN} và \textbf{GRU4Rec gốc} cùng 29 đặc trưng (trong đó có 16 đặc trưng hành vi và đồ thị đồng thêm giỏ) nâng \texttt{NDCG@20} tổng thể Test bài toán \texttt{next} từ \NdcgVstanTest{} lên \NdcgRerankNextBehTest{} (\GainRerankVsVstanNdcgPct{} so với VSTAN), đồng thời chứng minh mức đóng góp dương có ý nghĩa thống kê của nhóm đặc trưng hành vi ở cả bài toán \texttt{next} (\DeltaRerankNextTest{}, \CiRerankNextTest{}) lẫn bài toán hướng mua \texttt{strong} (\NdcgStrongBehTest{}, mức tăng \DeltaRerankStrongTest{}, \CiRerankStrongTest{}). Đối chứng xáo trộn thứ tự chứng minh khoảng 85--88\% lợi ích thứ tự nằm ở việc nhận biết chính xác nhóm tương tác cuối cùng.

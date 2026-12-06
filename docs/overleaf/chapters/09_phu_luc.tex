@@ -1,0 +1,52 @@
+\chapter{Phụ lục kỹ thuật và truy xuất tái lập}
+\label{ch:phuluc}
+
+\section{Ánh xạ chuẩn hóa tên tệp đóng băng (K1) và ghi chú giao thức (K3)}
+Để đường dẫn mã nguồn sạch sẽ, nhất quán theo chuẩn đơn hạt giống cố định (\texttt{seed = \SeedVal{}}) mà vẫn giữ nguyên vẹn mã băm SHA-256 của các hiện vật đã đóng băng trong \texttt{reports/10\_final/frozen.json}, Bảng~\ref{tab:k1_mapping} liệt kê ánh xạ một-một giữa 5 khóa cũ trong \texttt{frozen.json} và đường dẫn thực tế hiện tại (toàn bộ 9 tệp còn lại trong \texttt{frozen.json} khớp nguyên đường dẫn và SHA-256).
+
+\begin{table}[H]
+\centering
+\caption{Ánh xạ năm tệp có đổi tên sạch từ \texttt{frozen.json} sang hệ thống tệp hiện tại (giữ nguyên SHA-256).}
+\label{tab:k1_mapping}
+\begin{tabularx}{\textwidth}{YY}
+\toprule
+\textbf{Đường dẫn ghi trong \texttt{frozen.json}} & \textbf{Đường dẫn thực tế hiện tại (cùng SHA-256)} \\
+\midrule
+\texttt{reports/08\_gru\_seeds/metrics.json} & \texttt{reports/08\_gru\_ablation/metrics.json} \\
+\texttt{models/reranker/next\_no\_behavior\_s2026.txt} & \texttt{models/reranker/next\_no\_behavior.txt} \\
+\texttt{models/reranker/next\_behavior\_features\_s2026.txt} & \texttt{models/reranker/next\_behavior\_features.txt} \\
+\texttt{models/reranker/strong\_no\_behavior\_s2026.txt} & \texttt{models/reranker/strong\_no\_behavior.txt} \\
+\texttt{models/reranker/strong\_behavior\_features\_s2026.txt} & \texttt{models/reranker/strong\_behavior\_features.txt} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Ghi chú giao thức \texttt{K3}:} Tệp \texttt{configs/protocol.json} được giữ nguyên hoàn toàn (SHA-256 không đổi); các trường ghi chú lịch sử bên trong phản ánh kế hoạch nháp trước giai đoạn đóng băng và không làm thay đổi logic xử lý hay kết quả thực nghiệm đơn seed \texttt{\SeedVal{}}.
+
+\section{Danh mục 29 đặc trưng của LightGBM Reranker}
+Bảng~\ref{tab:features29} phân nhóm toàn bộ 29 đặc trưng dùng trong cấu hình đầy đủ \texttt{behavior\_features} (nhóm \texttt{no\_behavior} sử dụng đúng 13 đặc trưng thuộc hai khối \texttt{base} và bốn khối ngữ cảnh phi hành vi).
+
+\begin{table}[H]
+\centering
+\caption{Phân nhóm 29 đặc trưng trong LightGBM Reranker (\texttt{src/rr/models/rerank.py}).}
+\label{tab:features29}
+\begin{tabularx}{\textwidth}{llY}
+\toprule
+\textbf{Nhóm} & \textbf{Số ĐT} & \textbf{Ý nghĩa thiết kế} \\
+\midrule
+\texttt{base} & 5 & Thứ hạng và khoảng cách điểm so với đỉnh của VSTAN và GRU4Rec gốc (\texttt{vstan\_rank}, \texttt{vstan\_score\_gap}, \texttt{gru4rec\_item\_rank}, \texttt{gru4rec\_item\_score\_gap}, \texttt{n\_lists}). \\
+\texttt{repeat} & 4 & Số lần sản phẩm xuất hiện trong tiền tố, lần xuất hiện gần nhất, cờ nằm ở nhóm tương tác cuối, độ trễ vị trí tính từ cuối phiên. \\
+\texttt{popularity} & 1 & Điểm phổ biến tổng hợp chuẩn hóa trên tập fit. \\
+\texttt{category} & 1 & Độ khớp danh mục \textit{as-of} với các sản phẩm trong tiền tố tại thời điểm truy vấn $t$. \\
+\texttt{context} & 2 & Độ dài tiền tố (số sự kiện và số nhóm dấu thời gian). \\
+\midrule
+\texttt{behavior} & 16 & Tách tần suất theo từng hành vi (\texttt{view}, \texttt{addtocart}, \texttt{transaction}), trạng thái đang nằm trong giỏ hàng, độ trễ từ lần thêm giỏ cuối, cấp hành vi cao nhất và điểm lan truyền đồ thị đồng thêm giỏ \textbf{CoCartGraph}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Môi trường thực thi và lệnh kiểm chứng}
+Toàn bộ thực nghiệm và kiểm định tự động được thực thi trên Python \PythonVer{} (CPU) với các thư viện chính: \texttt{pandas==\PandasVer{}}, \texttt{pyarrow==\PyArrowVer{}}, \texttt{torch==\TorchVer{}}, \texttt{lightgbm==\LightgbmVer{}}. Lệnh xác minh toàn vẹn bộ kiểm thử đơn vị và tính nhất quán số liệu:
+\begin{verbatim}
+python -B -m pytest tests -p no:cacheprovider
+\end{verbatim}

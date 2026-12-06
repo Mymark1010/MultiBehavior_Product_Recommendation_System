@@ -1,9 +1,8 @@
 import json
 
 import pandas as pd
-import pytest
 
-from rr.io import content_sha256, find_root, save_verified, write_json
+from rr.data.io import content_sha256, save_verified, write_json
 
 
 def test_content_hash_ignores_row_order_but_not_values():
@@ -25,18 +24,9 @@ def test_write_json_uses_lf(tmp_path):
     assert b"\r\n" not in raw and json.loads(raw) == {"x": 1}
 
 
-def test_find_root(tmp_path):
-    (tmp_path / "data/raw").mkdir(parents=True)
-    (tmp_path / "data/raw/events.csv").write_text("x")
-    (tmp_path / "notebooks").mkdir()
-    assert find_root(start=tmp_path / "notebooks") == tmp_path.resolve()
-    with pytest.raises(FileNotFoundError):
-        find_root(marker="nope", start=tmp_path)
-
-
 def test_report_path_points_to_existing_step_reports():
     from pathlib import Path
-    from rr.io import REPORT_DIRS, report_path
+    from rr.data.io import REPORT_DIRS, report_path
     root = Path(__file__).resolve().parents[1]
     for step in REPORT_DIRS:
         assert report_path(root, step).exists(), step

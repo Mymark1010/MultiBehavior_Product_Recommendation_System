@@ -1,6 +1,6 @@
 import pandas as pd
 
-from rr.samples import (UNK_IDX, asof_property, build_queries, build_targets, build_vocab, encode,
+from rr.data.samples import (UNK_IDX, asof_property, build_queries, build_targets, build_vocab, encode,
                         get_prefix, prefix_events)
 
 

@@ -1,5 +1,5 @@
 {
-  "name": "bpr-max_official_item_only",
+  "name": "bpr-max_official",
   "hidden": 224,
   "batch_size": 80,
   "n_neg": 2048,
@@ -11,11 +11,11 @@
   "bpreg": 1.0,
   "elu": 0.5,
   "loss": "bpr-max",
+  "use_behavior": false,
   "n_items": 212917,
   "epochs": 2,
   "seed": 2026,
   "max_len": 51,
   "vocabulary": "train",
-  "width": 200,
-  "use_behavior": false
+  "width": 200
 }

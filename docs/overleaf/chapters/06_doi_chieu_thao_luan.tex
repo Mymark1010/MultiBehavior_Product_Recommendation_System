@@ -1,0 +1,44 @@
+\chapter{Đối chiếu công bố khoa học, giới hạn và kết luận}
+\label{ch:doichieu}
+
+\section{So sánh giao thức trước — số liệu sau với các công bố trên RetailRocket}
+Khi đối chiếu với các nghiên cứu đã xuất bản trên cùng bộ dữ liệu RetailRocket, nguyên tắc cốt lõi là \textbf{đặt cạnh sự khác biệt giao thức trước khi đọc con số tuyệt đối}, vì phần lớn các công bố lọc bỏ sản phẩm hiếm ($<5$ lần xuất hiện), loại sản phẩm mới ở Test và không áp dụng bộ lọc tồn kho \texttt{available = 0}. Do đó, báo cáo chỉ trình bày trực tiếp kết quả gốc của dự án (vẫn giữ nguyên \ValNotEligAvailPct{} lượt đích không hợp lệ ở Validation trên từ vựng \texttt{train} và \TestNotEligPreRefitPct{} ở Test trước refit theo \texttt{notebook 04}) đặt cạnh các con số trích từ bảng gốc của từng công bố đã kiểm chứng trong tài liệu tham khảo (riêng HySAR \cite{bauer2024hysar} chỉ tiếp cận được phần tóm tắt nên chỉ tham chiếu định tính về hướng kiến trúc).
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu giao thức và kết quả gốc dự án với các công bố đã kiểm chứng trên RetailRocket (@20).}
+\label{tab:lit_compare}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{3.3cm}p{4.3cm}p{3.9cm}p{4.3cm}}
+\toprule
+\textbf{Phương pháp} & \textbf{Kết quả gốc dự án (giữ OOV \& \texttt{available = 0})} & \textbf{Công bố đã kiểm chứng (bỏ OOV, lọc item hiếm)} & \textbf{Nhận xét tương đồng / khác biệt} \\
+\midrule
+SKNN & Val: HR \HrSknnVal{} / MRR \MrrSknnVal{} (NDCG \NdcgSknnVal{}) & Ludewig \& Jannach (2018) \cite{ludewig2018evaluation} Table~16: 0,583 / 0,337; Ludewig et al. (2021) \cite{ludewig2021empirical} Table~6: 0,5788 / 0,3370 & Chênh lệch mức tuyệt đối đến trực tiếp từ việc dự án giữ toàn bộ target OOV và hết hàng trong mẫu số. \\
+STAN & Val: HR \HrStanVal{} / MRR \MrrStanVal{} (NDCG \NdcgStanVal{}) & Ludewig et al. (2021) \cite{ludewig2021empirical} Table~6: 0,5938 / 0,3638; Choi et al. (2021) \cite{choi2021slist} Table~2: 0,5938 / 0,3638 & Khớp quy luật vượt SKNN trên cả HR và MRR đúng như văn liệu chuẩn. \\
+VSTAN & Test: HR \HrVstanTest{} / MRR \MrrVstanTest{} (Val: \HrVstanVal{} / \MrrVstanVal{}) & Ludewig et al. (2021) \cite{ludewig2021empirical} Table~6: 0,5932 / 0,3636; Latifi et al. (2021) \cite{latifi2021session} Table~3 (user $\ge 3$ phiên): 0,6745 / 0,4397 & Bảo toàn đúng thứ bậc nội bộ $\text{VSTAN} \approx \text{STAN} > \text{SKNN}$. \\
+GRU4Rec (BPR-max vs CE) & Test: HR \HrGruItemTest{} / MRR \MrrGruItemTest{} (Val BPR: \HrGruItemVal{}/\MrrGruItemVal{}, CE: \HrGruItemCeVal{}/\MrrGruItemCeVal{}) & Ludewig et al. (2021) \cite{ludewig2021empirical}: 0,5669 / 0,3237; Hidasi \& Czapp (2023a) \cite{hidasi2023reproducibility} Table~3 (gộp lặp, 1h, 7d): BPR 0,5187 / 0,2131 vs CE 0,4953 / 0,2012 & Khác văn liệu cũ xếp GRU dưới kNN: bản cài đặt đầy đủ BPR-max + \textit{constrained embedding} đuổi kịp VSTAN. BPR-max vượt CE cùng chiều với bản chính thức. \\
+Xếp hạng lại 2 tầng (\texttt{next}) & Test \texttt{beh\_feat}: HR \HrRerankNextBehTest{} / MRR \MrrRerankNextBehTest{} (Val OOF: \HrRerankNextBehVal{} / \MrrRerankNextBehVal{}) & SLIST (Choi et al., 2021 \cite{choi2021slist}): 0,6020 / 0,3512; HySAR (Bauer \& Jannach, 2024 \cite{bauer2024hysar}): ensemble GBM trên mô hình phiên & Tầng 2 mang lại bước nhảy nội tại lớn nhất trong hệ thống (\GainRerankVsVstanNdcgPct{} NDCG@20 trên VSTAN). \\
+Đa hành vi hướng mua (\texttt{strong}) & Test Reranker: HR \HrStrongBehTest{} / NDCG \NdcgStrongBehTest{} (lặp: \NdcgStrongBehRepeatTest{}, mới: \NdcgStrongBehNewTest{}) & MB-GRL (Qin et al., ACML 2023/2024 \cite{qin2024mbgrl} Table~2, chia ngẫu nhiên 8:1:1, đích \texttt{addtocart}): HR 0,767 / NDCG 0,611 & Không so ngang trực tiếp vì dự án chia theo thời gian nguyên phiên và giữ \texttt{transaction}; cùng khẳng định lợi thế hành vi ở đích mua. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Ngoài ra, bài báo \textcite{shehzad2024gnn} (Table~4) ghi nhận HR@20 lên tới 0,931 (STAN) và 0,980 (VSTAN) trên phiên bản dữ liệu RetailRocket tách 1 ngày Test cuối khác biệt đáng kể ($1{,}05$ triệu click, $305$ nghìn phiên); do đó chỉ được nêu rõ trong đối chiếu giao thức thay vì so ngang điểm số. Về mặt phương pháp tổng thể, kết quả \textbf{GRU4Rec bản chính thức sánh ngang VSTAN} và \textbf{LightGBM Reranker vượt cả hai mô hình Tầng~1 rõ rệt} khẳng định tính hiệu quả của kiến trúc hai tầng được chuẩn hóa chống rò rỉ.
+
+\section{Giới hạn và tính trung thực khoa học}
+Báo cáo ghi nhận minh bạch bảy giới hạn kỹ thuật của nghiên cứu hiện tại:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Đánh giá Test là phân tích sau kiểm định (\textit{post-hoc}):} Do một số thiết kế (lọc \texttt{available} và đặc trưng Reranker) được hoàn thiện sau khi đã quan sát dữ liệu Test, các chỉ số Test cần được đọc như kiểm chứng sau thiết kế thay vì đánh giá mù một lần.
+  \item \textbf{Đặc tính snapshot tuần của thuộc tính \texttt{available}:} Dữ liệu gốc cập nhật trạng thái tồn kho theo từng tuần, dẫn tới \ValAvailOnlyZeroPct{} lượt target trong từ vựng Validation bị coi là \texttt{available = 0} tại thời điểm truy vấn.
+  \item \textbf{Đánh đổi khi huấn luyện Reranker 2-fold OOF trên Validation:} Bảo toàn độ dài 4,5 tháng của tập \texttt{train} cho VSTAN/GRU4Rec và không rò rỉ sang Test, nhưng khiến kích thước học bài toán \texttt{strong} bị giới hạn ở \ValStrongQueries{} truy vấn và điểm OOF trên Validation có thể chịu ảnh hưởng gián tiếp nhẹ từ bước chọn siêu tham số Tầng~1.
+  \item \textbf{Dịch chuyển phân phối điểm sau refit trên Test:} Bộ booster LightGBM học trên điểm Tầng~1 fit từ \texttt{train} nhưng lại chấm ứng viên từ Tầng~1 refit trên \texttt{train + validation}; việc chuẩn hóa độ chênh lệch điểm (\texttt{score\_gap}) giúp giảm nhẹ ảnh hưởng này và vẫn giữ nguyên mức bứt phá trên Test.
+  \item \textbf{Thử nghiệm trên một bộ dữ liệu ngoại tuyến duy nhất:} Mới kiểm chứng trên RetailRocket (nơi \texttt{view} chiếm tới \PctView{}) và chưa có thử nghiệm trực tuyến (\textit{online A/B test}) hay log hiển thị.
+  \item \textbf{Bootstrap theo truy vấn thay vì theo phiên:} Các truy vấn sinh ra từ cùng một phiên 30 phút có tính tương quan tự nhiên nên khoảng tin cậy 95\% có thể hơi hẹp hơn phương sai theo cụm phiên.
+  \item \textbf{Biên lưới tham số VSTAN:} Hai siêu tham số $\lambda_2 = 30$ ngày và $\lambda_{\text{idf}} = 2{,}0$ nằm tại biên lưới khảo sát; kiểm tra cục bộ cho thấy chênh lệch các điểm lân cận rất nhỏ nên khó thay đổi kết luận tổng thể.
+\end{enumerate}
+
+\section{Kết luận và hướng phát triển}
+Đồ án đã xây dựng thành công một hệ thống gợi ý theo phiên đa hành vi trên bộ dữ liệu RetailRocket với chuẩn mực tái lập và chống rò rỉ cao (\DataChecksCount/\DataChecksCount{} kiểm định dữ liệu, \PytestCount/\PytestCount{} kiểm thử đơn vị, đóng băng chữ ký SHA-256). Thực nghiệm có đối chứng trả lời rõ ràng hai câu hỏi đặt ra: \textbf{(1)} đưa đa hành vi trực tiếp vào Tầng~1 không hiệu quả bằng khai thác chúng qua bộ 29 đặc trưng kết hợp hai nguồn ứng viên bổ trợ (VSTAN + GRU4Rec gốc) tại LightGBM Reranker Tầng~2; \textbf{(2)} khoảng 85--88\% thông tin thứ tự phiên trong GRU4Rec tập trung tại nhóm tương tác cuối cùng.
+
+Trong tương lai, hệ thống có thể mở rộng theo bốn hướng rõ nét: (i) kiểm chứng giao thức trên thêm các bộ dữ liệu thương mại điện tử đa hành vi khác (YooChoose, Diginetica hoặc Tmall); (ii) tách riêng nhánh gợi ý lặp lại và khám phá sản phẩm mới theo tinh thần RepeatNet \cite{ren2019repeatnet} để cải thiện lát cắt sản phẩm mới ở bài toán hướng mua (hiện mới đạt \NdcgStrongBehNewTest{}); (iii) tích hợp biểu diễn danh mục và văn bản thuộc tính nhằm khắc phục tỷ lệ OOV; và (iv) đánh giá trượt đa cửa sổ thời gian kèm một lát cắt riêng cho tầng xếp hạng lại.

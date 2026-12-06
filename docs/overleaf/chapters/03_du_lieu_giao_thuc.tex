@@ -1,0 +1,62 @@
+\chapter{Dữ liệu RetailRocket và giao thức đánh giá chống rò rỉ}
+\label{ch:dulieu}
+
+\section{Tổng quan bộ dữ liệu RetailRocket}
+Dữ liệu gốc gồm chuỗi sự kiện hành vi \texttt{events.csv} (\EventsRaw{} dòng), hai tệp thuộc tính sản phẩm \texttt{item\_properties\_part*.csv} (\PropertyRows{} dòng ghi nhận thay đổi trạng thái theo snapshot hàng tuần từ tháng 05/2015 đến tháng 09/2015) và cây danh mục \texttt{category\_tree.csv} (\CategoryCount{} nút thuộc 25 cây gốc, độ sâu tối đa 5, không có chu trình).
+
+Sau bước làm sạch trong \texttt{notebook 01}, \DuplicatesRemoved{} dòng trùng tuyệt đối cả 5 cột (\DupView{} \texttt{view} và \DupCart{} \texttt{addtocart}) được loại bỏ, thu được \EventsClean{} sự kiện sạch thuộc về \EventsItems{} sản phẩm (trong đó 49.815 sản phẩm có tương tác nhưng không xuất hiện trong tệp thuộc tính) trên khoảng thời gian từ \texttt{2015-05-03} đến \texttt{2015-09-18 UTC}. Tỷ lệ hành vi mất cân bằng mạnh: \EventsView{} \texttt{view} (\PctView{}), \EventsCart{} \texttt{addtocart} (\PctCart{}) và \EventsTrans{} \texttt{transaction} (\PctTrans{}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{fig1_data_behavior.png}
+\caption{Phân bố ba loại hành vi sạch và quy mô chia tập theo thời gian 80/10/10 kèm tỷ lệ mục tiêu lặp lại.}
+\label{fig:data_behavior}
+\end{figure}
+
+\section{Tiền xử lý chống rò rỉ dữ liệu}
+Bốn nguồn rò rỉ kinh điển trong dữ liệu nhật ký thương mại điện tử được kiểm soát ngay từ thiết kế tiền xử lý \cite{hidasi2023flaws}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Cắt phiên theo ngưỡng 30 phút và bảo toàn phiên khi chia tập:} Các sự kiện cùng \texttt{visitorid} có khoảng nghỉ $\le 30$ phút được gộp thành một phiên, thu được \TotalSessions{} phiên. Khác với lối chia ngẫu nhiên theo sự kiện, đồ án chia nguyên phiên theo mốc thời gian tích lũy 80\% / 10\% / 10\% và loại bỏ hoàn toàn \BoundarySessions{} phiên vắt ngang hai mốc cắt (\BoundaryEvents{} sự kiện), bảo đảm không một sự kiện hay tiền tố phiên nào rò rỉ xuyên ranh giới Train / Validation / Test.
+  \item \textbf{Đơn vị nhóm dấu thời gian (\textit{timestamp group}):} Trong dữ liệu có \GroupsMultiEvent{} nhóm sự kiện dùng chung cặp \texttt{(session\_id, timestamp)} (trong đó \GroupsMultiItem{} nhóm có nhiều sản phẩm và \GroupsMultiBeh{} nhóm có nhiều hành vi). Mọi mô hình và tập mục tiêu đều lấy \textit{nhóm dấu thời gian} làm đơn vị bước để tránh tạo ra sự phụ thuộc nhân tạo giữa hai sự kiện xảy ra đồng thời ở cùng một mili-giây.
+  \item \textbf{Lịch sử thuộc tính \textit{as-of} và thời điểm biết mặt hàng (\texttt{known\_at\_ms}):} Bảng thuộc tính tuần được nén thành \PropertyKept{} bản cập nhật trạng thái thực sự thay đổi cho \texttt{available} và \texttt{categoryid}. Khi dựng đặc trưng tại thời điểm truy vấn $t$, hệ thống chỉ tra bản ghi mới nhất có \texttt{timestamp} $\le t$. Tương tự, \texttt{known\_at\_ms} của một sản phẩm là thời điểm sớm nhất xuất hiện trong tập fit hoặc bảng thuộc tính.
+  \item \textbf{Không lọc bỏ item hiếm hoặc item mới khỏi tập đánh giá:} Khác nhiều bài báo loại bỏ sản phẩm có tần suất $<5$, đồ án giữ nguyên toàn bộ từ vựng tập \texttt{train} (\VocabTrain{} sản phẩm) ở Validation và refit mở rộng lên \texttt{train + validation} (\VocabTrainVal{} sản phẩm) khi chấm Test cuối cùng. Mọi truy vấn mà toàn bộ tập đích nằm ngoài từ vựng hoặc đang hết hàng đều giữ nguyên trong mẫu số và nhận điểm 0.
+\end{enumerate}
+
+\section{Quy mô phân tập và bộ lọc ứng viên thống nhất}
+Bảng~\ref{tab:splits} tóm tắt quy mô phân chia dữ liệu theo giao thức \ProtocolVersion{} (toàn bộ 36 quy tắc kiểm định trong \texttt{kiem\_tra\_ket\_qua\_xu\_ly.ipynb} đạt \texttt{PASS}).
+
+\begin{table}[H]
+\centering
+\caption{Thống kê ba phân vùng dữ liệu theo thời gian và bộ mẫu truy vấn.}
+\label{tab:splits}
+\begin{tabularx}{\textwidth}{lrrrrr}
+\toprule
+\textbf{Phân vùng} & \textbf{Số phiên} & \textbf{Số sự kiện} & \textbf{Số query (\texttt{next})} & \textbf{Query \texttt{strong}} & \textbf{Tỷ lệ lặp} \\
+\midrule
+Train (fit Tầng 1) & \TrainSessions{} & \TrainEvents{} & \TrainQueries{} & 64.011 & 41,01\% \\
+Validation & \ValSessions{} & \ValEvents{} & \ValQueries{} & \ValStrongQueries{} & \ValRepeatPct{} \\
+Test & \TestSessions{} & \TestEvents{} & \TestQueries{} & \TestStrongQueries{} & \TestRepeatPct{} \\
+Bỏ tại biên cắt & \BoundarySessions{} & \BoundaryEvents{} & — & — & — \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mọi mô hình (kể cả Popularity dự phòng) đều bắt buộc đi qua cùng một hàm hậu xử lý \texttt{finalize\_topk()} sử dụng lớp \texttt{CandidateFilter.from\_protocol}. Tại thời điểm truy vấn $t$, một sản phẩm ứng viên $i$ chỉ hợp lệ nếu thỏa đồng thời ba điều kiện: (i) $i \in \text{Vocab}(\text{tập fit})$, (ii) $\text{known\_at\_ms}(i) \le t$, và (iii) trạng thái \texttt{available} gần nhất có dấu thời gian $\le t$ khác $0$ (nếu chưa có bản ghi thuộc tính thì giữ lại).
+
+Theo báo cáo phân tích mẫu trên từ vựng \texttt{train} (\texttt{notebook 04}), tỷ lệ lượt mục tiêu bị loại do OOV là \ValOovPct{} ở Validation (\TestOovPreRefitPct{} ở Test trước refit), và cộng thêm điều kiện \texttt{available = 0} đẩy tổng tỷ lệ lượt mục tiêu không hợp lệ lên \ValNotEligAvailPct{} ở Validation (tương ứng \ValEligibleCeilPct{} lượt mục tiêu hợp lệ) và \TestNotEligPreRefitPct{} ở Test trước refit (\TestEligiblePreRefitPct{} hợp lệ). Khi refit Tầng~1 trên \texttt{train + validation} ở bước Test cuối, bộ từ vựng tăng thêm \VocabAddedRefit{} sản phẩm (lên \VocabTrainVal{}), tuy nhiên quy tắc giữ nguyên mọi truy vấn khó trong mẫu số vẫn được bảo toàn tuyệt đối.
+
+\section{Thang đo, lát cắt và kiểm định thống kê}
+Với mỗi truy vấn $q$, tập đích $G_q$ và danh sách gợi ý 20 sản phẩm phân biệt $L_q$, hệ thống đánh giá bốn thang đo chuẩn:
+\begin{itemize}[leftmargin=1.5em]
+  \item $\text{HR@20} = \mathbb{I}(\lvert L_q \cap G_q \rvert > 0)$, $\text{Recall@20} = \lvert L_q \cap G_q \rvert / \lvert G_q \rvert$;
+  \item $\text{MRR@20} = 1 / r_1$ nếu sản phẩm trúng đầu tiên nằm ở hạng $r_1 \le 20$, ngược lại bằng 0;
+  \item $\text{NDCG@20} = \text{DCG@20} / \text{IDCG@20}$ (thước đo lựa chọn chính vì nhạy với toàn bộ thứ bậc xếp hạng đến vị trí 20).
+\end{itemize}
+
+Ngoài điểm tổng hợp (\texttt{all}), báo cáo bóc tách kết quả theo lát cắt lặp lại ngay nhóm cuối (\texttt{same\_as\_last\_group} vs \texttt{other\_queries}), lặp trong phiên (\texttt{repeat\_targets} vs \texttt{new\_targets}), ý định mục tiêu (\texttt{strong\_behavior\_targets} vs \texttt{view\_only\_targets}), độ dài tiền tố (\texttt{1}, \texttt{2-4}, \texttt{5-9}, \texttt{10+}), và lát cắt khắt khe trên bài toán \texttt{strong} là các sản phẩm giỏ/mua chưa từng xuất hiện trong giỏ hàng của tiền tố (\texttt{cart\_targets\_not\_in\_cart}).
+
+Mọi so sánh giữa hai mô hình sử dụng \textbf{Paired Bootstrap} theo từng truy vấn (1.000 lần lặp lại có hoàn lại) để ước lượng khoảng tin cậy 95\% của hiệu số $\Delta \text{NDCG@20}$, xác suất không cải thiện $p$, và độ lớn hiệu ứng tối thiểu phát hiện được ở công suất 80\% ($\text{mde}_{80} = 2{,}8 \times \text{SE}_{\text{bootstrap}}$).
+
+\begin{quote}
+\textbf{Ghi chú minh bạch giao thức (\texttt{post-hoc} và đơn seed):} Tập Test đã được tham chiếu trong quá trình tinh chỉnh thiết kế (lọc \texttt{available} và cấu trúc Reranker đa hành vi), do đó toàn bộ số liệu Test được báo cáo rõ ràng là \textbf{phân tích sau kiểm định (\textit{post-hoc})}. Toàn bộ thí nghiệm chính thức cố định trên một hạt giống duy nhất \texttt{seed = \SeedVal{}}; diễn tập đóng băng trên Validation (\texttt{reports/10\_final\_rehearsal/}) và chạy thật trên Test cho ra quy trình đóng gói hoàn toàn nhất quán với 14 chữ ký SHA-256 trong \texttt{frozen.json}.
+\end{quote}

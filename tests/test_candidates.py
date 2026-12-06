@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rr.candidates import CandidateFilter, finalize_topk
+from rr.data.candidates import CandidateFilter, finalize_topk
 
 
 @pytest.fixture

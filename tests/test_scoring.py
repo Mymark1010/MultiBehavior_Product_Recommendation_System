@@ -2,26 +2,21 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rr.samples import build_queries, build_targets
-from rr.scoring import known_at_for, topk_matrix
+from rr.data.samples import build_queries, build_targets
 
 MIN = 60_000
 
 
-def test_known_at_uses_fit_events_and_first_property():
-    catalog = pd.DataFrame({"itemid": [1, 2, 3], "first_property_ms": pd.array([50, pd.NA, 5], dtype="Int64")})
-    fit = pd.DataFrame({"itemid": [1, 2, 2], "timestamp": [100, 30, 20]})
-    out = known_at_for(catalog, fit, "known_at_fit_ms").set_index("itemid")["known_at_fit_ms"]
-    assert out.tolist() == [50, 20, 5]
-    assert str(out.dtype) == "Int64"
-
-
-def test_topk_matrix_aligns_and_pads():
-    long = pd.DataFrame({"query_id": [9, 9, 4], "rank": [1, 2, 1], "itemid": [70, 71, 72]})
-    m = topk_matrix(long, [4, 9, 5], k=3)
-    assert m.tolist() == [[72, -1, -1], [70, 71, -1], [-1, -1, -1]]
-    with pytest.raises(ValueError):
-        topk_matrix(long, [4], k=3)
+def known_at_for(catalog: pd.DataFrame, fit_events: pd.DataFrame, column: str) -> pd.DataFrame:
+    """Test catalog with ``known_at = min(first fitting event, first property record)`` (the real one comes
+    from notebooks 03-04)."""
+    first = fit_events.groupby("itemid")["timestamp"].min()
+    out = catalog[["itemid", "first_property_ms"]].copy()
+    ev = first.reindex(out["itemid"].to_numpy()).to_numpy(dtype=float)
+    prop = out["first_property_ms"].astype("Float64").to_numpy(dtype=float, na_value=np.nan)
+    known = np.fmin(ev, prop)
+    out[column] = pd.array(np.where(np.isnan(known), pd.NA, known), dtype="Int64")
+    return out
 
 
 def session_events(session_id, start, items_events):
@@ -32,7 +27,7 @@ def session_events(session_id, start, items_events):
 
 def test_score_models_subset_and_gru_variants():
     pytest.importorskip("torch")
-    from rr.scoring import score_models
+    from rr.eval.scoring import score_models
 
     rows = []
     for v in range(1, 21):  # train sessions: 10 -> 11 (cart) -> 12
@@ -66,7 +61,7 @@ def test_score_models_subset_and_gru_variants():
     no_flag = {k: v for k, v in cfg.items() if k != "use_availability"}
     with pytest.raises(ValueError):  # the availability rule must be passed explicitly
         score_models(fit_ev, test_ev, tq, tt, known, history, "known_at_train_ms", no_flag, "skip")
-    for removed in ["srgnn", "spop", "sr", "vsknn", "repeat_last", "itemknn"]:  # removed from scope
+    for unsupported in ["srgnn", "spop", "sr", "vsknn", "repeat_last", "itemknn"]:  # not part of the project
         with pytest.raises(ValueError):
-            score_models(fit_ev, test_ev, tq, tt, known, history, "known_at_train_ms", {**cfg, "models": [removed]},
+            score_models(fit_ev, test_ev, tq, tt, known, history, "known_at_train_ms", {**cfg, "models": [unsupported]},
                          "skip")

@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rr.rerank import (ABLATIONS, FEATURE_GROUPS, CoCartGraph, add_features, candidate_table, feature_group_of, label,
-                       model_inputs, ranked_lists, session_folds)
+from rr.models.rerank import (ABLATIONS, FEATURE_GROUPS, CoCartGraph, FeatureBuilder, candidate_table, feature_group_of,
+                       label, model_inputs, ranked_lists, session_folds)
 
 
 def toy():
@@ -48,7 +48,7 @@ def test_cocart_graph_counts_strong_events_only():
 def test_behavior_features():
     queries, prefix, sources, fit, history = toy()
     t = candidate_table(queries["query_id"].to_numpy(), sources, prefix, top_n=3)
-    f = add_features(t, queries, prefix, fit, history).set_index(["query_id", "itemid"])
+    f = FeatureBuilder(fit, history).build(t, queries, prefix).set_index(["query_id", "itemid"])
     assert f.loc[(10, 6), "prefix_addtocart"] == 1 and f.loc[(10, 6), "carted_not_bought"] == 1
     assert f.loc[(10, 6), "last_cart_distance"] == 0 and f.loc[(10, 5), "last_cart_distance"] == 999
     assert f.loc[(10, 5), "prefix_last_distance"] == 1 and f.loc[(10, 8), "in_prefix"] == 0
@@ -65,10 +65,12 @@ def test_behavior_features():
 
 def test_model_inputs_switch_behavior_off_everywhere():
     queries, prefix, sources, fit, history = toy()
-    t = add_features(candidate_table(queries["query_id"].to_numpy(), sources, prefix, top_n=3),
-                     queries, prefix, fit, history)
+    t = FeatureBuilder(fit, history).build(candidate_table(queries["query_id"].to_numpy(), sources, prefix, top_n=3),
+                                           queries, prefix)
     rows_nb, x_nb = model_inputs(t, ABLATIONS["no_behavior"])
-    rows_full, x_full = model_inputs(t, ABLATIONS["full"])
+    # a configuration that also takes the multi-behavior GRU4Rec as a source (not one of the ablations)
+    with_gru = {"sources": ["vstan", "gru4rec_item", "gru4rec"], "groups": ABLATIONS["behavior_features"]["groups"]}
+    rows_full, x_full = model_inputs(t, with_gru)
     # item 12 is listed only by the multi-behavior GRU4Rec: no candidate without behavior information
     assert 12 not in t.loc[rows_nb, "itemid"].tolist() and 12 in t.loc[rows_full, "itemid"].tolist()
     assert not set(FEATURE_GROUPS["behavior"]) & set(x_nb.columns)

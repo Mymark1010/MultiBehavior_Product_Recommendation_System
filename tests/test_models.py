@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rr.models import SessionKNN, popularity, rank_long
+from rr.models.baselines import SessionKNN, popularity, rank_long
 
 
 def ev(rows):
@@ -66,15 +66,15 @@ def test_unknown_prefix_items_are_ignored():
     e = ev([(1, 1, 1, "view", 0), (1, 2, 2, "view", 1)])
     items, _ = SessionKNN("stan", k=5, sample_size=5).fit(e).recommend(pre([(0, 99, "view", 0)]), [0], [10], width=3)
     assert (items == -1).all()
-    for removed in ["other", "vsknn"]:  # V-SKNN removed in protocol v1.3.2
+    for unsupported in ["other", "vsknn"]:  # only sknn, stan and vstan exist
         with pytest.raises(ValueError):
-            SessionKNN(removed)
+            SessionKNN(unsupported)
 
 
 @pytest.mark.parametrize("variant", ["sknn", "stan", "vstan"])
 def test_prefix_items_without_stored_sessions_give_empty_lists(variant):
     # item 7 is known (in the index) but only occurs in a single-item session, which is not stored;
-    # a lone query like this one (the demo asks one query at a time) used to crash STAN/VSTAN
+    # a chunk made only of such queries (e.g. a single query) used to crash STAN/VSTAN
     e = ev([(1, 1, 1, "view", 0), (1, 2, 2, "view", 1), (4, 1, 7, "view", 7)])
     model = SessionKNN(variant, k=5, sample_size=5).fit(e)
     items, scores = model.recommend(pre([(0, 7, "view", 0)]), [0], [100], width=3)

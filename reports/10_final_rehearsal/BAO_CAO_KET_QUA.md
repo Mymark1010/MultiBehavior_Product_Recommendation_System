@@ -1,58 +1,52 @@
-# Kết quả thực nghiệm cuối trên validation (DIỄN TẬP, không dùng để báo cáo)
+# Kết quả trên validation (DIỄN TẬP, không dùng để báo cáo)
 
-Sinh bởi `notebooks/10_thuc_nghiem_cuoi_test.ipynb` lúc 2026-11-26T15:49:20.247675+00:00, protocol 1.3.2. Bài toán: tương tác kế tiếp. `q30`: 92,566 query theo phiên 30 phút; `q60`: 96,148 query theo phiên 60 phút. Mẫu số gồm cả query có target ngoài vocabulary. Biến thể đánh giá: `train_validation_refit`.
+Phiên 30 phút, fit trên train. **Phân tích sau kiểm định**: tập test đã được xem trong quá trình phát triển. Mẫu số gồm cả target ngoài vocabulary và hết hàng.
 
-## Kết quả chính (`train_validation_refit`)
+## Mô hình gốc (NDCG@20)
 
-| Mô hình | HR@20 (30') | MRR@20 (30') | NDCG@20 (30') | CI 95% (30') | HR@20 (60') | MRR@20 (60') | NDCG@20 (60') | CI 95% (60') |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Popularity | 0.0113 | 0.0031 | 0.0047 | [0.0044; 0.0051] | 0.0112 | 0.0031 | 0.0047 | [0.0044; 0.0050] |
-| VSTAN | 0.5137 | 0.3338 | 0.3747 | [0.3720; 0.3774] | 0.5141 | 0.3367 | 0.3769 | [0.3742; 0.3799] |
-| GRU4Rec gốc (chỉ item) | 0.5079 | 0.3466 | 0.3836 | [0.3809; 0.3863] | 0.5062 | 0.3480 | 0.3842 | [0.3816; 0.3870] |
-| GRU4Rec đa hành vi | 0.5057 | 0.3496 | 0.3853 | [0.3826; 0.3881] | 0.5039 | 0.3501 | 0.3852 | [0.3825; 0.3880] |
+| Mô hình | HR@20 | MRR@20 | NDCG@20 | không trùng nhóm cuối | target thêm giỏ/mua | target mới |
+| --- | --- | --- | --- | --- | --- | --- |
+| Popularity | 0.0160 | 0.0036 | 0.0061 | 0.0044 | 0.0142 | 0.0035 |
+| VSTAN | 0.4491 | 0.2879 | 0.3249 | 0.1747 | 0.6978 | 0.1272 |
+| GRU4Rec gốc | 0.4205 | 0.2811 | 0.3129 | 0.1584 | 0.6569 | 0.1129 |
+| GRU4Rec đa hành vi | 0.4170 | 0.2814 | 0.3124 | 0.1581 | 0.6565 | 0.1099 |
 
-## Khía cạnh 1: Cấu trúc bên trong phiên (Target mới/lặp & Độ dài prefix)
+## Đa hành vi − gốc (paired bootstrap NDCG@20)
 
-### Theo loại target (`train_validation_refit`, NDCG@20)
+| Nhóm | Δ | CI thấp | CI cao | MDE 80% |
+| --- | --- | --- | --- | --- |
+| all | -0.0006 | -0.0014 | 0.0002 | 0.0011 |
+| other_queries | -0.0003 | -0.0012 | 0.0006 | 0.0013 |
+| strong_behavior_targets | -0.0005 | -0.0034 | 0.0023 | 0.0041 |
+| new_targets | -0.0030 | -0.0039 | -0.0021 | 0.0013 |
 
-| Mô hình | mọi target | target mới | target lặp |
+## Thứ tự trong phiên (đúng thứ tự − xáo trộn)
+
+| So sánh | Δ | CI thấp | CI cao |
 | --- | --- | --- | --- |
-| VSTAN (30') | 0.3747 | 0.1069 | 0.7428 |
-| GRU4Rec gốc (chỉ item) (30') | 0.3836 | 0.1005 | 0.7726 |
-| GRU4Rec đa hành vi (30') | 0.3853 | 0.0977 | 0.7807 |
-| VSTAN (60') | 0.3769 | 0.1027 | 0.7422 |
-| GRU4Rec gốc (chỉ item) (60') | 0.3842 | 0.0969 | 0.7668 |
-| GRU4Rec đa hành vi (60') | 0.3852 | 0.0946 | 0.7722 |
+| gru4rec_item: ordered − shuffled (all) | 0.0208 | 0.0197 | 0.0219 |
+| gru4rec_item: ordered − shuffled (other_queries) | 0.0030 | 0.0021 | 0.0040 |
+| gru4rec_item: ordered − shuffled_keep_last (all) | 0.0034 | 0.0028 | 0.0039 |
+| gru4rec_item: ordered − shuffled_keep_last (other_queries) | 0.0041 | 0.0035 | 0.0048 |
+| gru4rec: ordered − shuffled (all) | 0.0199 | 0.0189 | 0.0210 |
+| gru4rec: ordered − shuffled (other_queries) | 0.0038 | 0.0029 | 0.0047 |
+| gru4rec: ordered − shuffled_keep_last (all) | 0.0038 | 0.0032 | 0.0043 |
+| gru4rec: ordered − shuffled_keep_last (other_queries) | 0.0041 | 0.0034 | 0.0048 |
 
-### NDCG@20 theo độ dài prefix (`train_validation_refit`)
+## Reranker (NDCG@20)
 
-| Mô hình | 1 | 2-4 | 5-9 | 10+ |
-| --- | --- | --- | --- | --- |
-| Popularity (30') | 0.0052 | 0.0053 | 0.0040 | 0.0021 |
-| VSTAN (30') | 0.4158 | 0.3940 | 0.3191 | 0.2395 |
-| GRU4Rec gốc (chỉ item) (30') | 0.4369 | 0.4024 | 0.3066 | 0.2305 |
-| GRU4Rec đa hành vi (30') | 0.4404 | 0.4021 | 0.3095 | 0.2306 |
-| Popularity (60') | 0.0052 | 0.0054 | 0.0037 | 0.0026 |
-| VSTAN (60') | 0.4197 | 0.4014 | 0.3241 | 0.2459 |
-| GRU4Rec gốc (chỉ item) (60') | 0.4416 | 0.4094 | 0.3117 | 0.2274 |
-| GRU4Rec đa hành vi (60') | 0.4448 | 0.4092 | 0.3105 | 0.2268 |
+| Cấu hình | next | strong |
+| --- | --- | --- |
+| no_behavior | 0.3541 | 0.7322 |
+| behavior_features | 0.3589 | 0.7468 |
+| base: vstan | 0.3249 | 0.6978 |
+| base: gru4rec_item | 0.3129 | 0.6569 |
+| rule: cart items | — | 0.2348 |
 
-## Khía cạnh 2: Thiết kế tín hiệu đầu vào (Đa hành vi & Ngưỡng phiên 30' vs 60')
+## Đóng góp của hành vi trong reranker: CI 95% > 0?
 
-### Hiệu ứng hành vi: GRU4Rec đa hành vi − GRU4Rec gốc (NDCG@20, paired bootstrap)
-
-| Ngưỡng fit · bộ query | Δ | CI thấp | CI cao | p(không tốt hơn) |
-| --- | --- | --- | --- | --- |
-| 30 · q30 | 0.0018 | 0.0009 | 0.0025 | 0.0000 |
-| 30 · q60 | 0.0018 | 0.0010 | 0.0027 | 0.0000 |
-| 60 · q30 | 0.0009 | 0.0001 | 0.0017 | 0.0190 |
-| 60 · q60 | 0.0010 | 0.0001 | 0.0018 | 0.0120 |
-
-### Hiệu ứng ngưỡng phiên trên cùng bộ query: mô hình 60 phút − mô hình 30 phút (`train_validation_refit`, NDCG@20)
-
-| Mô hình | Δ q30 | CI q30 | Δ q60 | CI q60 |
-| --- | --- | --- | --- | --- |
-| Popularity | 0.0000 | [0.0000; 0.0000] | 0.0000 | [0.0000; 0.0000] |
-| VSTAN | 0.0008 | [0.0004; 0.0012] | 0.0009 | [0.0006; 0.0013] |
-| GRU4Rec gốc (chỉ item) | -0.0009 | [-0.0019; 0.0000] | -0.0011 | [-0.0021; -0.0001] |
-| GRU4Rec đa hành vi | -0.0018 | [-0.0028; -0.0008] | -0.0019 | [-0.0029; -0.0008] |
+| Bài toán · so sánh · nhóm | Kết luận |
+| --- | --- |
+| next · behavior_features − no_behavior · all | có |
+| strong · behavior_features − no_behavior · all | có |
+| strong · behavior_features − no_behavior · cart_targets_not_in_cart | có |
