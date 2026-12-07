@@ -14,7 +14,7 @@ Sau bước làm sạch trong \texttt{notebook 01}, \DuplicatesRemoved{} dòng t
 \end{figure}
 
 \section{Tiền xử lý chống rò rỉ dữ liệu}
-Bốn nguồn rò rỉ kinh điển trong dữ liệu nhật ký thương mại điện tử được kiểm soát ngay từ thiết kế tiền xử lý \cite{hidasi2023flaws}:
+Bốn nguồn rò rỉ kinh điển trong dữ liệu nhật ký thương mại điện tử được kiểm soát ngay từ thiết kế tiền xử lý:
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Cắt phiên theo ngưỡng 30 phút và bảo toàn phiên khi chia tập:} Các sự kiện cùng \texttt{visitorid} có khoảng nghỉ $\le 30$ phút được gộp thành một phiên, thu được \TotalSessions{} phiên. Khác với lối chia ngẫu nhiên theo sự kiện, đồ án chia nguyên phiên theo mốc thời gian tích lũy 80\% / 10\% / 10\% và loại bỏ hoàn toàn \BoundarySessions{} phiên vắt ngang hai mốc cắt (\BoundaryEvents{} sự kiện), bảo đảm không một sự kiện hay tiền tố phiên nào rò rỉ xuyên ranh giới Train / Validation / Test.
   \item \textbf{Đơn vị nhóm dấu thời gian (\textit{timestamp group}):} Trong dữ liệu có \GroupsMultiEvent{} nhóm sự kiện dùng chung cặp \texttt{(session\_id, timestamp)} (trong đó \GroupsMultiItem{} nhóm có nhiều sản phẩm và \GroupsMultiBeh{} nhóm có nhiều hành vi). Mọi mô hình và tập mục tiêu đều lấy \textit{nhóm dấu thời gian} làm đơn vị bước để tránh tạo ra sự phụ thuộc nhân tạo giữa hai sự kiện xảy ra đồng thời ở cùng một mili-giây.

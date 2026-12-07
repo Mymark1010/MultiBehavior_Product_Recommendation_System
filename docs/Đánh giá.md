@@ -158,30 +158,43 @@ Toàn bộ mô hình Tầng 1 được fit lại trên `train + validation` (`22
 
 ---
 
-## 4. So sánh trực tiếp kết quả dự án với các nghiên cứu đã công bố trên cùng bộ dữ liệu RetailRocket và cùng phương pháp
+## 4. So sánh tổng quan kết quả dự án với 6 công bố benchmark trên RetailRocket
 
-Các nghiên cứu trên **RetailRocket** khác nhau mạnh về tiền xử lý (lọc item hiếm, lọc phiên ngắn, gộp lặp liên tiếp, bỏ item mới ở Test, lọc hàng hết `available = 0`, độ dài cửa sổ Test). Vì giữ nguyên mẫu số nghiêm ngặt (không quy đổi số liệu sang tập con sau refit), mục này trình bày: **(4.1) bảng đặt cạnh kết quả gốc của dự án và các công bố chuẩn**, **(4.2) sơ đồ ánh xạ & bảng đối chiếu giao thức**, **(4.3) bảng số liệu gốc và các bảng công bố đối chiếu**, **(4.4) giải thích cơ chế chênh lệch giao thức**, và **(4.5) tổng kết vị thế hiện tại của dự án**.
+Các nghiên cứu trên **RetailRocket** khác nhau rất mạnh về giao thức tiền xử lý (lọc item hiếm `< 5`, bỏ item mới ở Test, gộp hay giữ lặp liên tiếp, lọc tồn kho `available = 0`, độ dài cửa sổ Test). Vì dự án giữ nguyên mẫu số nghiêm ngặt (không quy đổi số liệu sang tập con), mục này tổ chức đối chiếu theo đúng trình tự từ **tổng quan** đến **chi tiết**: **(4.1) bảng toàn cảnh Dự án vs. 6 công bố**, **(4.2) so sánh trực tiếp theo từng phương pháp chung & sơ đồ ánh xạ**, **(4.3) đối chiếu chi tiết giao thức và toàn bộ bảng số liệu gốc của 6 công bố**, và **(4.4) giải thích cơ chế chênh lệch & tổng kết vị thế dự án**.
 
-> **Minh bạch nguồn số liệu công bố:** Mọi con số công bố trong mục 4 đều được đọc trực tiếp từ văn bản bài báo (arXiv hoặc PMLR), có ghi rõ số bảng và mã định danh (DOI / arXiv / PMLR). Riêng **HySAR** (Bauer & Jannach, 2024) chỉ đọc được phần tóm tắt (toàn văn bị giới hạn truy cập), nên chỉ dùng ở mức tham chiếu định tính.
+> **Minh bạch nguồn số liệu công bố:** Mọi con số công bố trong mục 4 đều được trích trực tiếp từ toàn văn 6 bài báo gốc trên arXiv (ghi rõ số bảng và mã định danh DOI / arXiv ở Mục 9).
 
-### 4.1. Bảng so sánh theo từng phương pháp (Cùng dữ liệu RetailRocket — `@20`, đặt cạnh khác biệt giao thức)
+### 4.1. Bảng toàn cảnh: Dự án vs. 6 công bố benchmark trên RetailRocket (`@20`)
 
-| Phương pháp / Mô hình | Kết quả đạt được trong dự án (Giao thức gốc — giữ OOV & `available = 0`) | Kết quả đã công bố trên RetailRocket *(giao thức lọc item hiếm, bỏ OOV, không lọc `available = 0`)* | Nhận xét & đánh giá vị thế |
-| --- | --- | --- | --- |
-| **SKNN** | Val (`92.566` q): `HR 0,4452` / `MRR 0,2678` (`NDCG 0,3085`) | • **Ludewig & Jannach (2018)** *(Table 16)*: `HR 0,583 / MRR 0,337`<br>• **Ludewig et al. (2021)** *(Table 6)*: `HR 0,5788 / MRR 0,3370` | Phản ánh đúng vị thế mô hình láng giềng cơ sở; chênh lệch mức tuyệt đối do giao thức dự án giữ nguyên `22,92%` lượt target không hợp lệ ở Val. |
-| **STAN** | Val (`92.566` q): `HR 0,4493` / `MRR 0,2872` (`NDCG 0,3244`) | • **Ludewig et al. (2021)** *(Table 6)*: `HR 0,5938 / MRR 0,3638`<br>• **Choi et al. (2021)** *(Table 2)*: `HR 0,5938 / MRR 0,3638`<br>• **Latifi et al. (2021)** *(Table 3, user ≥ 3 phiên)*: `HR 0,6747 / MRR 0,4411`<br>• **Shehzad & Jannach (2024)** *(Table 4, không so ngang)*: `0,931 / 0,548` | Vượt SKNN trên cả HR và MRR đúng như quy luật ghi nhận trong Ludewig et al. (2021). |
-| **VSTAN** | Test (`92.468` q): `HR 0,4238` / `MRR 0,2648` (`NDCG 0,3013`)<br>Val: `0,4491 / 0,2879` (`0,3249`) | • **Ludewig et al. (2021)** *(Table 6)*: `HR 0,5932 / MRR 0,3636`<br>• **Latifi et al. (2021)** *(Table 3)*: `HR 0,6745 / MRR 0,4397`<br>• **Shehzad & Jannach (2024)** *(Table 4, không so ngang)*: `0,980 / 0,631` | Giữ đúng thứ hạng nội bộ `VSTAN ≈ STAN > SKNN` phù hợp văn liệu chuẩn. |
-| **GRU4Rec gốc** *(BPR-max)* | Test: `HR 0,4227` / `MRR 0,2668` (`NDCG 0,3024`)<br>Val: `0,4504 / 0,2904` *(CE: `0,4125 / 0,2612`)* | • **Ludewig & Jannach (2018)** *(Table 16, bản cũ)*: `0,480 / 0,243`<br>• **Ludewig et al. (2021)** *(Table 6, còn lặp)*: `0,5669 / 0,3237`<br>• **Hidasi & Czapp (2023a)** *(Table 3, **gộp lặp**, 1h, 7d)*:<br>&nbsp;&nbsp;– Chính thức BPR-max: **`0,5187 / 0,2131`** *(repo `0,5182/0,2175`)*<br>&nbsp;&nbsp;– Chính thức CE: `0,4953 / 0,2012`<br>&nbsp;&nbsp;– Bên thứ 3 tốt nhất: `0,4639 / 0,1773` | Cài đặt chuẩn Hidasi & Czapp giúp GRU4Rec theo kịp VSTAN trên cả Val lẫn Test (thậm chí nhỉnh MRR). BPR-max vượt CE `+0,0314` NDCG trên Val, cùng chiều với Hidasi & Czapp (2023a). |
-| **Reranker 2 tầng — `next`** *(LightGBM trên VSTAN + GRU gốc + 29 ĐT)* | Test `behavior_features`: **`HR 0,4687` / `MRR 0,2933`** (`NDCG 0,3334`)<br>Val OOF: `0,4937 / 0,3160` (`0,3567`) | Các mốc tham khảo kiến trúc tương đồng / đơn tầng:<br>• **Ludewig et al. (2021)** (`STAN`): `0,5938 / 0,3638`<br>• **Choi et al. (2021)** (`SLIST`, Table 2): `0,6020 / 0,3512`<br>• **HySAR** *(Bauer & Jannach 2024)*: ensemble GBM trên mô hình session-based *(chỉ kiểm tóm tắt)* | Tạo bước nhảy lớn nhất trong toàn dự án (`+10,7%` NDCG@20 và `+10,7%` MRR@20 so với VSTAN ngay trên mẫu số khắt khe). |
-| **Hướng mua đa hành vi — `strong`** *(addtocart / transaction)* | Test (`7.827` q theo thời gian):<br>• **Reranker `beh_feat`:** **`HR 0,7845` / `NDCG 0,7275`**<br>&nbsp;&nbsp;*(lặp: `0,8957/0,8607`; mới: `0,2702/0,1131`)*<br>• VSTAN: `0,7472 / 0,6820`<br>• GRU4Rec gốc: `0,7299 / 0,6544` | **MB-GRL** *(Qin et al., ACML 2023/2024, Table 2 — chia ngẫu nhiên 8:1:1, đích `addtocart`, không tách lặp)*:<br>• **MB-GRL ("Purchase"):** `HR 0,767 / NDCG 0,611`<br>• SR-GNN: `0,488 / 0,385`<br>• MGNN-SPred: `0,360 / 0,210`<br>• GRU4Rec: `0,346 / 0,260` | Khác giao thức nên không so ngang trực tiếp, nhưng Reranker dự án đạt `HR 0,7845 / NDCG 0,7275` ngay trên **chia thời gian chặt hơn**, đồng thời làm rõ nhóm target lặp (`0,8607`) vs đích mới (`0,1131`). |
+| Nghiên cứu / Hệ thống | Độ chặt giao thức *(item hiếm · OOV · `available=0` · lặp · Test)* | Mô hình dẫn đầu / đại diện | `HR@20` | `MRR@20` | Góc nhìn đối chiếu trực diện |
+| --- | --- | --- | ---: | ---: | --- |
+| **Dự án này — `next`** *(Test `92.468` q)* | **Giữ** item hiếm, **giữ** OOV (0đ), **lọc** `available=0` (`27,42%` đích không hợp lệ trước refit), giữ lặp, **Test 15,4 ngày** | **Reranker LightGBM (`beh_feat`)**<br>GRU4Rec gốc (`BPR-max`)<br>VSTAN (`uniform`) | **0,4687**<br>0,4227<br>0,4238 | **0,2933**<br>0,2668<br>0,2648 | `NDCG@20 = 0,3334` (`+10,7%` NDCG & `+10,7%` MRR so với VSTAN). GRU4Rec đuổi kịp VSTAN; Tầng 2 tạo bước nhảy lớn nhất ngay trên mẫu số khắt khe. |
+| **Dự án này — `next`** *(Val `92.566` q)* | Như trên (`fit = train`, `22,92%` đích không hợp lệ) | **Reranker LightGBM (`beh_feat`, OOF)**<br>GRU4Rec gốc / VSTAN / STAN / SKNN | **0,4937**<br>0,4504 / 0,4491 / 0,4493 / 0,4452 | **0,3160**<br>0,2904 / 0,2879 / 0,2872 / 0,2678 | `NDCG@20 = 0,3567`. Giữ trọn thứ bậc nội bộ `VSTAN ≈ STAN > SKNN` và `BPR-max > CE (+0,0314)`. |
+| **Dự án này — `strong`** *(Test `7.827` q)* | Đích `addtocart` / `transaction` theo thời gian; giữ OOV & `available=0` | **Reranker LightGBM (`beh_feat`)**<br>VSTAN / GRU4Rec gốc | **0,7845**<br>0,7472 / 0,7299 | **0,7121**<br>0,6639 / 0,6335 | `NDCG@20 = 0,7275` (tách rõ lặp `0,8607` vs đích mới `0,1131`); đặc trưng hành vi tăng `+0,0094` toàn `strong`, `+0,0242` ở phiên `10+`. |
+| **1. Ludewig & Jannach (2018)** *(Table 16)* | Chỉ `view`; 5 lát × (25 ngày train + **2 ngày test**); không lọc `available` | **S-SKNN** *(đứng đầu)*<br>S-KNN / GRU4Rec (bản 2016–17) | **0,591**<br>0,583 / 0,480 | **0,345**<br>0,337 / 0,243 | Mốc kinh điển chứng minh Session-KNN vượt xa bản GRU4Rec đời đầu khi chưa có cấu hình chuẩn. |
+| **2. Ludewig et al. (2021)** *(Table 6)* | Bỏ item `< 5`, **bỏ OOV**, không lọc `available`, giữ lặp, 5 lát × **2 ngày test** | **STAN** / VSTAN / SKNN<br>GRU4Rec / SR-GNN | **0,5938** / 0,5932 / 0,5788<br>0,5669 / 0,4998 | **0,3638** / 0,3636 / 0,3370<br>0,3237 / 0,3252 | Chuẩn đối chiếu sát nhất về họ mô hình: 4 vị trí đầu là kNN (`STAN ≈ VSTAN > SKNN`), vượt GRU4Rec và SR-GNN. |
+| **3. Choi et al. (2021 — SLIST)** *(Table 2)* | Dùng lại dữ liệu 5 lát của Ludewig (bỏ item `< 5`, bỏ OOV) | **SLIST** / SLIS<br>STAN / GRU4Rec+ / SR-GNN | **0,6020** / 0,5983<br>0,5938 / 0,5669 / 0,5433 | 0,3512 / 0,3583<br>**0,3638** / 0,3237 / 0,3066 | Mô hình tuyến tính SLIST đạt HR@20 cao nhất nhóm 5 lát nhưng MRR@20 vẫn thấp hơn STAN. |
+| **4. Latifi et al. (2021)** *(Table 3, session-aware)* | Bỏ item `< 5`, bỏ OOV, **lọc user `< 3` phiên**, Test = phiên cuối mỗi user | **VSTAN_EBR** / STAN / VSTAN<br>GRU4Rec / HGRU4Rec | **0,7062** / 0,6747 / 0,6745<br>0,6172 / 0,5165 | **0,4432** / 0,4411 / 0,4397<br>0,4196 / 0,3296 | Điểm cao hơn rõ do giữ nhóm user quen (≥ 3 phiên); tiếp tục xác nhận `STAN ≈ VSTAN > GRU4Rec`. |
+| **5. Hidasi & Czapp (2023)** *(Table 3–7)* | Chỉ `view`, phiên **1 giờ**, bỏ item `< 5`, bỏ OOV, **gộp lặp liên tiếp**, Test 7 ngày | **GRU4Rec chính thức (BPR-max)**<br>Chính thức (CE) / Bên thứ 3 tốt nhất | **0,5187**<br>0,4953 / 0,4639 | **0,2131**<br>0,2012 / 0,1773 | Gộp lặp khiến MRR tụt về `~0,21`; xác nhận BPR-max vượt CE và cài đặt chuẩn quyết định hiệu năng GRU4Rec. |
+| **6. Shehzad & Jannach (2024)** *(Table 4)* | Bỏ item `< 5`, bỏ OOV, **1 ngày cuối** làm Test (`1,05M` click) | **VSTAN** / STAN<br>SR-GNN / COTREC / GCE-GNN | **0,980** / 0,931<br>0,931 / 0,861 / 0,678 | **0,631** / 0,548<br>0,631 / 0,556 / 0,429 | **Không so ngang điểm** do HR bất thường (`0,980`); chỉ xác nhận các GNN mới không vượt kNN đơn giản. |
+
+> **Nhận định nhanh từ bảng toàn cảnh:** Nếu đọc số thô mà bỏ qua giao thức, mức `HR@20 = 0,42–0,49` của dự án thấp hơn mức `0,58–0,60` ở Ludewig/Choi (và `0,67–0,71` ở Latifi). Nguyên nhân trực tiếp là dự án **không lọc item hiếm**, **giữ nguyên OOV** và **lọc tồn kho `available = 0`** (khiến `22,92%` lượt đích Validation và `27,42%` lượt đích Test trước refit chắc chắn nhận 0 điểm). Xét theo **quy luật so sánh nội bộ**, dự án vừa tái hiện chuẩn xác mọi phát hiện nhất quán của 6 công bố (`VSTAN ≈ STAN > SKNN`, `BPR-max > CE`), vừa cho thấy hai điểm vượt trội: (i) cài đặt chuẩn giúp `GRU4Rec gốc` bắt kịp `VSTAN`, và (ii) `LightGBM Reranker` Tầng 2 đẩy hiệu năng vượt xa mọi mô hình đơn tầng (`+10,7%` NDCG@20 và `+10,7%` MRR@20 so với `VSTAN`).
 
 ---
 
-### 4.2. Sơ đồ ánh xạ phương pháp & bảng đối chiếu giao thức thực nghiệm
+### 4.2. So sánh trực tiếp theo từng phương pháp chung & Sơ đồ ánh xạ
+
+| Phương pháp / Mô hình | Kết quả gốc trong dự án *(giữ OOV & `available = 0`)* | Kết quả trong 6 công bố trên RetailRocket *(bỏ item `< 5`, bỏ OOV, không lọc `available = 0`)* | Đánh giá tương đồng & vị thế |
+| --- | --- | --- | --- |
+| **SKNN** | Val (`92.566` q): `HR 0,4452` / `MRR 0,2678` (`NDCG 0,3085`) | • **Ludewig & Jannach (2018)** *(Table 16)*: `0,583 / 0,337`<br>• **Ludewig et al. (2021)** *(Table 6)*: `0,5788 / 0,3370` | Phản ánh đúng vai trò mốc láng giềng cơ sở; chênh lệch mức tuyệt đối tương ứng trực tiếp với `22,92%` lượt đích không hợp lệ ở Val. |
+| **STAN** | Val (`92.566` q): `HR 0,4493` / `MRR 0,2872` (`NDCG 0,3244`) | • **Ludewig et al. (2021)** *(Table 6)*: `0,5938 / 0,3638`<br>• **Choi et al. (2021)** *(Table 2)*: `0,5938 / 0,3638`<br>• **Latifi et al. (2021)** *(Table 3, user ≥ 3 phiên)*: `0,6747 / 0,4411`<br>• **Shehzad & Jannach (2024)** *(Table 4, không so ngang)*: `0,931 / 0,548` | Vượt rõ SKNN về MRR (`+0,0194`) và NDCG (`+0,0159`), khớp hoàn toàn quy luật trong Ludewig et al. (2021). |
+| **VSTAN** | Test (`92.468` q): `HR 0,4238` / `MRR 0,2648` (`NDCG 0,3013`)<br>Val: `0,4491 / 0,2879` (`0,3249`) | • **Ludewig et al. (2021)** *(Table 6)*: `0,5932 / 0,3636`<br>• **Latifi et al. (2021)** *(Table 3)*: `0,6745 / 0,4397`<br>• **Shehzad & Jannach (2024)** *(Table 4, không so ngang)*: `0,980 / 0,631` | Giữ đúng thứ hạng nội bộ `VSTAN ≈ STAN > SKNN` giống Ludewig et al. (2021) và Latifi et al. (2021). |
+| **GRU4Rec gốc** *(BPR-max)* | Test: `HR 0,4227` / `MRR 0,2668` (`NDCG 0,3024`)<br>Val: `0,4504 / 0,2904` *(CE: `0,4125 / 0,2612`)* | • **Ludewig & Jannach (2018)** *(Table 16, bản cũ)*: `0,480 / 0,243`<br>• **Ludewig et al. (2021)** *(Table 6, giữ lặp)*: `0,5669 / 0,3237`<br>• **Latifi et al. (2021)** *(Table 3)*: `0,6172 / 0,4196`<br>• **Hidasi & Czapp (2023)** *(Table 3, **gộp lặp**, 1h, 7d)*:<br>&nbsp;&nbsp;– Chính thức BPR-max: **`0,5187 / 0,2131`** *(repo `0,5182/0,2175`)*<br>&nbsp;&nbsp;– Chính thức CE: `0,4953 / 0,2012`<br>&nbsp;&nbsp;– Bên thứ 3 tốt nhất: `0,4639 / 0,1773` | Cài đặt chuẩn theo Hidasi & Czapp (2023) giúp GRU4Rec theo kịp VSTAN trên cả Val lẫn Test (thậm chí nhỉnh MRR). BPR-max vượt CE `+0,0314` NDCG trên Val, cùng chiều với bản chính thức. |
+| **Reranker 2 tầng — `next`** *(VSTAN + GRU gốc + 29 ĐT)* | Test `behavior_features`: **`HR 0,4687` / `MRR 0,2933`** (`NDCG 0,3334`)<br>Val OOF: `0,4937 / 0,3160` (`0,3567`) | Các mốc dẫn đầu đơn tầng trên bộ 5 lát:<br>• **Ludewig et al. (2021)** (`STAN`): `0,5938 / 0,3638`<br>• **Choi et al. (2021)** (`SLIST`): `0,6020 / 0,3512` | Trong cùng giao thức dự án, tầng xếp hạng lại vượt xa cả VSTAN lẫn GRU4Rec gốc (`+10,7%` NDCG@20 và `+10,7%` MRR@20 so với VSTAN), đồng thời chứng minh đóng góp dương của 16 đặc trưng hành vi (`+0,0021` `next`; `+0,0094` `strong`). |
 
 ```mermaid
 flowchart LR
-    subgraph PROJ["Xử lý dữ liệu & Phương pháp của Dự án (Data.md & Phương pháp.md)"]
+    subgraph PROJ["Đường ống của Dự án (Data.md & Phương pháp.md)"]
         P0["Tiền xử lý & Chống rò rỉ (NB01-04)\nPhiên 30' | Nhóm timestamp | 80/10/10 nguyên phiên\nAs-of metadata | Giữ OOV & available=0 | Tách lặp/mới"]
         P1["Tầng 1a: Popularity & Fallback (NB05)\npop_v1_c10_b10 (w = 1, 10, 10) + Top-2000"]
         P2["Tầng 1b: Họ Session-KNN (NB06)\nSKNN -> STAN -> VSTAN (CSR, trọng số đều)"]
@@ -189,20 +202,25 @@ flowchart LR
         P4["Tầng 2: Reranker LightGBM (NB08-09)\nHợp VSTAN + GRU gốc + CoCartGraph\n29 ĐT | 2-fold OOF | next & strong"]
     end
 
-    subgraph LIT["Phương pháp & chuẩn đối chiếu tương đương trong văn liệu"]
-        L0["Chuẩn đánh giá ngoại tuyến & chống rò rỉ\nHidasi & Czapp (RecSys 2023b, arXiv:2307.14951)\nLudewig & Jannach (UMUAI 2018, arXiv:1803.09587)"]
-        L1["Mốc phổ biến toàn cục (POP / S-POP)\nLudewig & Jannach (UMUAI 2018)\nLudewig et al. (UMUAI 2021)"]
-        L2["Láng giềng theo phiên & Mô hình tuyến tính\nGarg et al. (SIGIR 2019 — STAN)\nLudewig et al. (UMUAI 2021 — VSTAN, Table 6)\nChoi et al. (WWW 2021 — SLIST, Table 2)\nLatifi et al. (InfoSci 2021, Table 3)\nShehzad & Jannach (ECIR 2024, Table 4)"]
-        L3["Mô hình chuỗi RNN / GNN & Đa hành vi tầng 1\nHidasi et al. (ICLR 2016; CIKM 2018 — BPR-max)\nHidasi & Czapp (RecSys 2023a — Official GRU4Rec, Table 3-7)\nSR-GNN (Wu et al., AAAI 2019)\nMGNN-SPred (WWW 2020) | MB-GRL (ACML 2023, Table 2)"]
-        L4["Xếp hạng lại 2 tầng dựa trên GBM & đặc trưng\nHySAR (Bauer & Jannach, UMUAI 2024 — chỉ kiểm tóm tắt)\nLambdaMART (Burges 2010) + LightGBM (Ke et al. 2017)"]
+    subgraph LIT["6 công bố benchmark đối chiếu trực tiếp trên RetailRocket"]
+        L1["Benchmark nền tảng & Mốc kNN\nLudewig & Jannach (UMUAI 2018, Table 16)\nLudewig et al. (UMUAI 2021, Table 6)"]
+        L2["Mô hình tuyến tính, Session-aware & GNN\nChoi et al. (WWW 2021 — SLIST, Table 2)\nLatifi et al. (InfoSci 2021, Table 3)\nShehzad & Jannach (ECIR 2024, Table 4)"]
+        L3["Chuẩn tái lập GRU4Rec chính thức\nHidasi & Czapp (RecSys 2023, Table 3-7)"]
     end
 
-    P0 -.->|"Chặt hơn về OOV, avail=0 & tách lặp/mới"| L0
+    P0 -.->|"Chặt hơn về OOV, avail=0 & tách lặp/mới"| L1
     P1 -.->|"Cùng vai trò mốc sàn & fallback"| L1
-    P2 -.->|"Khớp thứ hạng VSTAN ≈ STAN > SKNN"| L2
+    P2 -.->|"Khớp thứ hạng VSTAN ≈ STAN > SKNN"| L1
+    P2 -.->|"Đối chiếu mốc dẫn đầu SLIST & GNN"| L2
     P3 -.->|"Khớp BPR-max > CE; GRU ngang VSTAN"| L3
-    P4 -.->|"Cùng hướng ensemble GBM 2 tầng"| L4
+    P4 -.->|"Vượt mô hình đơn tầng +10,7% NDCG & MRR"| L2
 ```
+
+---
+
+### 4.3. Chi tiết giao thức và bảng số liệu gốc của 6 công bố (`@20`)
+
+#### A. Bảng đối chiếu chi tiết 8 tiêu chí giao thức
 
 | Công bố | Dữ liệu & sự kiện | Phiên | Lọc | Lặp liên tiếp | Chia tập & cửa sổ Test | Item mới ở Test | Thang đo |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -211,16 +229,10 @@ flowchart LR
 | **Ludewig et al. (UMUAI 2021)** — RETAIL | Không nêu loại sự kiện (~210k sự kiện, 60k phiên, 32k item mỗi lát) | Không nêu | Bỏ phiên dài 1, **bỏ item < 5 lần** | **Giữ** (*"Multiple interactions with the same item in one session were kept"*) | 5 lát, **2 ngày test cuối** mỗi lát; tune theo MRR@20 | **Bỏ** (*"only considered items in the test split that appeared at least once in the training data"*) | HR@20, MRR@20; P/R/MAP@20 |
 | **Choi et al. (WWW 2021, SLIST)** — RR | Dùng lại dữ liệu của Ludewig (Table 1: 212.182 sự kiện, 59.962 phiên, 31.968 item) | — | Bỏ phiên dài 1, item < 5 lần | — | 5 lát; siêu tham số mốc lấy từ Ludewig | — | HR@20, MRR@20, R@20, MAP@20 |
 | **Latifi et al. (InfoSci 2021)** — RETAIL, *session-aware* | Không nêu loại sự kiện | 30 phút | Bỏ item < 5 lần trong lát, phiên dài 1, **user < 3 phiên** (mỗi lát còn 1.400 user, 7.198 phiên) | Giữ | 5 lát; **phiên cuối của mỗi user** làm Test | Bỏ | HR@20, MRR@20; P/R/MAP@20 |
-| **Hidasi & Czapp (RecSys 2023a)** | **Chỉ `view`** | **1 giờ** | Lọc lặp đến khi ổn định: bỏ phiên < 2 và item < 5 lần | **Gộp** (*"only the first occurrence is kept"*) | Test = phiên bắt đầu trong **7 ngày cuối**; train 750.832 sự kiện / 131 ngày | **Bỏ khi chấm** | Recall@20 (= HR@20), MRR@20 |
+| **Hidasi & Czapp (RecSys 2023)** | **Chỉ `view`** | **1 giờ** | Lọc lặp đến khi ổn định: bỏ phiên < 2 và item < 5 lần | **Gộp** (*"only the first occurrence is kept"*) | Test = phiên bắt đầu trong **7 ngày cuối**; train 750.832 sự kiện / 131 ngày | **Bỏ khi chấm** | Recall@20 (= HR@20), MRR@20 |
 | **Shehzad & Jannach (ECIR 2024)** — RETAIL | Không nêu | Không nêu | Bỏ phiên dài 1, item < 5 lần, item Test không có trong train | Không nêu | Một lần chia; **ngày cuối** làm Test; 1.045.413 click, 304.902 phiên, 44.540 item | Bỏ | HR@10/20, MRR@10/20 |
-| **Qin et al. (ACML 2023, PMLR 222 — MB-GRL)** | `view` = click, `addtocart` = purchase; **bỏ `transaction`** | Không nêu | Bỏ phiên < 3, item < 3 lần | Không nêu | **Chia ngẫu nhiên** 8:1:1 (không theo thời gian) | Không nêu | HR, NDCG@5/10/20 cho đích click và purchase |
-| **Bauer & Jannach (UMUAI 2024, HySAR)** | *Chưa kiểm được toàn văn* | — | — | — | — | — | Tóm tắt: ensemble GBM trên điểm của các mô hình session-based + đặc trưng phụ |
 
----
-
-### 4.3. Bảng tổng hợp kết quả gốc và các benchmark đối chiếu (`@20`)
-
-#### A. Kết quả dự án trên giao thức chính (`Validation` & `Test`)
+#### B. Kết quả gốc của dự án (`Validation` & `Test`)
 
 | Mô hình / Bài toán | Validation — MRR@20 / HR@20 / NDCG@20 | Test (`92.468` q) — MRR@20 / HR@20 / NDCG@20 |
 | --- | --- | --- |
@@ -233,7 +245,7 @@ flowchart LR
 | **Reranker `behavior_features` (`next`)** | 0,3160 / 0,4937 / 0,3567 | **0,2933 / 0,4687 / 0,3334** |
 | **Reranker `behavior_features` (`strong`)** | 0,7196 / 0,7910 / 0,7348 | **0,7121 / 0,7845 / 0,7275** *(lặp: `0,8506 / 0,8957 / 0,8607`; mới: `0,0683 / 0,2702 / 0,1131`)* |
 
-#### B. Benchmark session-based / session-aware độc lập trên RetailRocket (HR@20 / MRR@20)
+#### C. Bảng số liệu gốc đầy đủ của 6 công bố trên RetailRocket (`HR@20 / MRR@20`)
 
 | Công bố (bảng) | Giao thức tóm tắt | Mô hình | Loại | HR@20 | MRR@20 | Ghi chú |
 | --- | --- | --- | :---: | ---: | ---: | --- |
@@ -252,35 +264,28 @@ flowchart LR
 | | | STAN / VSTAN | kNN | 0,6747 / 0,6745 | 0,4411 / 0,4397 | |
 | | | GRU4Rec_R / GRU4Rec | RNN | 0,6417 / 0,6172 | 0,4305 / 0,4196 | |
 | | | HGRU4Rec / NCSF / SHAN | Neural session-aware | 0,5165 / 0,5042 / 0,4498 | 0,3296 / 0,3120 / 0,2673 | |
-| **Hidasi & Czapp 2023a** (Table 3–7) | Chỉ `view`, phiên 1 giờ, **gộp lặp liên tiếp**, item ≥ 5, Test 7 ngày | **GRU4Rec chính thức (BPR-max)** | RNN | **0,5187** | **0,2131** | Repo chính thức: `0,5182 / 0,2175` |
+| **Hidasi & Czapp 2023** (Table 3–7) | Chỉ `view`, phiên 1 giờ, **gộp lặp liên tiếp**, item ≥ 5, Test 7 ngày | **GRU4Rec chính thức (BPR-max)** | RNN | **0,5187** | **0,2131** | Repo chính thức: `0,5182 / 0,2175` |
 | | | GRU4Rec chính thức (CE) | RNN | 0,4953 | 0,2012 | |
 | | | Bên thứ 3 tốt nhất / tệ nhất | RNN | 0,4639 / 0,0439 | 0,1773 / 0,0212 | Thấp hơn 11–91% so với bản chính thức |
 | **Shehzad & Jannach 2024** (Table 4, RETAIL) | Ngày cuối làm Test; bỏ item < 5, bỏ item mới | **VSTAN** / SFSKNN / STAN | kNN | **0,980** / 0,980 / 0,931 | **0,631** / 0,603 / 0,548 | Mức HR cao bất thường ⇒ **không dùng so số** |
 | | | SR-GNN / COTREC / TAGNN / GCE-GNN | GNN | 0,931 / 0,861 / 0,882 / 0,678 | 0,631 / 0,556 / 0,545 / 0,429 | GNN gần đây không vượt mốc kNN đơn giản |
 
-#### C. Công bố đa hành vi trên RetailRocket
-
-| Công bố | Thiết lập | Kết quả công bố (Table 2, `@20`) | Đối chiếu với dự án |
-| --- | --- | --- | --- |
-| **MB-GRL** (Qin et al., ACML 2023, PMLR 222) | GNN + DQN; `view` = click, `addtocart` = purchase, bỏ `transaction`; bỏ phiên < 3 và item < 3; **chia ngẫu nhiên 8:1:1** | **Purchase:** MB-GRL `0,767 / 0,611`; GRU4Rec `0,346 / 0,260`; SR-GNN `0,488 / 0,385`; MGNN-SPred `0,360 / 0,210`. **Click:** MB-GRL `0,550 / 0,384`; GRU4Rec `0,253 / 0,170`; SR-GNN `0,343 / 0,274` | **Không so ngang trực tiếp** (chia ngẫu nhiên, bỏ `transaction`, không lọc hết hàng). Định tính cùng chiều: tín hiệu hành vi giúp ở đích hướng mua nhiều hơn đích xem. Dự án làm rõ phần mà MB-GRL không tách: 82,3% query `strong` là lặp (`NDCG = 0,8607`), còn đích mới chỉ đạt `0,1131`. |
-| **HySAR** (Bauer & Jannach, UMUAI 2024, DOI `10.1007/s11257-023-09379-6`) | Theo tóm tắt: ensemble GBM trên các mô hình session-based/session-aware kèm đặc trưng phụ | Tóm tắt báo mức tăng hiệu năng đáng kể; **chưa kiểm được** bảng số & thiết lập chi tiết trên RetailRocket | Cùng hướng kiến trúc hai tầng với Reranker LightGBM của dự án; chỉ dùng tham chiếu định tính. |
-
 ---
 
-### 4.4. Giải thích cơ chế chênh lệch giao thức giữa dự án và các công bố
+### 4.4. Giải thích cơ chế chênh lệch giao thức và tổng kết vị thế dự án
 
-1. **Target OOV và hết hàng nằm trong mẫu số (nguyên nhân lớn nhất):** Khác với các nghiên cứu loại bỏ item hiếm (`< 5`), loại item mới chưa có trong `train` và không lọc `available = 0`, dự án giữ nguyên toàn bộ truy vấn trong mẫu số (`22,92%` lượt target không hợp lệ ở Validation trên vocab `train`; `27,42%` ở Test trước refit theo NB04). Khi đánh giá trên đúng phần còn lại (`~73–77%` query), thang đo thô của dự án tự nhiên thấp hơn một hệ số tỷ lệ so với các bài báo lọc sạch OOV.
-2. **Lặp liên tiếp quyết định lớn tới MRR:** `Hidasi & Czapp (2023a)` gộp lượt xem trùng liên tiếp nên MRR@20 đạt `0,20–0,21`, thấp hơn hẳn các bài giữ lặp (`0,32–0,36` trong *Ludewig et al., 2021*). Trong dự án, tách lát cắt cho thấy `GRU4Rec gốc` đạt `0,6298` NDCG trên nhóm trùng nhóm cuối (`26.542` q) so với `0,1705` trên nhóm không trùng (`65.926` q).
-3. **Hàm mất mát khớp bản chính thức:** BPR-max vượt Cross-Entropy `+0,0314` NDCG@20 và `+0,0380` HR@20 trên Validation, cùng chiều với kết quả chính thức của `Hidasi & Czapp (2023a)` (`0,5187` vs `0,4953`).
-4. **Cơ chế bất thường trên một số bài báo gần đây:** Mức `HR@20 = 0,93–0,98` ở `Shehzad & Jannach (2024)` gắn với một bản dữ liệu RetailRocket khác biệt (`1,05M` click, `305k` phiên, 1 ngày Test cuối), nên bảng 4.1 ghi nhận rõ là không so ngang.
+#### Bốn nguyên nhân giải thích sự chênh lệch thang điểm thô
+1. **Target OOV và hết hàng nằm trong mẫu số (nguyên nhân lớn nhất):** Cả 6 công bố đều loại bỏ item hiếm (`< 5`), loại item mới chưa có trong `train` và không lọc `available = 0`, trong khi dự án giữ nguyên toàn bộ truy vấn trong mẫu số (`22,92%` lượt target không hợp lệ ở Validation trên vocab `train`; `27,42%` ở Test trước refit theo NB04). Khi chỉ còn `~73–77%` truy vấn có khả năng trúng, thang đo thô của dự án tự nhiên thấp hơn một hệ số tỷ lệ so với các bài báo lọc sạch OOV.
+2. **Xử lý lặp liên tiếp quyết định mạnh tới MRR:** `Hidasi & Czapp (2023)` gộp lượt xem trùng liên tiếp nên MRR@20 đạt `0,20–0,21`, thấp hơn hẳn các bài giữ lặp (`0,32–0,36` trong *Ludewig et al., 2021*). Trong dự án, tách lát cắt cho thấy `GRU4Rec gốc` đạt `0,6298` NDCG trên nhóm trùng nhóm cuối (`26.542` q) so với `0,1705` trên nhóm không trùng (`65.926` q).
+3. **Chất lượng cài đặt và hàm mất mát của GRU4Rec:** BPR-max vượt Cross-Entropy `+0,0314` NDCG@20 và `+0,0380` HR@20 trên Validation, cùng chiều với kết quả chính thức của `Hidasi & Czapp (2023)` (`0,5187` vs `0,4953`).
+4. **Độ dài cửa sổ Test và bộ lọc user:** Cửa sổ Test `1 ngày cuối` của `Shehzad & Jannach (2024)` (`HR@20 = 0,93–0,98`) hoặc lọc `user ≥ 3 phiên` của `Latifi et al. (2021)` (`HR@20 = 0,67–0,71`) tạo mức điểm cao hơn đáng kể so với cửa sổ Test liên tục `15,4 ngày` trên toàn bộ khách truy cập ẩn danh của dự án.
 
-### 4.5. Những điểm đồng thuận, khác biệt và vị thế hiện tại của dự án
-
-1. **Họ láng giềng `VSTAN ≈ STAN > SKNN`** khớp hoàn toàn với *Garg et al. (2019)*, *Ludewig et al. (2021)* và *Latifi et al. (2021)*.
-2. **GRU4Rec gốc ngang VSTAN (khác văn liệu cũ):** Trong *Ludewig (2018/2021)* và *Latifi (2021)*, kNN vượt GRU4Rec khá rõ, còn trong dự án GRU4Rec gốc (`0,3024` NDCG / `0,2668` MRR) ngang VSTAN (`0,3013` / `0,2648`) trên Test, phản ánh hiệu quả khi cài đặt đủ bộ tính năng bản chính thức (*Hidasi & Czapp, 2023a*).
-3. **Đưa hành vi trực tiếp vào Tầng 1 không giúp ích:** Cộng embedding hành vi vào GRU4Rec làm giảm nhẹ tổng thể (`−0,0008` Test, `−0,0012` Val) và giảm mạnh ở đích hướng mua (`−0,0079`); tăng trọng số hành vi ở VSTAN cũng giảm điểm Validation (`0,3249 → 0,3237`).
-4. **Tầng xếp hạng lại (LightGBM Reranker) là điểm bứt phá lớn nhất:** Tăng **`+0,031` NDCG@20** (`+10,7%` NDCG, `+10,7%` MRR so với VSTAN) ở `next` và **`+0,045`** ở `strong`. Đây cũng là tầng duy nhất mà đặc trưng hành vi mang lại mức tăng dương rõ ràng và vượt `mde_80`.
-5. **Mức độ hoàn thiện hiện tại:** Dự án đã hoàn tất trọn vẹn chuỗi 5 trụ cột nghiên cứu (tiền xử lý as-of chống rò rỉ, kNN, GRU4Rec chuẩn, Reranker 2 tầng, kiểm định bootstrap & tái lập SHA-256/tests); phần mở rộng còn lại là đa bộ dữ liệu, GNN/RepeatNet và A/B test trực tuyến.
+#### Năm kết luận về vị thế hiện tại của dự án
+1. **Khớp chuẩn thứ bậc họ láng giềng (`VSTAN ≈ STAN > SKNN`):** Hoàn toàn đồng thuận với *Ludewig et al. (2021)* và *Latifi et al. (2021)*.
+2. **GRU4Rec gốc bắt kịp VSTAN (vượt định kiến của các benchmark cũ):** Trong *Ludewig (2018/2021)* và *Latifi (2021)*, kNN vượt GRU4Rec khá rõ; còn trong dự án, `GRU4Rec gốc` (`0,3024` NDCG / `0,2668` MRR) sánh ngang `VSTAN` (`0,3013` / `0,2648`) trên Test nhờ cài đặt đầy đủ BPR-max và *constrained embedding* theo *Hidasi & Czapp (2023)*.
+3. **Chứng minh định lượng rủi ro khi trộn đa hành vi ở Tầng 1:** Cộng embedding hành vi vào GRU4Rec làm giảm nhẹ tổng thể (`−0,0008` Test, `−0,0012` Val) và giảm mạnh ở đích hướng mua (`−0,0079`); tăng trọng số hành vi ở VSTAN cũng giảm điểm Validation (`0,3249 → 0,3237`).
+4. **Tầng xếp hạng lại (LightGBM Reranker) là điểm bứt phá lớn nhất:** Kết hợp hai nguồn ứng viên bổ trợ (VSTAN + GRU4Rec gốc) cùng 29 đặc trưng nâng `NDCG@20` thêm **`+0,0321`** (`+10,7%` NDCG, `+10,7%` MRR so với VSTAN) ở `next` và **`+0,0455`** ở `strong`, đồng thời là tầng duy nhất mà đặc trưng hành vi tạo mức tăng dương vượt `mde_80`.
+5. **Mức độ hoàn thiện hiện tại:** Dự án đã hoàn tất trọn vẹn chuỗi 5 trụ cột nghiên cứu (tiền xử lý as-of chống rò rỉ, kNN, GRU4Rec chuẩn, Reranker 2 tầng, kiểm định bootstrap & tái lập SHA-256/tests); phần mở rộng còn lại là đa bộ dữ liệu, mô hình tách nhánh lặp/khám phá và A/B test trực tuyến.
 
 ---
 
@@ -319,26 +324,15 @@ flowchart LR
 
 ## 8. Ngoài phạm vi đề tài và hướng mở rộng
 
-Bộ dữ liệu thứ hai (YooChoose / Diginetica); mô hình neural tách riêng nhánh lặp/khám phá kiểu RepeatNet (Ren et al., 2019); embedding danh mục/thuộc tính cho sản phẩm lạnh (OOV); ghép embedding hành vi phi tuyến qua MLP/Attention; tách thêm khúc `train_rerank` và đánh giá trượt nhiều cửa sổ thời gian.
+Bộ dữ liệu thứ hai (YooChoose / Diginetica); mô hình neural tách riêng nhánh lặp và nhánh khám phá; embedding danh mục/thuộc tính cho sản phẩm lạnh (OOV); ghép embedding hành vi phi tuyến qua MLP/Attention; tách thêm khúc `train_rerank` và đánh giá trượt nhiều cửa sổ thời gian.
 
 ---
 
-## 9. Tài liệu tham khảo đối chiếu (trích nguồn minh bạch, kèm DOI / arXiv / PMLR)
+## 9. Tài liệu tham khảo đối chiếu (6 công bố benchmark trên RetailRocket)
 
-1. **Burges, C. J. C. (2010).** *From RankNet to LambdaRank to LambdaMART: An Overview.* Microsoft Research Technical Report MSR-TR-2010-82.
-2. **Hidasi, B., Karatzoglou, A., Baltrunas, L., & Tikk, D. (2016).** *Session-based Recommendations with Recurrent Neural Networks.* ICLR 2016 (`arXiv:1511.06939`).
-3. **Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017).** *LightGBM: A Highly Efficient Gradient Boosting Decision Tree.* NeurIPS 2017.
-4. **Hidasi, B., & Karatzoglou, A. (2018).** *Recurrent Neural Networks with Top-k Gains for Session-based Recommendations.* ACM CIKM 2018, pp. 843–852. DOI: `10.1145/3269206.3271761`.
-5. **Ludewig, M., & Jannach, D. (2018).** *Evaluation of Session-based Recommendation Algorithms.* User Modeling and User-Adapted Interaction (UMUAI), 28(4–5), 331–390 (`arXiv:1803.09587`; số RetailRocket: Table 16).
-6. **Garg, D., Gupta, P., Malhotra, P., Vig, L., & Shroff, G. (2019).** *Sequence and Time Aware Neighborhood for Session-based Recommendations: STAN.* ACM SIGIR 2019, pp. 1069–1072. DOI: `10.1145/3331184.3331307`.
-7. **Ren, P., Chen, Z., Li, J., Ren, Z., Ma, J., & de Rijke, M. (2019).** *RepeatNet: A Repeat Aware Neural Recommendation Machine for Session-based Recommendation.* AAAI 2019.
-8. **Wu, S., Tang, Y., Zhu, Y., Wang, L., Xie, X., & Tan, T. (2019).** *Session-based Recommendation with Graph Neural Networks (SR-GNN).* AAAI 2019, 33(01), 346–353. DOI: `10.1609/aaai.v33i01.3301346`.
-9. **Wang, W., Zhang, W., Liu, S., Liu, Q., Zhang, B., Lin, L., & Zha, H. (2020).** *Beyond Clicks: Modeling Multi-Relational Item Graph for Session-Based Target Behavior Prediction (MGNN-SPred).* The Web Conference (WWW 2020), pp. 3056–3062. DOI: `10.1145/3366423.3380077`.
-10. **Choi, M., Kim, J., Lee, J., Shim, H., & Lee, J. (2021).** *Session-aware Linear Item-Item Models for Session-based Recommendation (SLIST).* The Web Conference (WWW 2021) (`arXiv:2103.16104`; số RR: Table 2).
-11. **Latifi, S., Mauro, N., & Jannach, D. (2021).** *Session-aware recommendation: A surprising quest for the state-of-the-art.* Information Sciences, 573, 291–315. DOI: `10.1016/j.ins.2021.05.048` (`arXiv:2011.03424`; số RETAIL: Table 3).
-12. **Ludewig, M., Mauro, N., Latifi, S., & Jannach, D. (2021).** *Empirical analysis of session-based recommendation algorithms.* UMUAI, 31, 149–181. DOI: `10.1007/s11257-020-09277-1` (`arXiv:1910.12781`; số RETAIL: Table 6).
-13. **Hidasi, B., & Czapp, Á. T. (2023a).** *The Effect of Third Party Implementations on Reproducibility.* ACM RecSys 2023. DOI: `10.1145/3604915.3609487` (`arXiv:2307.14956`; số RetailRocket: Table 3–7; paramfile `retailrocket_bprmax_shared_best.py` của repo chính thức).
-14. **Hidasi, B., & Czapp, Á. T. (2023b).** *Widespread Flaws in Offline Evaluation of Recommender Systems.* ACM RecSys 2023. DOI: `10.1145/3604915.3608839` (`arXiv:2307.14951`).
-15. **Bauer, J., & Jannach, D. (2024).** *Hybrid session-aware recommendation with feature-based models (HySAR).* User Modeling and User-Adapted Interaction (UMUAI), 34(3), 691–728. DOI: `10.1007/s11257-023-09379-6` *(chỉ kiểm chứng ở mức tóm tắt do giới hạn truy cập toàn văn)*.
-16. **Qin, S., Lin, F., Xu, L., Deng, B., Li, S., & Yang, F. (2024).** *Multi-behavior Session-based Recommendation via Graph Reinforcement Learning (MB-GRL).* Proceedings of the 15th Asian Conference on Machine Learning (ACML 2023), PMLR Vol. 222, pp. 1119–1134 *(số RetailRocket: Table 2)*.
-17. **Shehzad, F., & Jannach, D. (2024).** *Performance Comparison of Session-based Recommendation Algorithms based on GNNs.* ECIR 2024 (`arXiv:2312.16695`; số RETAIL: Table 4).
+1. **Ludewig, M., & Jannach, D. (2018).** *Evaluation of Session-based Recommendation Algorithms.* User Modeling and User-Adapted Interaction (UMUAI), 28(4–5), 331–390 (`arXiv:1803.09587`; số RetailRocket: Table 16).
+2. **Choi, M., Kim, J., Lee, J., Shim, H., & Lee, J. (2021).** *Session-aware Linear Item-Item Models for Session-based Recommendation (SLIST).* The Web Conference (WWW 2021) (`arXiv:2103.16104`; số RR: Table 2).
+3. **Latifi, S., Mauro, N., & Jannach, D. (2021).** *Session-aware recommendation: A surprising quest for the state-of-the-art.* Information Sciences, 573, 291–315. DOI: `10.1016/j.ins.2021.05.048` (`arXiv:2011.03424`; số RETAIL: Table 3).
+4. **Ludewig, M., Mauro, N., Latifi, S., & Jannach, D. (2021).** *Empirical analysis of session-based recommendation algorithms.* UMUAI, 31, 149–181. DOI: `10.1007/s11257-020-09277-1` (`arXiv:1910.12781`; số RETAIL: Table 6).
+5. **Hidasi, B., & Czapp, Á. T. (2023).** *The Effect of Third Party Implementations on Reproducibility.* ACM RecSys 2023. DOI: `10.1145/3604915.3609487` (`arXiv:2307.14956`; số RetailRocket: Table 3–7; paramfile `retailrocket_bprmax_shared_best.py` của repo chính thức).
+6. **Shehzad, F., & Jannach, D. (2024).** *Performance Comparison of Session-based Recommendation Algorithms based on GNNs.* ECIR 2024 (`arXiv:2312.16695`; số RETAIL: Table 4).
