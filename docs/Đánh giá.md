@@ -1,8 +1,8 @@
 # Đánh giá Thực nghiệm và So sánh với Các Công bố Khoa học trên RetailRocket
 
-> **Trạng thái kiểm định:** Toàn bộ số liệu lấy trực tiếp từ `reports/01_events_clean/` → `reports/10_final/`, `data/processed/results/test_per_query.parquet` và `configs/protocol.json`.
+> **Trạng thái kiểm định:** Toàn bộ số liệu lấy trực tiếp từ `reports/01_events_clean/` → `reports/09_final/`, `data/processed/results/test_per_query.parquet` và `configs/protocol.json`.
 >
-> **Kiểm tra tính nhất quán hệ thống:** `11/11` notebook chạy trọn vẹn (`0` lỗi) · `36/36` kiểm định dữ liệu `PASS` · `7/7` báo cáo mô hình `PASS` · `14/14` tệp `frozen.json` khớp 100% giữa diễn tập (`10_final_rehearsal`) và chạy thật (`10_final`) · `65/65` kiểm thử `pytest` `PASS`.
+> **Kiểm tra tính nhất quán hệ thống:** `10/10` notebook (`01–09` + `kiem_tra_ket_qua_xu_ly.ipynb`) chạy trọn vẹn (`0` lỗi) · `36/36` kiểm định dữ liệu `PASS` · `6/6` báo cáo mô hình `PASS` · `13/13` tệp `frozen.json` khớp 100% giữa diễn tập (`09_final_rehearsal`) và chạy thật (`09_final`) · `65/65` kiểm thử `pytest` `PASS`.
 
 ---
 
@@ -13,17 +13,17 @@
 - **Bài toán chính (`next`):** Từ tiền tố phiên 30 phút $P_q = (g_1, \dots, g_t)$ (đơn vị là nhóm timestamp `(session_id, timestamp)`), dự đoán danh sách có thứ tự gồm $K = 20$ sản phẩm phân biệt $L_q = (\hat{i}_1, \dots, \hat{i}_{20})$ cho tập sản phẩm ở nhóm kế tiếp $G_q = \{i_e \mid e \in g_{t+1}\}$ (mọi hành vi `view`, `addtocart`, `transaction`).
 - **Bài toán hướng mua (`strong`, cho tầng xếp hạng lại):** Tập con các truy vấn có ít nhất một sự kiện `addtocart` hoặc `transaction` ở nhóm kế tiếp $g_{t+1}$, tập đích gồm đúng các sản phẩm thêm giỏ/mua đó (`8.435` query Validation; `7.827` query Test).
 - **Bộ lọc ứng viên chung (`CandidateFilter.from_protocol`, `finalize_topk()`):** Mọi mô hình và danh sách dự phòng (Popularity Top-2000) đi qua đúng một bộ lọc tại thời điểm truy vấn $t$:
-  1. `itemid ∈ Vocab(fit)` (`212.915` item trên `train`; `224.171` item phân biệt trên `train + validation` khi refit ở NB10);
+  1. `itemid ∈ Vocab(fit)` (`212.915` item trên `train`; `224.171` item phân biệt trên `train + validation` khi refit ở NB09);
   2. `known_at_ms <= t` (không dùng sản phẩm chưa từng xuất hiện trước $t$);
   3. Bản ghi `available` gần nhất có `timestamp <= t` khác `0` (nếu chưa có bản ghi thuộc tính thì giữ lại).
 - **Quy tắc mẫu số nghiêm ngặt và trần lý thuyết:** Mọi truy vấn có $G_q \neq \emptyset$ đều được giữ trong mẫu số, kể cả khi mọi sản phẩm trong $G_q$ nằm ngoài vocabulary (OOV) hoặc bị lọc do `available = 0` (chắc chắn bị tính `0` điểm). Kết quả rà soát trực tiếp trên các tệp Parquet của dự án cho thấy:
 
 | Phân vùng & Tập fit | Số query | Lượt target | OOV target | Trong vocab nhưng `available = 0` | Tổng lượt target không hợp lệ | Tỷ lệ query có $\ge 1$ target hợp lệ (**Trần `HR@20`**) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Validation** (`fit = train`, NB04–09) | 92.566 | 92.794 | 5,31% | 17,62% | 22,92% | **77,08%** *(tỷ lệ target hợp lệ NB04)* |
+| **Validation** (`fit = train`, NB04–08) | 92.566 | 92.794 | 5,31% | 17,62% | 22,92% | **77,08%** *(tỷ lệ target hợp lệ NB04)* |
 | **Test** *(đo trước refit trên vocab `train`, NB04)* | 92.468 | 92.634 | 9,33% | 18,10% | 27,42% | 72,58% *(đo ở NB04 trước refit)* |
 
-> **Ghi chú về refit trên Test (NB10):** Khi chấm Test cuối cùng, Tầng 1 được fit lại trên `train + validation` (`224.171` item, mở rộng `11.256` item so với `212.915` item của `train`). Tuy nhiên, quy tắc mẫu số giữ nguyên toàn bộ `92.468` truy vấn Test (kể cả mọi target OOV và `available = 0`), nên mọi điểm Test (`reports/10_final/metrics.json`) đều được báo cáo trực tiếp dưới trần giao thức khắt khe này thay vì quy đổi sang tập con.
+> **Ghi chú về refit trên Test (NB09):** Khi chấm Test cuối cùng, Tầng 1 được fit lại trên `train + validation` (`224.171` item, mở rộng `11.256` item so với `212.915` item của `train`). Tuy nhiên, quy tắc mẫu số giữ nguyên toàn bộ `92.468` truy vấn Test (kể cả mọi target OOV và `available = 0`), nên mọi điểm Test (`reports/09_final/metrics.json`) đều được báo cáo trực tiếp dưới trần giao thức khắt khe này thay vì quy đổi sang tập con.
 
 ### 1.2. Bốn thang đo tại $K = 20$ (`src/rr/eval/metrics.py`)
 
@@ -298,11 +298,10 @@ flowchart LR
 | --- | --- | :---: |
 | Làm sạch, cắt phiên, thuộc tính as-of, bộ mẫu & trần hợp lệ | `reports/01_events_clean/` → `reports/04_samples/metrics.json` | `01`–`04` |
 | Popularity & lưới Session-KNN (SKNN / STAN / VSTAN, kèm cờ biên lưới) | `reports/05_popularity/metrics.json`, `reports/06_knn/metrics.json` | `05`, `06` |
-| Đối chứng hàm mất mát BPR-max vs Log-Q CE cho hai biến thể GRU4Rec | `reports/07_gru_tuning/metrics.json` | `07` |
-| Đóng góp hành vi & ablation thứ tự (Validation) | `reports/08_gru_ablation/metrics.json` | `08` |
-| Reranker LightGBM (`next` & `strong`, `no_behavior` vs `behavior_features`, Feature Gain — Val OOF) | `reports/09_reranker/metrics.json` | `09` |
-| Diễn tập đóng băng trên Validation (`RR_FINAL_SPLIT=validation`) | `reports/10_final_rehearsal/metrics.json`, `frozen.json` | `10` |
-| **Test cuối cùng**, điểm từng query và bảng tóm tắt | `reports/10_final/metrics.json`, `BAO_CAO_KET_QUA.md`, `data/processed/results/test_per_query.parquet` | `10` |
+| GRU4Rec — chọn mất mát BPR-max vs Log-Q CE, đóng góp hành vi & ablation thứ tự (Validation) | `reports/07_gru4rec/metrics.json` | `07` |
+| Reranker LightGBM (`next` & `strong`, `no_behavior` vs `behavior_features`, Feature Gain — Val OOF) | `reports/08_reranker/metrics.json` | `08` |
+| Diễn tập đóng băng trên Validation (`RR_FINAL_SPLIT=validation`) | `reports/09_final_rehearsal/metrics.json`, `frozen.json` | `09` |
+| **Test cuối cùng**, điểm từng query và bảng tóm tắt | `reports/09_final/metrics.json`, `BAO_CAO_KET_QUA.md`, `data/processed/results/test_per_query.parquet` | `09` |
 
 ---
 

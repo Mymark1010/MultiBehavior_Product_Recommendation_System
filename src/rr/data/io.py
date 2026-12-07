@@ -15,7 +15,7 @@ import pandas as pd
 import pyarrow as pa
 
 
-# Outputs of the modelling & evaluation notebooks (05-10).
+# Outputs of the modelling & evaluation notebooks (05-09).
 REPORTS_RUN = "reports"
 MODELS_RUN = "models"
 

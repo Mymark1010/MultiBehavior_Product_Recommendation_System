@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-06T13:17:46.398136+00:00",
+  "generated_at_utc": "2026-12-06T21:53:27.628682+00:00",
   "python_version": "3.14.5",
   "pandas_version": "3.0.3",
   "pyarrow_version": "25.0.1",
-  "notebook": "notebooks/10_thuc_nghiem_cuoi_test.ipynb",
+  "notebook": "notebooks/09_thuc_nghiem_cuoi_test.ipynb",
   "protocol": {
     "path": "configs/protocol.json",
     "version": "1.5.0",
-    "bytes": 14378,
-    "sha256": "40d3cca81f54a5f8b255e1edaa8c1c3688c80073a374b6692c63fe9fdc931d32"
+    "bytes": 14230,
+    "sha256": "5fb4c412405abecd8e55f6cd21e9020481fcceca81bbe03a7872da1f16569259"
   },
   "inputs": {
     "data/processed/events_sessionized.parquet": {
@@ -52,42 +52,38 @@
   ],
   "frozen": {
     "configs/protocol.json": {
-      "bytes": 14378,
-      "sha256": "40d3cca81f54a5f8b255e1edaa8c1c3688c80073a374b6692c63fe9fdc931d32"
+      "bytes": 14230,
+      "sha256": "5fb4c412405abecd8e55f6cd21e9020481fcceca81bbe03a7872da1f16569259"
     },
     "reports/05_popularity/metrics.json": {
       "bytes": 47869,
-      "sha256": "7e123f69f14dcf75f06518dc0b819e3e879716ff3258795f32af6aaddddb8f82"
+      "sha256": "d1adea07b54d0a01458f357cc39dc0740fa543d7ffcd5daca39e7c4132a686b3"
     },
     "reports/06_knn/metrics.json": {
-      "bytes": 123229,
-      "sha256": "c245f2518918afc403c3356ac21f6d24d0dd2d5dc54cb8739f2f26eeaf49f3ae"
+      "bytes": 123269,
+      "sha256": "f6e89889728d69be1e147930fb489951eeda56a2088b36bfa8a5ecb7d087803e"
     },
-    "reports/07_gru_tuning/metrics.json": {
-      "bytes": 22451,
-      "sha256": "ff1786f6bbc2381dd695f7afad92162e46affcf91c18964212368ae0af7708be"
+    "reports/07_gru4rec/metrics.json": {
+      "bytes": 47641,
+      "sha256": "16255d3fd837902ab28d2a9772dc94a7cbd0a2595258635c7e3c61fc11193caf"
     },
-    "reports/08_gru_seeds/metrics.json": {
-      "bytes": 27941,
-      "sha256": "161e07d9f2ce913c014f611da73711cddc9066767d721c20dbf562a2e0f5e943"
+    "reports/08_reranker/metrics.json": {
+      "bytes": 30066,
+      "sha256": "6d4821f750cfab235c80724998ddbb990b0471650469ecd4db92a654dd90cc1c"
     },
-    "reports/09_reranker/metrics.json": {
-      "bytes": 30245,
-      "sha256": "34834c8537893ebaa413945da5eb2a892c725752d74ba871659713b4df480c30"
-    },
-    "models/reranker/next_no_behavior_s2026.txt": {
+    "models/reranker/next_no_behavior.txt": {
       "bytes": 569047,
       "sha256": "6fbee51564ba7f50f9ac94dc6b8d65083543959e0d01db4b0674eb06d9cfa136"
     },
-    "models/reranker/next_behavior_features_s2026.txt": {
+    "models/reranker/next_behavior_features.txt": {
       "bytes": 1546155,
       "sha256": "570ce5289cb62cfd83ca535ac86ab055f9ca961f42ae23b0c886587bc12a86a4"
     },
-    "models/reranker/strong_no_behavior_s2026.txt": {
+    "models/reranker/strong_no_behavior.txt": {
       "bytes": 446695,
       "sha256": "4ffaab021fda95e79408d6fc87823ce25007b905bff4b5c0a08c4fd806e4d431"
     },
-    "models/reranker/strong_behavior_features_s2026.txt": {
+    "models/reranker/strong_behavior_features.txt": {
       "bytes": 534649,
       "sha256": "b760ae1a27d15ce3aa4efc7158ba848423e7b77558a56db533563ea317b9bb4d"
     },
@@ -109,9 +105,6 @@
     }
   },
   "n_queries": 92468,
-  "seeds": [
-    2026
-  ],
   "results": {
     "popularity": {
       "all": {
@@ -199,7 +192,7 @@
         "queries_fully_fallback": 1.0
       },
       "short_lists": 0,
-      "finalize_eval_seconds": 3.24,
+      "finalize_eval_seconds": 2.22,
       "bootstrap_ndcg@20": {
         "mean": 0.006142609984428123,
         "low": 0.005761819126174754,
@@ -294,7 +287,7 @@
         "queries_fully_fallback": 0.10240299346801056
       },
       "short_lists": 0,
-      "finalize_eval_seconds": 9.95,
+      "finalize_eval_seconds": 5.92,
       "bootstrap_ndcg@20": {
         "mean": 0.30129946998452145,
         "low": 0.2989176188016485,
@@ -303,7 +296,7 @@
         "seed": 2026
       }
     },
-    "gru4rec_item/2026": {
+    "gru4rec_item": {
       "all": {
         "hit@20": 0.4226975818661591,
         "recall@20": 0.42244704474340666,
@@ -389,7 +382,7 @@
         "queries_fully_fallback": 0.0002271055932863261
       },
       "short_lists": 0,
-      "finalize_eval_seconds": 7.57,
+      "finalize_eval_seconds": 6.79,
       "bootstrap_ndcg@20": {
         "mean": 0.30236030557950966,
         "low": 0.3001064959390843,
@@ -398,7 +391,7 @@
         "seed": 2026
       }
     },
-    "gru4rec/2026": {
+    "gru4rec": {
       "all": {
         "hit@20": 0.4208050352554397,
         "recall@20": 0.4205229556891753,
@@ -484,7 +477,7 @@
         "queries_fully_fallback": 1.0814552061253623e-05
       },
       "short_lists": 0,
-      "finalize_eval_seconds": 6.52,
+      "finalize_eval_seconds": 6.33,
       "bootstrap_ndcg@20": {
         "mean": 0.30151667735284116,
         "low": 0.29925252240296546,
@@ -495,7 +488,7 @@
     }
   },
   "behavior_vs_item_only": {
-    "all/seed 2026": {
+    "all": {
       "mean_diff": -0.0008436282266684936,
       "low": -0.0015752440563716198,
       "high": -0.00013183402935670367,
@@ -505,7 +498,7 @@
       "n_resamples": 1000,
       "seed": 2026
     },
-    "other_queries/seed 2026": {
+    "other_queries": {
       "mean_diff": 0.00207051455666611,
       "low": 0.001247500257789682,
       "high": 0.0029338990663816023,
@@ -515,7 +508,7 @@
       "n_resamples": 1000,
       "seed": 2026
     },
-    "strong_behavior_targets/seed 2026": {
+    "strong_behavior_targets": {
       "mean_diff": -0.007897144975807395,
       "low": -0.010677136121591787,
       "high": -0.004801569890608867,
@@ -525,7 +518,7 @@
       "n_resamples": 1000,
       "seed": 2026
     },
-    "new_targets/seed 2026": {
+    "new_targets": {
       "mean_diff": -0.0009637940752866487,
       "low": -0.001786617539147526,
       "high": -0.00012625931723539064,
@@ -630,7 +623,7 @@
           "queries_fully_fallback": 0.0002595492494700869
         },
         "short_lists": 0,
-        "finalize_eval_seconds": 7.17
+        "finalize_eval_seconds": 6.16
       },
       "gru4rec_item/shuffled_keep_last": {
         "all": {
@@ -718,7 +711,7 @@
           "queries_fully_fallback": 0.0002811783535925942
         },
         "short_lists": 0,
-        "finalize_eval_seconds": 6.68
+        "finalize_eval_seconds": 7.06
       },
       "gru4rec/shuffled": {
         "all": {
@@ -806,7 +799,7 @@
           "queries_fully_fallback": 2.1629104122507246e-05
         },
         "short_lists": 0,
-        "finalize_eval_seconds": 12.72
+        "finalize_eval_seconds": 5.93
       },
       "gru4rec/shuffled_keep_last": {
         "all": {
@@ -894,7 +887,7 @@
           "queries_fully_fallback": 0.0
         },
         "short_lists": 0,
-        "finalize_eval_seconds": 13.31
+        "finalize_eval_seconds": 6.68
       }
     },
     "paired": {
@@ -984,7 +977,7 @@
     "next": {
       "n_queries": 92468,
       "reports": {
-        "no_behavior/2026": {
+        "no_behavior": {
           "all": {
             "hit@20": 0.46848639529350694,
             "recall@20": 0.4682710054649536,
@@ -1065,7 +1058,7 @@
             "n_queries": 84641
           }
         },
-        "behavior_features/2026": {
+        "behavior_features": {
           "all": {
             "hit@20": 0.46873512999091577,
             "recall@20": 0.4685566898819051,
@@ -1232,7 +1225,7 @@
             "queries_fully_fallback": 0.10240299346801056
           },
           "short_lists": 0,
-          "finalize_eval_seconds": 12.76
+          "finalize_eval_seconds": 6.89
         },
         "base: gru4rec_item": {
           "all": {
@@ -1320,14 +1313,14 @@
             "queries_fully_fallback": 0.0002271055932863261
           },
           "short_lists": 0,
-          "finalize_eval_seconds": 12.61
+          "finalize_eval_seconds": 7.01
         }
       }
     },
     "strong": {
       "n_queries": 7827,
       "reports": {
-        "no_behavior/2026": {
+        "no_behavior": {
           "all": {
             "hit@20": 0.7826753545419701,
             "recall@20": 0.7806311485882202,
@@ -1387,7 +1380,7 @@
             "n_queries": 7827
           }
         },
-        "behavior_features/2026": {
+        "behavior_features": {
           "all": {
             "hit@20": 0.7844640347515012,
             "recall@20": 0.7827711766960521,
@@ -1512,7 +1505,7 @@
             "queries_fully_fallback": 0.03590136706273157
           },
           "short_lists": 0,
-          "finalize_eval_seconds": 1.12
+          "finalize_eval_seconds": 0.49
         },
         "base: gru4rec_item": {
           "all": {
@@ -1579,7 +1572,7 @@
             "queries_fully_fallback": 0.0
           },
           "short_lists": 0,
-          "finalize_eval_seconds": 0.9
+          "finalize_eval_seconds": 0.54
         },
         "rule: cart items": {
           "all": {
@@ -1646,7 +1639,7 @@
             "queries_fully_fallback": 0.5244665900089434
           },
           "short_lists": 0,
-          "finalize_eval_seconds": 1.05
+          "finalize_eval_seconds": 0.52
         }
       }
     }
@@ -1663,8 +1656,7 @@
       "mde_80": 0.0005744578580545563,
       "n": 92468,
       "n_resamples": 1000,
-      "seed": 2026,
-      "bootstrap_seed": 2026
+      "seed": 2026
     },
     {
       "task": "strong",
@@ -1677,8 +1669,7 @@
       "mde_80": 0.0022621336644011547,
       "n": 7827,
       "n_resamples": 1000,
-      "seed": 2026,
-      "bootstrap_seed": 2026
+      "seed": 2026
     },
     {
       "task": "strong",
@@ -1691,8 +1682,7 @@
       "mde_80": 0.0016344164347628848,
       "n": 5825,
       "n_resamples": 1000,
-      "seed": 2026,
-      "bootstrap_seed": 2026
+      "seed": 2026
     }
   ],
   "reranker_ci_above_zero": {
@@ -1703,9 +1693,9 @@
   "per_query": {
     "path": "data/processed/results/test_per_query.parquet",
     "rows": 369872,
-    "bytes": 1323342,
-    "sha256": "5130eae6cda4f9792c58524f48f378bbd704f73f31b647fca4e61345a2d3530a",
-    "content_sha256": "bdeb5c4fc06f95baa033a6cb6862edc8dcd02fbea438fa31fc94d0941e3561eb",
+    "bytes": 1323232,
+    "sha256": "47a44f351dac535ac0cf80262cbf283bc3265df3f7f3a7704ea209bacc89569a",
+    "content_sha256": "1f53810f232b0c0c335c5368ebb9159eb9174734251dc500f20b7e8a5e2d5da1",
     "content_key": [
       "model",
       "query_id"

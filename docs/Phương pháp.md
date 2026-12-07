@@ -28,15 +28,15 @@ Tại thời điểm $t = \tau_t$, mọi mô hình phải xuất danh sách có 
 
 | Tầng | Phương pháp | Mã nguồn | Notebook | Đầu vào chính | Vai trò trong thực nghiệm |
 | :---: | --- | --- | :---: | --- | --- |
-| **Chung** | Lọc ứng viên `CandidateFilter` & `finalize_topk()` | `src/rr/data/candidates.py` | `05`–`10` | Top-200 ID gốc + thời điểm $t$ | Đảm bảo 100% mô hình dùng chung tập hợp lệ $\mathcal{C}(t)$ và fallback Top-2000 |
-| **Tầng 1** | **Popularity** có trọng số hành vi (`pop_v1_c10_b10`) | `src/rr/models/baselines.py` | `05`, `10` | Tập sự kiện fit | Mốc sàn độ phổ biến & nguồn fallback bắt buộc |
+| **Chung** | Lọc ứng viên `CandidateFilter` & `finalize_topk()` | `src/rr/data/candidates.py` | `05`–`09` | Top-200 ID gốc + thời điểm $t$ | Đảm bảo 100% mô hình dùng chung tập hợp lệ $\mathcal{C}(t)$ và fallback Top-2000 |
+| **Tầng 1** | **Popularity** có trọng số hành vi (`pop_v1_c10_b10`) | `src/rr/models/baselines.py` | `05`, `09` | Tập sự kiện fit | Mốc sàn độ phổ biến & nguồn fallback bắt buộc |
 | **Tầng 1** | **SKNN** (Session-KNN nhị phân) | `src/rr/models/baselines.py` | `06` | Tiền tố $\le 50$ nhóm + kho phiên | Mốc láng giềng cơ bản (chỉ tính tương đồng tập item) |
 | **Tầng 1** | **STAN** (Sequence & Time Aware Neighborhood) | `src/rr/models/baselines.py` | `06` | Tiền tố $\le 50$ nhóm + mốc thời gian | Mở rộng SKNN với 3 hệ số suy giảm $\lambda_1, \lambda_2, \lambda_3$ |
-| **Tầng 1** | **VSTAN** (IDF-weighted STAN, trọng số đều) | `src/rr/models/baselines.py` | `06`, `09`, `10` | STAN + hệ số IDF 2 vị trí ($\lambda_{\text{idf}}$) | Mốc kNN chính & nguồn ứng viên số 1 cho Tầng 2 |
-| **Tầng 1** | **GRU4Rec gốc (`gru4rec_item`)** | `src/rr/models/gru.py` | `07`, `08`, `09`, `10` | Chuỗi nhóm timestamp (chỉ item) | Mô hình chuỗi neural đối chứng gốc & nguồn ứng viên số 2 cho Tầng 2 |
-| **Tầng 1** | **GRU4Rec đa hành vi (`gru4rec`)** | `src/rr/models/gru.py` | `07`, `08`, `10` | Chuỗi nhóm (item + `EmbeddingBag` hành vi) | Kiểm định trực tiếp RQ1 trong mô hình chuỗi (so cặp với `gru4rec_item`) |
-| **Tầng 2** | **Luật mốc giỏ hàng (`cart_rule_lists`)** | `src/rr/models/rerank.py` | `09`, `10` | Món đã thêm giỏ chưa mua trong prefix | Mốc đối chứng tối thiểu cho bài toán hướng mua `strong` |
-| **Tầng 2** | **Reranker LightGBM (`no_behavior` vs `behavior_features`)** | `src/rr/models/rerank.py` | `09`, `10` | Hợp Top-100 (VSTAN + GRU gốc) + prefix + 24 đặc trưng + `CoCartGraph` | Hợp nhất 2 nguồn Tầng 1 và cô lập chính xác đóng góp đặc trưng hành vi (2-fold OOF) |
+| **Tầng 1** | **VSTAN** (IDF-weighted STAN, trọng số đều) | `src/rr/models/baselines.py` | `06`, `08`, `09` | STAN + hệ số IDF 2 vị trí ($\lambda_{\text{idf}}$) | Mốc kNN chính & nguồn ứng viên số 1 cho Tầng 2 |
+| **Tầng 1** | **GRU4Rec gốc (`gru4rec_item`)** | `src/rr/models/gru.py` | `07`, `08`, `09` | Chuỗi nhóm timestamp (chỉ item) | Mô hình chuỗi neural đối chứng gốc & nguồn ứng viên số 2 cho Tầng 2 |
+| **Tầng 1** | **GRU4Rec đa hành vi (`gru4rec`)** | `src/rr/models/gru.py` | `07`, `09` | Chuỗi nhóm (item + `EmbeddingBag` hành vi) | Kiểm định trực tiếp RQ1 trong mô hình chuỗi (so cặp với `gru4rec_item`) |
+| **Tầng 2** | **Luật mốc giỏ hàng (`cart_rule_lists`)** | `src/rr/models/rerank.py` | `08`, `09` | Món đã thêm giỏ chưa mua trong prefix | Mốc đối chứng tối thiểu cho bài toán hướng mua `strong` |
+| **Tầng 2** | **Reranker LightGBM (`no_behavior` vs `behavior_features`)** | `src/rr/models/rerank.py` | `08`, `09` | Hợp Top-100 (VSTAN + GRU gốc) + prefix + 24 đặc trưng + `CoCartGraph` | Hợp nhất 2 nguồn Tầng 1 và cô lập chính xác đóng góp đặc trưng hành vi (2-fold OOF) |
 
 ```mermaid
 flowchart LR
@@ -61,7 +61,7 @@ flowchart LR
     POST --> OUT["Danh sách Top-20 cuối cùng Lq\nChấm HR / Recall / MRR / NDCG@20"]
 ```
 
-> **Ghi chú minh bạch & sai khác giao thức đã khóa (`K1`, `K3`):** Tập Test đã được xem trong quá trình phát triển trước khi chốt một số thiết kế (lọc `available`, reranker đa hành vi), nên kết quả Test ở NB10 được báo cáo là **phân tích sau kiểm định (post-hoc)**. Toàn bộ quy trình sử dụng một hạt giống ngẫu nhiên cố định (`seed = 2026` trong `configs/protocol.json`). Trong `configs/protocol.json` (đã khóa mã băm trong `frozen.json`), một vài trường ghi chú lịch sử vẫn nhắc kế hoạch ban đầu (multi-seed hoặc một số ngưỡng sơ bộ), và một số đường dẫn cũ `08_gru_multiseed` / `reranker_*_seed2026.txt` trong `frozen.json` đã được chuẩn hóa tên sạch thành `08_gru_ablation` / `reranker_*.txt` (cùng mã băm SHA-256). Thực tế toàn bộ kết quả đóng băng chạy đơn seed `2026`.
+> **Ghi chú minh bạch giao thức (`post-hoc` và đơn seed):** Tập Test đã được xem trong quá trình phát triển trước khi chốt một số thiết kế (lọc `available`, reranker đa hành vi), nên kết quả Test ở NB09 được báo cáo là **phân tích sau kiểm định (post-hoc)**. Toàn bộ quy trình sử dụng thống nhất một hạt giống ngẫu nhiên cố định (`seed = 2026` trong `configs/protocol.json`), và toàn bộ `13` tệp đóng băng trong `frozen.json` đều khớp nguyên đường dẫn SHA-256.
 
 ---
 
@@ -194,7 +194,7 @@ flowchart TD
 
 ---
 
-## 5. Phương pháp 3 & 4: Mô hình chuỗi GRU4Rec gốc (`gru4rec_item`) và GRU4Rec đa hành vi (`gru4rec`) (`src/rr/models/gru.py`, NB07–NB08)
+## 5. Phương pháp 3 & 4: Mô hình chuỗi GRU4Rec gốc (`gru4rec_item`) và GRU4Rec đa hành vi (`gru4rec`) (`src/rr/models/gru.py`, NB07)
 
 Hệ thống tự cài đặt GRU4Rec bằng PyTorch trên CPU theo đúng tập tính năng của bản chính thức `hidasib/GRU4Rec_PyTorch_Official` (Hidasi & Czapp, RecSys 2023; BPR-max của Hidasi & Karatzoglou, CIKM 2018), mở rộng để nhận đầu vào dạng **nhóm timestamp** và tách sạch nhánh hành vi. Lý do không dùng thư viện bên thứ ba là vì Hidasi & Czapp (2023) chứng minh các bản tái cài đặt phổ biến thường thiếu constrained embedding, có lỗi ngầm và giảm 18–91% hiệu năng trên RetailRocket.
 
@@ -276,7 +276,7 @@ flowchart TD
     HEAD --> EV["Suy luận (Eval toàn phiên)\nMask PAD/UNK = -inf\nTop-200 (chunk 256) -> finalize_topk()"]
 ```
 
-### 5.6. Sơ đồ quy trình huấn luyện cửa sổ chồng & 4 chế độ suy luận (NB07–NB08)
+### 5.6. Sơ đồ quy trình huấn luyện cửa sổ chồng & 4 chế độ suy luận (NB07)
 
 ```mermaid
 flowchart LR
@@ -301,7 +301,7 @@ flowchart LR
 
 ---
 
-## 6. Phương pháp 5: Tầng 2 — Reranker đa hành vi LightGBM & Đồ thị `CoCartGraph` (`src/rr/models/rerank.py`, NB09)
+## 6. Phương pháp 5: Tầng 2 — Reranker đa hành vi LightGBM & Đồ thị `CoCartGraph` (`src/rr/models/rerank.py`, NB08)
 
 Tầng 2 được thiết kế theo nguyên tắc **cô lập hoàn toàn tín hiệu hành vi** để trả lời dứt khoát RQ1: hai nguồn ứng viên đầu vào đều không mang thông tin hành vi (`VSTAN` ép về trọng số đều `(1, 1, 1)` qua `uniform_source_config()`, và `GRU4Rec gốc` chỉ dùng item), nhờ đó chênh lệch giữa cấu hình `behavior_features` và `no_behavior` phản ánh thuần túy giá trị của các đặc trưng đa hành vi.
 
@@ -345,7 +345,7 @@ Với mỗi cặp `(truy vấn q, ứng viên j)`, `CoCartGraph.scores()` tính 
   2. Lấy mẫu huấn luyện riêng cho từng tập nguồn (`keep_column`): chỉ giữ query có ít nhất 1 positive trong tập ứng viên, giữ **toàn bộ positive** và lấy mẫu đều tối đa **`neg_per_query = 60`** negative mỗi query.
   3. Để chấm fold $k$, booster chỉ học trên fold $1 - k$, tách riêng **`1/8` số phiên nội bộ của chính fold train** làm tập dừng sớm (`es`), **tuyệt đối không chạm fold $k$**. Khi suy luận (`predict_topk`), chấm **toàn bộ ứng viên** của fold $k$.
 - **Siêu tham số LightGBM LambdaMART:** `objective = lambdarank`, `metric = ndcg`, `eval_at = [20]`, `lambdarank_truncation_level = 20`, `num_leaves = 63`, `min_data_in_leaf = 50`, `learning_rate = 0,05`, `feature_fraction = 0,9`, `bagging_fraction = 0,8`, `bagging_freq = 1`, `num_boost_round = 1.000`, `early_stopping = 50` → tạo **`4` booster** (`2` bài toán × `2` cấu hình).
-- **Chuyển giao sang Test (NB10):** Booster cuối của mỗi bộ `(bài toán, cấu hình)` được huấn luyện lại trên **toàn bộ tập Validation** với số vòng lặp bằng trung bình số vòng tối ưu của hai fold OOF, rồi áp lên tập ứng viên do Tầng 1 (đã refit trên `train + validation`) sinh ra trên Test.
+- **Chuyển giao sang Test (NB09):** Booster cuối của mỗi bộ `(bài toán, cấu hình)` được huấn luyện lại trên **toàn bộ tập Validation** với số vòng lặp bằng trung bình số vòng tối ưu của hai fold OOF, rồi áp lên tập ứng viên do Tầng 1 (đã refit trên `train + validation`) sinh ra trên Test.
 
 ### 6.6. Sơ đồ sinh ứng viên, trích xuất đặc trưng và `CoCartGraph`
 
@@ -381,33 +381,33 @@ flowchart TD
 
     F0T -->|"Chấm toàn bộ ứng viên"| P1["Dự đoán OOF trên Fold 1"]
     F1T -->|"Chấm toàn bộ ứng viên"| P0["Dự đoán OOF trên Fold 0"]
-    P0 --> OOF["Ghép điểm OOF toàn bộ Validation\nĐánh giá & tính Feature Gain (NB09)"]
+    P0 --> OOF["Ghép điểm OOF toàn bộ Validation\nĐánh giá & tính Feature Gain (NB08)"]
     P1 --> OOF
 
     F0T --> ITER["Tính số vòng lặp trung bình\nmean(best_iter_fold0, best_iter_fold1)"]
     F1T --> ITER
     ITER --> FULL["Huấn luyện Booster cuối trên 100% Validation\nLưu 4 tệp booster vào models/reranker/"]
-    FULL --> TEST["Áp lên ứng viên Test từ Tầng 1 đã refit (train+val)\n-> finalize_topk() -> Báo cáo Test (NB10)"]
+    FULL --> TEST["Áp lên ứng viên Test từ Tầng 1 đã refit (train+val)\n-> finalize_topk() -> Báo cáo Test (NB09)"]
 ```
 
 ---
 
-## 7. Quy trình Đóng băng, Diễn tập bắt buộc và Refit (Quyết định D2, Notebook `10`)
+## 7. Quy trình Đóng băng, Diễn tập bắt buộc và Refit (Quyết định D2, Notebook `09`)
 
-Để ngăn ngừa mọi sai sót ngầm hoặc thay đổi ngoài ý muốn trước khi chạy bước cuối trên Test, NB10 thực thi nghiêm ngặt quy trình 4 bước:
+Để ngăn ngừa mọi sai sót ngầm hoặc thay đổi ngoài ý muốn trước khi chạy bước cuối trên Test, NB09 thực thi nghiêm ngặt quy trình 4 bước:
 
-1. **Đóng băng cấu hình (`frozen.json`):** Ghi SHA-256 của `14` tệp nền tảng gồm `configs/protocol.json`, 5 báo cáo `05–09`, trọng số GRU4Rec (`model.pt`, `config.json` của 2 biến thể) và toàn bộ `4` booster reranker.
-2. **Diễn tập bắt buộc (`RR_FINAL_SPLIT=validation`):** Chạy trọn vẹn end-to-end NB10 trên `validation` (fit trên `train`, chạy `1` epoch cho GRU để kiểm thử toàn bộ luồng dữ liệu, đóng băng `reports/10_final_rehearsal/frozen.json`; số diễn tập không dùng báo cáo).
-3. **Khóa kiểm chứng trước Test (`RR_FINAL_SPLIT=test`):** NB10 **tự động từ chối chạy** nếu thiếu bản diễn tập, nếu `frozen.json` hiện tại lệch bất kỳ mã băm nào trong `14` tệp so với bản diễn tập, hoặc nếu `reports/10_final/metrics.json` đã tồn tại.
-4. **Refit trên `train + validation` và chấm Test:** Giữ nguyên toàn bộ siêu tham số đã chốt; tính lại từ điển (`224.171` item), `known_at_trainval_ms`, Popularity, kho phiên VSTAN, đồ thị `CoCartGraph` và huấn luyện lại GRU4Rec (dùng đúng số epoch đã chọn ở NB08), sau đó áp `4` booster đã khóa và ghi báo cáo cuối cùng.
+1. **Đóng băng cấu hình (`frozen.json`):** Ghi SHA-256 của `13` tệp nền tảng gồm `configs/protocol.json`, 4 báo cáo `05–08`, trọng số GRU4Rec (`model.pt`, `config.json` của 2 biến thể) và toàn bộ `4` booster reranker.
+2. **Diễn tập bắt buộc (`RR_FINAL_SPLIT=validation`):** Chạy trọn vẹn end-to-end NB09 trên `validation` (fit trên `train`, chạy `1` epoch cho GRU để kiểm thử toàn bộ luồng dữ liệu, đóng băng `reports/09_final_rehearsal/frozen.json`; số diễn tập không dùng báo cáo).
+3. **Khóa kiểm chứng trước Test (`RR_FINAL_SPLIT=test`):** NB09 **tự động từ chối chạy** nếu thiếu bản diễn tập, nếu `frozen.json` hiện tại lệch bất kỳ mã băm nào trong `13` tệp so với bản diễn tập, hoặc nếu `reports/09_final/metrics.json` đã tồn tại.
+4. **Refit trên `train + validation` và chấm Test:** Giữ nguyên toàn bộ siêu tham số đã chốt; tính lại từ điển (`224.171` item), `known_at_trainval_ms`, Popularity, kho phiên VSTAN, đồ thị `CoCartGraph` và huấn luyện lại GRU4Rec (dùng đúng số epoch đã chọn ở NB07), sau đó áp `4` booster đã khóa và ghi báo cáo cuối cùng.
 
 ```mermaid
 flowchart LR
-    FRZ["Bước 1: Đóng băng 14 tệp SHA-256\nprotocol.json + reports 05-09\n+ model GRU + 4 booster"] --> REH["Bước 2: Diễn tập bắt buộc\nRR_FINAL_SPLIT = validation\n-> reports/10_final_rehearsal/"]
-    REH --> GATE{"Bước 3: Cổng kiểm tra NB10\nfrozen.json khớp 14/14?\n10_final chưa tồn tại?"}
+    FRZ["Bước 1: Đóng băng 13 tệp SHA-256\nprotocol.json + reports 05-08\n+ model GRU + 4 booster"] --> REH["Bước 2: Diễn tập bắt buộc\nRR_FINAL_SPLIT = validation\n-> reports/09_final_rehearsal/"]
+    REH --> GATE{"Bước 3: Cổng kiểm tra NB09\nfrozen.json khớp 13/13?\n09_final chưa tồn tại?"}
     GATE -- "Không" --> STOP["Dừng thực thi (Refuse)"]
     GATE -- "Khớp 100%" --> REFIT["Bước 4: Refit Tầng 1 trên train+val\nVocab 224.171 | Pop | VSTAN\nCoCartGraph | GRU (2 epoch)"]
-    REFIT --> RUN["Áp 4 booster Reranker đã đóng băng\nChấm 92.468 query Test (post-hoc)\n-> reports/10_final/ & test_per_query.parquet"]
+    REFIT --> RUN["Áp 4 booster Reranker đã đóng băng\nChấm 92.468 query Test (post-hoc)\n-> reports/09_final/ & test_per_query.parquet"]
 ```
 
 ---
@@ -416,11 +416,11 @@ flowchart LR
 
 | Đường dẫn | Nội dung | Notebook / Lệnh |
 | --- | --- | --- |
-| `src/rr/data/` | `io.py`, `samples.py`, `candidates.py` (lọc ứng viên & `finalize_topk`) | `04`–`10` |
-| `src/rr/models/` | `baselines.py` (Pop, SKNN, STAN, VSTAN), `gru.py`, `rerank.py` | `05`–`10` |
-| `src/rr/eval/` | `metrics.py`, `evaluation.py`, `pipeline.py`, `scoring.py` | `05`–`10` |
+| `src/rr/data/` | `io.py`, `samples.py`, `candidates.py` (lọc ứng viên & `finalize_topk`) | `04`–`09` |
+| `src/rr/models/` | `baselines.py` (Pop, SKNN, STAN, VSTAN), `gru.py`, `rerank.py` | `05`–`09` |
+| `src/rr/eval/` | `metrics.py`, `evaluation.py`, `pipeline.py`, `scoring.py` | `05`–`09` |
 | `models/gru4rec_item/`, `models/gru4rec/` | Trọng số GRU4Rec (`model.pt`, `config.json`), fit trên `train` | `07` |
-| `models/reranker/` | `4` tệp booster LightGBM (`2` bài toán × `2` cấu hình) | `09` |
+| `models/reranker/` | `4` tệp booster LightGBM (`2` bài toán × `2` cấu hình) | `08` |
 | `tests/` | `65/65` kiểm thử đơn vị & chống rò rỉ (`pytest tests` PASS) | `python -B -m pytest tests` |
 
 *(Tệp trọng số `model.pt` và booster không theo dõi trên Git; toàn bộ pipeline tái lập được từ 4 tệp CSV gốc.)*

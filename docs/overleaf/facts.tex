@@ -1,4 +1,4 @@
-% Tự động sinh từ reports/ bởi report/scripts/build_facts.py — không sửa tay
+% Tự động sinh từ reports/01..09 — không sửa tay
 \newcommand{\StudentName}{Vũ Hải Minh}
 \newcommand{\StudentId}{20235166}
 \newcommand{\ProtocolVersion}{1.5.0}
@@ -10,6 +10,7 @@
 \newcommand{\LightgbmVer}{4.7.0}
 \newcommand{\DataChecksCount}{36}
 \newcommand{\PytestCount}{65}
+\newcommand{\FrozenCount}{13}
 \newcommand{\EventsRaw}{2.756.101}
 \newcommand{\DuplicatesRemoved}{460}
 \newcommand{\DupView}{94}
@@ -37,8 +38,6 @@
 \newcommand{\TrainQueries}{806.025}
 \newcommand{\ValQueries}{92.566}
 \newcommand{\TestQueries}{92.468}
-\newcommand{\ValTargetOcc}{92.794}
-\newcommand{\TestTargetOcc}{92.634}
 \newcommand{\ValStrongQueries}{8.435}
 \newcommand{\TestStrongQueries}{7.827}
 \newcommand{\VocabTrain}{212.915}
@@ -47,19 +46,14 @@
 \newcommand{\PropertyRows}{20.275.902}
 \newcommand{\PropertyKept}{2.291.853}
 \newcommand{\CategoryCount}{1.669}
-\newcommand{\CatalogItems}{466.868}
 \newcommand{\EventsItems}{235.061}
-\newcommand{\EventsItemsNoMeta}{49.815}
 \newcommand{\ValOovPct}{5,31\%}
 \newcommand{\ValNotEligAvailPct}{22,92\%}
 \newcommand{\ValAvailOnlyZeroPct}{17,62\%}
 \newcommand{\ValEligibleCeilPct}{77,08\%}
-\newcommand{\ValEligibleCeilDec}{0,7708}
 \newcommand{\TestOovPreRefitPct}{9,33\%}
 \newcommand{\TestNotEligPreRefitPct}{27,42\%}
-\newcommand{\TestAvailOnlyZeroPreRefitPct}{18,10\%}
 \newcommand{\TestEligiblePreRefitPct}{72,58\%}
-\newcommand{\TestEligiblePreRefitDec}{0,7258}
 \newcommand{\ValRepeatPct}{42,17\%}
 \newcommand{\TestRepeatPct}{40,18\%}
 \newcommand{\NdcgPopUniformVal}{0,0049}
@@ -81,7 +75,6 @@
 \newcommand{\NdcgGruItemCeVal}{0,2955}
 \newcommand{\HrGruItemCeVal}{0,4125}
 \newcommand{\MrrGruItemCeVal}{0,2612}
-\newcommand{\NdcgGruBehCeVal}{0,2942}
 \newcommand{\NdcgGruItemVal}{0,3269}
 \newcommand{\HrGruItemVal}{0,4504}
 \newcommand{\MrrGruItemVal}{0,2904}
@@ -92,36 +85,22 @@
 \newcommand{\DeltaBprCeValHr}{+0,0380}
 \newcommand{\DeltaGruBehVal}{\ensuremath{-}0,0012}
 \newcommand{\CiGruBehVal}{[\ensuremath{-}0,0018; \ensuremath{-}0,0005]}
-\newcommand{\NdcgGruShufVal}{0,3037}
-\newcommand{\NdcgGruKeepLastVal}{0,3241}
 \newcommand{\NdcgRerankNextNbVal}{0,3554}
 \newcommand{\HrRerankNextNbVal}{0,4938}
 \newcommand{\MrrRerankNextNbVal}{0,3142}
 \newcommand{\NdcgRerankNextBehVal}{0,3567}
 \newcommand{\HrRerankNextBehVal}{0,4937}
 \newcommand{\MrrRerankNextBehVal}{0,3160}
-\newcommand{\DeltaRerankNextVal}{+0,0013}
-\newcommand{\CiRerankNextVal}{[+0,0009; +0,0018]}
 \newcommand{\NdcgRerankStrongNbVal}{0,7263}
 \newcommand{\NdcgRerankStrongBehVal}{0,7348}
 \newcommand{\HrRerankStrongBehVal}{0,7910}
 \newcommand{\MrrRerankStrongBehVal}{0,7196}
-\newcommand{\DeltaRerankStrongVal}{+0,0084}
-\newcommand{\CiRerankStrongVal}{[+0,0070; +0,0101]}
-\newcommand{\DeltaRerankStrongNotCartVal}{+0,0008}
-\newcommand{\CiRerankStrongNotCartVal}{[\ensuremath{-}0,0004; +0,0019]}
 \newcommand{\GainNextRepeatPct}{61,2\%}
 \newcommand{\GainNextBasePct}{29,0\%}
 \newcommand{\GainNextBehPct}{3,2\%}
 \newcommand{\GainNextCatPct}{3,8\%}
-\newcommand{\GainNextCtxPct}{2,2\%}
-\newcommand{\GainNextPopPct}{0,6\%}
 \newcommand{\GainStrongRepeatPct}{85,7\%}
-\newcommand{\GainStrongBasePct}{6,9\%}
 \newcommand{\GainStrongBehPct}{5,6\%}
-\newcommand{\GainStrongCatPct}{0,5\%}
-\newcommand{\GainStrongCtxPct}{0,7\%}
-\newcommand{\GainStrongPopPct}{0,5\%}
 \newcommand{\NdcgPopTest}{0,0061}
 \newcommand{\HrPopTest}{0,0139}
 \newcommand{\RecPopTest}{0,0138}
@@ -144,9 +123,6 @@
 \newcommand{\HrGruBehTest}{0,4208}
 \newcommand{\RecGruBehTest}{0,4205}
 \newcommand{\MrrGruBehTest}{0,2663}
-\newcommand{\CiGruBehTest}{[0,2993; 0,3040]}
-\newcommand{\FbGruBehAnyPct}{0,17\%}
-\newcommand{\FbGruBehFullPct}{0,00\%}
 \newcommand{\NdcgRerankNextNbTest}{0,3314}
 \newcommand{\HrRerankNextNbTest}{0,4685}
 \newcommand{\RecRerankNextNbTest}{0,4683}
@@ -209,24 +185,10 @@
 \newcommand{\NdcgRerankNextNewTest}{0,1461}
 \newcommand{\NdcgRerankNextStrongTargetTest}{0,7073}
 \newcommand{\NdcgRerankNextViewTargetTest}{0,2988}
-\newcommand{\NdcgRerankNextBinOne}{0,3478}
-\newcommand{\NdcgRerankNextBinTwoFour}{0,3507}
-\newcommand{\NdcgRerankNextBinFiveNine}{0,3247}
-\newcommand{\NdcgRerankNextBinTenPlus}{0,2509}
-\newcommand{\NdcgVstanBinOne}{0,3115}
-\newcommand{\NdcgVstanBinTwoFour}{0,3222}
-\newcommand{\NdcgVstanBinFiveNine}{0,2955}
-\newcommand{\NdcgVstanBinTenPlus}{0,2200}
-\newcommand{\NdcgGruItemBinOne}{0,3259}
-\newcommand{\NdcgGruItemBinTwoFour}{0,3207}
-\newcommand{\NdcgGruItemBinFiveNine}{0,2770}
-\newcommand{\NdcgGruItemBinTenPlus}{0,2047}
 \newcommand{\NdcgStrongBehRepeatTest}{0,8607}
 \newcommand{\HrStrongBehRepeatTest}{0,8957}
-\newcommand{\MrrStrongBehRepeatTest}{0,8506}
 \newcommand{\NdcgStrongBehNewTest}{0,1131}
 \newcommand{\HrStrongBehNewTest}{0,2702}
-\newcommand{\MrrStrongBehNewTest}{0,0683}
 \newcommand{\NdcgStrongNbNewTest}{0,1059}
 \newcommand{\DeltaStrongBehNewTest}{+0,0071}
 \newcommand{\DeltaGruBehAllTest}{\ensuremath{-}0,0008}
@@ -236,16 +198,12 @@
 \newcommand{\CiGruBehOtherTest}{[+0,0012; +0,0029]}
 \newcommand{\DeltaGruBehStrongTest}{\ensuremath{-}0,0079}
 \newcommand{\CiGruBehStrongTest}{[\ensuremath{-}0,0107; \ensuremath{-}0,0048]}
-\newcommand{\DeltaGruBehNewTest}{\ensuremath{-}0,0010}
-\newcommand{\CiGruBehNewTest}{[\ensuremath{-}0,0018; \ensuremath{-}0,0001]}
 \newcommand{\DeltaOrderAllShufTest}{+0,0211}
 \newcommand{\CiOrderAllShufTest}{[+0,0200; +0,0221]}
 \newcommand{\DeltaOrderAllKeepLastTest}{+0,0027}
 \newcommand{\CiOrderAllKeepLastTest}{[+0,0022; +0,0032]}
 \newcommand{\DeltaOrderOtherShufTest}{+0,0029}
 \newcommand{\CiOrderOtherShufTest}{[+0,0020; +0,0039]}
-\newcommand{\DeltaOrderOtherKeepLastTest}{+0,0035}
-\newcommand{\CiOrderOtherKeepLastTest}{[+0,0029; +0,0040]}
 \newcommand{\DeltaRerankNextTest}{+0,0021}
 \newcommand{\CiRerankNextTest}{[+0,0017; +0,0025]}
 \newcommand{\MdeRerankNextTest}{0,0006}
@@ -258,14 +216,9 @@
 \newcommand{\GainRerankVsVstanNdcg}{+0,0321}
 \newcommand{\GainRerankVsVstanNdcgPct}{10,7\%}
 \newcommand{\GainRerankVsVstanMrrPct}{10,7\%}
-\newcommand{\GainRerankVsVstanHrPct}{10,6\%}
-\newcommand{\GainRerankVsGruNdcg}{+0,0311}
 \newcommand{\GainRerankStrongVsVstanNdcg}{+0,0455}
-\newcommand{\GainRerankStrongVsGruNdcg}{+0,0732}
 \newcommand{\StrongNbBinOne}{0,7796}
 \newcommand{\StrongBehBinOne}{0,7801}
-\newcommand{\StrongNbBinTwoFour}{0,7422}
-\newcommand{\StrongBehBinTwoFour}{0,7464}
 \newcommand{\StrongNbBinFiveNine}{0,6884}
 \newcommand{\StrongBehBinFiveNine}{0,7069}
 \newcommand{\StrongDeltaBinFiveNine}{+0,0185}

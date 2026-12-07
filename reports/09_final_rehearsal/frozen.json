@@ -2,42 +2,38 @@
   "split": "validation",
   "files": {
     "configs/protocol.json": {
-      "bytes": 14378,
-      "sha256": "40d3cca81f54a5f8b255e1edaa8c1c3688c80073a374b6692c63fe9fdc931d32"
+      "bytes": 14230,
+      "sha256": "5fb4c412405abecd8e55f6cd21e9020481fcceca81bbe03a7872da1f16569259"
     },
     "reports/05_popularity/metrics.json": {
       "bytes": 47869,
-      "sha256": "7e123f69f14dcf75f06518dc0b819e3e879716ff3258795f32af6aaddddb8f82"
+      "sha256": "d1adea07b54d0a01458f357cc39dc0740fa543d7ffcd5daca39e7c4132a686b3"
     },
     "reports/06_knn/metrics.json": {
-      "bytes": 123229,
-      "sha256": "c245f2518918afc403c3356ac21f6d24d0dd2d5dc54cb8739f2f26eeaf49f3ae"
+      "bytes": 123269,
+      "sha256": "f6e89889728d69be1e147930fb489951eeda56a2088b36bfa8a5ecb7d087803e"
     },
-    "reports/07_gru_tuning/metrics.json": {
-      "bytes": 22451,
-      "sha256": "ff1786f6bbc2381dd695f7afad92162e46affcf91c18964212368ae0af7708be"
+    "reports/07_gru4rec/metrics.json": {
+      "bytes": 47641,
+      "sha256": "16255d3fd837902ab28d2a9772dc94a7cbd0a2595258635c7e3c61fc11193caf"
     },
-    "reports/08_gru_seeds/metrics.json": {
-      "bytes": 27941,
-      "sha256": "161e07d9f2ce913c014f611da73711cddc9066767d721c20dbf562a2e0f5e943"
+    "reports/08_reranker/metrics.json": {
+      "bytes": 30066,
+      "sha256": "6d4821f750cfab235c80724998ddbb990b0471650469ecd4db92a654dd90cc1c"
     },
-    "reports/09_reranker/metrics.json": {
-      "bytes": 30245,
-      "sha256": "34834c8537893ebaa413945da5eb2a892c725752d74ba871659713b4df480c30"
-    },
-    "models/reranker/next_no_behavior_s2026.txt": {
+    "models/reranker/next_no_behavior.txt": {
       "bytes": 569047,
       "sha256": "6fbee51564ba7f50f9ac94dc6b8d65083543959e0d01db4b0674eb06d9cfa136"
     },
-    "models/reranker/next_behavior_features_s2026.txt": {
+    "models/reranker/next_behavior_features.txt": {
       "bytes": 1546155,
       "sha256": "570ce5289cb62cfd83ca535ac86ab055f9ca961f42ae23b0c886587bc12a86a4"
     },
-    "models/reranker/strong_no_behavior_s2026.txt": {
+    "models/reranker/strong_no_behavior.txt": {
       "bytes": 446695,
       "sha256": "4ffaab021fda95e79408d6fc87823ce25007b905bff4b5c0a08c4fd806e4d431"
     },
-    "models/reranker/strong_behavior_features_s2026.txt": {
+    "models/reranker/strong_behavior_features.txt": {
       "bytes": 534649,
       "sha256": "b760ae1a27d15ce3aa4efc7158ba848423e7b77558a56db533563ea317b9bb4d"
     },

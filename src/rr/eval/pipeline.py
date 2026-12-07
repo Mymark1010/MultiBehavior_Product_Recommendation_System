@@ -1,4 +1,4 @@
-"""Steps shared by notebooks 05-10: protocol, verified data, slices, report headers."""
+"""Steps shared by notebooks 05-09: protocol, verified data, slices, report headers."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -100,7 +100,7 @@ def header(root: Path, notebook: str, protocol: dict, inputs: dict) -> dict:
 
 
 def read_run_report(root: Path, relative: str) -> dict:
-    """A report of an earlier notebook (05-10), refused if it was made with another protocol file."""
+    """A report of an earlier notebook (05-09), refused if it was made with another protocol file."""
     root = Path(root)
     require((root / relative).exists(), f"Thiếu {relative}: chạy notebook trước đó.")
     report = read_json(root / relative)

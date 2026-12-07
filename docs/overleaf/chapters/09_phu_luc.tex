@@ -1,27 +1,13 @@
 \chapter{Phụ lục kỹ thuật và truy xuất tái lập}
 \label{ch:phuluc}
 
-\section{Ánh xạ chuẩn hóa tên tệp đóng băng (K1) và ghi chú giao thức (K3)}
-Để đường dẫn mã nguồn sạch sẽ, nhất quán theo chuẩn đơn hạt giống cố định (\texttt{seed = \SeedVal{}}) mà vẫn giữ nguyên vẹn mã băm SHA-256 của các hiện vật đã đóng băng trong \texttt{reports/10\_final/frozen.json}, Bảng~\ref{tab:k1_mapping} liệt kê ánh xạ một-một giữa 5 khóa cũ trong \texttt{frozen.json} và đường dẫn thực tế hiện tại (toàn bộ 9 tệp còn lại trong \texttt{frozen.json} khớp nguyên đường dẫn và SHA-256).
-
-\begin{table}[H]
-\centering
-\caption{Ánh xạ năm tệp có đổi tên sạch từ \texttt{frozen.json} sang hệ thống tệp hiện tại (giữ nguyên SHA-256).}
-\label{tab:k1_mapping}
-\begin{tabularx}{\textwidth}{YY}
-\toprule
-\textbf{Đường dẫn ghi trong \texttt{frozen.json}} & \textbf{Đường dẫn thực tế hiện tại (cùng SHA-256)} \\
-\midrule
-\texttt{reports/08\_gru\_seeds/metrics.json} & \texttt{reports/08\_gru\_ablation/metrics.json} \\
-\texttt{models/reranker/next\_no\_behavior\_s2026.txt} & \texttt{models/reranker/next\_no\_behavior.txt} \\
-\texttt{models/reranker/next\_behavior\_features\_s2026.txt} & \texttt{models/reranker/next\_behavior\_features.txt} \\
-\texttt{models/reranker/strong\_no\_behavior\_s2026.txt} & \texttt{models/reranker/strong\_no\_behavior.txt} \\
-\texttt{models/reranker/strong\_behavior\_features\_s2026.txt} & \texttt{models/reranker/strong\_behavior\_features.txt} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\noindent\textbf{Ghi chú giao thức \texttt{K3}:} Tệp \texttt{configs/protocol.json} được giữ nguyên hoàn toàn (SHA-256 không đổi); các trường ghi chú lịch sử bên trong phản ánh kế hoạch nháp trước giai đoạn đóng băng và không làm thay đổi logic xử lý hay kết quả thực nghiệm đơn seed \texttt{\SeedVal{}}.
+\section{Danh mục \FrozenCount{} hiện vật đóng băng (\texttt{frozen.json})}
+Trong bước nghiệm thu cuối tại \texttt{notebook 09}, \FrozenCount{} tệp đầu vào và hiện vật mô hình được kiểm chứng chữ ký SHA-256 trùng khớp 100\% giữa diễn tập Validation (\texttt{reports/09\_final\_rehearsal/}) và chạy Test chính thức (\texttt{reports/09\_final/frozen.json}):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Giao thức (\texttt{1} tệp):} \texttt{configs/protocol.json} (v\ProtocolVersion{}, đơn hạt giống \SeedVal{}).
+  \item \textbf{Báo cáo Validation (\texttt{4} tệp):} \texttt{reports/05\_popularity/metrics.json}, \texttt{reports/06\_knn/metrics.json}, \texttt{reports/07\_gru4rec/metrics.json}, \texttt{reports/08\_reranker/metrics.json}.
+  \item \textbf{Trọng số mô hình (\texttt{8} tệp):} \texttt{models/gru4rec\_item/\{model.pt, config.json\}}, \texttt{models/gru4rec/\{model.pt, config.json\}}, cùng 4 booster LightGBM \texttt{models/reranker/\{next, strong\}\_\{no\_behavior, behavior\_features\}.txt}.
+\end{itemize}
 
 \section{Danh mục 29 đặc trưng của LightGBM Reranker}
 Bảng~\ref{tab:features29} phân nhóm toàn bộ 29 đặc trưng dùng trong cấu hình đầy đủ \texttt{behavior\_features} (nhóm \texttt{no\_behavior} sử dụng đúng 13 đặc trưng thuộc hai khối \texttt{base} và bốn khối ngữ cảnh phi hành vi).

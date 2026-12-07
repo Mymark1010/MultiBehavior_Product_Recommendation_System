@@ -10,7 +10,7 @@
 
 ## 1. Kết quả chính thức (Test `92.468` truy vấn — `seed = 2026`)
 
-> **Lưu ý giao thức:** Một số quyết định thiết kế (lọc `available`, bộ đặc trưng Reranker) được hoàn thiện sau khi đã quan sát tập Test nên kết quả Test ở `reports/10_final/metrics.json` là **phân tích sau kiểm định (*post-hoc*)**. Nguồn số liệu chính thức nằm tại [reports/10_final/metrics.json](reports/10_final/metrics.json).
+> **Lưu ý giao thức:** Một số quyết định thiết kế (lọc `available`, bộ đặc trưng Reranker) được hoàn thiện sau khi đã quan sát tập Test nên kết quả Test ở `reports/09_final/metrics.json` là **phân tích sau kiểm định (*post-hoc*)**. Nguồn số liệu chính thức nằm tại [reports/09_final/metrics.json](reports/09_final/metrics.json).
 
 ### Bài toán chính (`next` — `92.468` truy vấn)
 
@@ -102,7 +102,7 @@ Kết quả chuẩn: `65 passed` (kiểm tra bất biến *as-of*, nhóm timesta
 
 ### Thứ tự chạy các notebook (nếu tái tạo từ `data/raw/`)
 
-> **Cảnh báo:** Bộ kết quả đóng băng trong `reports/10_final/` đã cố định 14 mã băm SHA-256 tại `reports/10_final/frozen.json`. Chỉ chạy lại các notebook bên dưới khi muốn tự tái tạo từ dữ liệu thô.
+> **Cảnh báo:** Bộ kết quả đóng băng trong `reports/09_final/` đã cố định `13` mã băm SHA-256 tại `reports/09_final/frozen.json`. Chỉ chạy lại các notebook bên dưới khi muốn tự tái tạo từ dữ liệu thô.
 
 | Bước | Notebook | Nhiệm vụ chính | Thời gian ước lượng (CPU) |
 | :---: | --- | --- | --- |
@@ -112,11 +112,10 @@ Kết quả chuẩn: `65 passed` (kiểm tra bất biến *as-of*, nhóm timesta
 | 4 | `03_lich_su_thuoc_tinh_va_catalog.ipynb` | Dựng lịch sử *as-of* và cây danh mục `1.669` nút | ~5 phút |
 | 5 | `04_vocabulary_va_bo_mau.ipynb` | Tạo từ vựng `212.915` item, mẫu truy vấn & độ phủ | ~4 phút |
 | 6 | `05_danh_gia_va_popularity.ipynb` | Lưới Popularity trọng số hành vi & Top-2000 fallback | ~2 phút |
-| 7 | `06_sessionknn.ipynb` | Tìm lưới SKNN / STAN / VSTAN bằng ma trận CSR | ~15–20 phút |
-| 8 | `07_gru4rec.ipynb` | Huấn luyện đối chứng BPR-max vs Log-Q Cross-Entropy | ~60–90 phút |
-| 9 | `08_gru_ablation.ipynb` | Đối chứng `gru4rec_item` vs `gru4rec` và xáo trộn thứ tự | ~40–60 phút |
-| 10 | `09_reranker_da_hanh_vi.ipynb` | Dựng 29 đặc trưng, huấn luyện LightGBM 2-fold OOF (`next`, `strong`) | ~15–25 phút |
-| 11 | `10_thuc_nghiem_cuoi_test.ipynb` | Refit `train + validation`, đóng băng & chấm điểm Test cuối | ~60–90 phút |
+| 7 | `06_sessionknn.ipynb` | Tìm lưới SKNN / STAN / VSTAN bằng ma trận CSR | ~35–45 phút |
+| 8 | `07_gru4rec.ipynb` | Tinh chỉnh BPR-max vs CE, đối chứng đa hành vi và ablation thứ tự | ~110–130 phút |
+| 9 | `08_reranker_da_hanh_vi.ipynb` | Dựng 29 đặc trưng, huấn luyện LightGBM 2-fold OOF (`next`, `strong`) | ~15 phút |
+| 10 | `09_thuc_nghiem_cuoi_test.ipynb` | Refit `train + validation`, đóng băng & chấm điểm Test cuối | ~30–40 phút |
 
 ---
 
@@ -137,8 +136,8 @@ Project/
 │       ├── facts.tex / refs.bib
 │       ├── chapters/
 │       └── figures/
-├── notebooks/                         # 11 notebook sạch (đã gỡ output), đánh số 01..10
-├── reports/                           # Kết quả JSON đóng băng (01..10 & 10_final_rehearsal)
+├── notebooks/                         # 10 notebook sạch (đã gỡ output), đánh số 01..09
+├── reports/                           # Kết quả JSON đóng băng (01..09 & 09_final_rehearsal)
 ├── src/rr/                            # Thư viện Python cài đặt được: data/, models/, eval/
 ├── tests/                             # 65 kiểm thử đơn vị & bất biến chống rò rỉ
 ├── pyproject.toml

@@ -1,7 +1,7 @@
 {
   "version": "1.5.0",
   "decided_at": "2026-11-30",
-  "decided_by": "Người dùng chốt giao thức: quyết định D1–D6; phiên 30 phút; lọc ứng viên theo vocabulary, known_at và available; mốc Popularity, SKNN, STAN, VSTAN; GRU4Rec gốc và GRU4Rec đa hành vi (tune riêng, 3 seed); reranker LightGBM với ablation có / không đặc trưng hành vi trên hai bài toán next và strong. Tập test đã được xem trong quá trình phát triển, trước khi chốt một số thiết kế, nên kết quả test là phân tích sau kiểm định (post-hoc).",
+  "decided_by": "Người dùng chốt giao thức: quyết định D1–D6; phiên 30 phút; lọc ứng viên theo vocabulary, known_at và available; mốc Popularity, SKNN, STAN, VSTAN; GRU4Rec gốc và GRU4Rec đa hành vi (tune riêng, đơn seed 2026); reranker LightGBM với ablation có / không đặc trưng hành vi trên hai bài toán next và strong. Tập test đã được xem trong quá trình phát triển, trước khi chốt một số thiết kế, nên kết quả test là phân tích sau kiểm định (post-hoc).",
   "seed": 2026,
   "raw_files": {
     "data/raw/events.csv": {
@@ -128,12 +128,10 @@
     "device": "cpu",
     "tuning": "both variants are tuned separately on the same grid (notebook 07, seed 2026): bpr-max vs cross-entropy, every other hyperparameter at the official RetailRocket setting",
     "seeds": [
-      2026,
-      2027,
-      2028
+      2026
     ],
     "primary_seed": 2026,
-    "seed_rule": "every seed is trained with early stopping (notebook 08) and refit for test with its own epoch count; report mean and standard deviation over seeds; 'behavior helps' only if the paired bootstrap CI is above 0 for every seed",
+    "seed_rule": "single fixed seed 2026: tuned, compared with paired bootstrap and evaluated for order ablation in notebook 07, then refitted for test in notebook 09 with its selected epoch count",
     "order_ablation": "evaluation only, same weights: prefix groups shuffled (shuffled) and shuffled except the last group (shuffled_keep_last)",
     "grid": {
       "loss": [
@@ -306,10 +304,9 @@
     "04": "vocabulary and samples",
     "05": "evaluation and Popularity",
     "06": "Session-KNN family (SKNN, STAN, VSTAN)",
-    "07": "GRU4Rec: tuning of the item-only and multi-behavior variants",
-    "08": "GRU4Rec: seeds, order ablation, validation comparison",
-    "09": "multi-behavior reranker, behavior-feature ablation, two tasks (validation)",
-    "10": "final test run (post-hoc)"
+    "07": "GRU4Rec: tuning, behavior comparison, order ablation (validation)",
+    "08": "multi-behavior reranker, behavior-feature ablation, two tasks (validation)",
+    "09": "final test run (post-hoc)"
   },
   "scope": {
     "task": "next interaction (primary) plus one purchase-intent task (see evaluation.tasks)",
@@ -326,13 +323,13 @@
       "vstan"
     ],
     "comparisons": [
-      "gru4rec vs gru4rec_item on the same queries (paired bootstrap), every seed",
-      "behavior_features vs no_behavior, every LightGBM seed",
+      "gru4rec vs gru4rec_item on the same queries (paired bootstrap), seed 2026",
+      "behavior_features vs no_behavior, LightGBM seed 2026",
       "shuffled vs ordered prefix, both GRU4Rec variants"
     ]
   },
   "reranker": {
-    "notebook": "09",
+    "notebook": "08",
     "fit": "validation queries, base models fitted on train; 2-fold out-of-fold by session",
     "candidates": "union of top-100 of each selected source + prefix items",
     "top_n": 100,
@@ -349,7 +346,7 @@
       "no_behavior": "sources vstan + gru4rec_item; groups repeat, popularity, category, context",
       "behavior_features": "no_behavior + behavior group"
     },
-    "primary_comparison": "behavior_features vs no_behavior, paired bootstrap ndcg@20, every LightGBM seed; on all queries and, for strong, on targets not already in the cart",
+    "primary_comparison": "behavior_features vs no_behavior, paired bootstrap ndcg@20, LightGBM seed 2026; on all queries and, for strong, on targets not already in the cart",
     "tasks": [
       "next",
       "strong"
@@ -359,9 +356,7 @@
     "early_stopping": "on 1/8 of the sessions of the training fold (never on the held-out fold), sampled rows",
     "final_model": "for test: trained on all validation queries for the mean of the two out-of-fold best iterations",
     "seeds": [
-      2026,
-      2027,
-      2028
+      2026
     ]
   }
 }

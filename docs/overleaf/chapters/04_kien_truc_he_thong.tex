@@ -2,20 +2,20 @@
 \label{ch:kientruc}
 
 \section{Tổ chức đường ống tái lập và kỹ thuật phần mềm}
-Toàn bộ hệ thống được module hóa trong gói Python \texttt{src/rr/} gồm ba phân hệ: \texttt{rr.data} (đọc dữ liệu và tra cứu thuộc tính \textit{as-of}), \texttt{rr.models} (Popularity, Session-KNN CSR, GRU4Rec BPR-max và LightGBM Reranker) và \texttt{rr.eval} (lọc ứng viên thời gian thực, thang đo `@20` và paired bootstrap). Quy trình thực nghiệm gồm 10 notebook tuần tự từ \texttt{01} đến \texttt{10}, kiểm chứng bằng \PytestCount/\PytestCount{} kiểm thử đơn vị \texttt{pytest} bảo đảm bất biến chống rò rỉ tương lai và độ khớp cấu hình giữa các tầng.
+Toàn bộ hệ thống được module hóa trong gói Python \texttt{src/rr/} gồm ba phân hệ: \texttt{rr.data} (đọc dữ liệu và tra cứu thuộc tính \textit{as-of}), \texttt{rr.models} (Popularity, Session-KNN CSR, GRU4Rec BPR-max và LightGBM Reranker) và \texttt{rr.eval} (lọc ứng viên thời gian thực, thang đo `@20` và paired bootstrap). Quy trình thực nghiệm gồm 9 notebook chính tuần tự từ \texttt{01} đến \texttt{09} (cùng notebook kiểm định dữ liệu), kiểm chứng bằng \PytestCount/\PytestCount{} kiểm thử đơn vị \texttt{pytest} bảo đảm bất biến chống rò rỉ tương lai và độ khớp cấu hình giữa các tầng.
 
-Ở giai đoạn nghiệm thu cuối, mã băm SHA-256 của tệp giao thức \texttt{configs/protocol.json}, toàn bộ kết quả Validation từ \texttt{05} đến \texttt{09} cùng 4 tệp booster LightGBM và trọng số hai mô hình GRU4Rec được ghi cố định vào \texttt{reports/10\_final/frozen.json} (14 tệp thành phần).
+Ở giai đoạn nghiệm thu cuối, mã băm SHA-256 của tệp giao thức \texttt{configs/protocol.json}, toàn bộ kết quả Validation từ \texttt{05} đến \texttt{08} cùng 4 tệp booster LightGBM và trọng số hai mô hình GRU4Rec được ghi cố định vào \texttt{reports/09\_final/frozen.json} (\FrozenCount{} tệp thành phần, khớp nguyên đường dẫn).
 
 \section{Các mô hình Tầng 1: Phổ biến, Session-KNN và GRU4Rec}
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Popularity có trọng số hành vi (\texttt{notebook 05}):} Tính điểm phổ biến toàn cục có lọc theo tập fit, kiêm vai trò lớp dự phòng Top-2000 khi các mô hình chính bị thiếu ứng viên sau bước lọc \texttt{available}. Trọng số tốt nhất trên Validation là \texttt{pop\_v1\_c10\_b10} (trọng số $1 : 10 : 10$ cho \texttt{view : addtocart : transaction}).
   \item \textbf{Họ Session-KNN tối ưu bằng ma trận thưa CSR (\texttt{notebook 06}):} Gồm ba biến thể \textbf{SKNN}, \textbf{STAN} và \textbf{VSTAN} với chiều lưu mẫu láng giềng $k = 200$ và kích thước lấy mẫu $500$ phiên gần nhất. Đối với STAN và VSTAN, các tham số suy giảm $\lambda_1 = 1{,}0$, $\lambda_2 = 30$ ngày ($2{.}592{.}000{.}000\text{ ms}$), $\lambda_3 = 0{,}5$ và $\lambda_{\text{idf}} = 2{,}0$ được chọn qua tìm kiếm lưới trên Validation. Đáng chú ý, gán trọng số hành vi ($1 : 2 : 5$ hoặc cao hơn) cho lượt tương tác đều làm giảm điểm VSTAN so với trọng số đều $1 : 1 : 1$.
-  \item \textbf{GRU4Rec bản chính thức và biến thể đa hành vi (\texttt{notebook 07--08}):} Cài đặt mạng GRU 1 lớp ẩn kích thước $224$, kích thước batch $80$, số mẫu âm $2{.}048$ lấy mẫu có trọng số $\alpha = 0{,}5$, bật \textit{Constrained Embedding} (chia sẻ ma trận trọng số đầu vào và đầu ra), dropout embedding $0{,}5$, dropout ẩn $0{,}05$, tốc độ học $0{,}002$ và \textit{regularization} $\text{bpreg} = 1{,}0$ cho hàm mất mát \textbf{BPR-max}. Hai biến thể được đối chứng bình đẳng:
+  \item \textbf{GRU4Rec bản chính thức và biến thể đa hành vi (\texttt{notebook 07}):} Cài đặt mạng GRU 1 lớp ẩn kích thước $224$, kích thước batch $80$, số mẫu âm $2{.}048$ lấy mẫu có trọng số $\alpha = 0{,}5$, bật \textit{Constrained Embedding} (chia sẻ ma trận trọng số đầu vào và đầu ra), dropout embedding $0{,}5$, dropout ẩn $0{,}05$, tốc độ học $0{,}002$ và \textit{regularization} $\text{bpreg} = 1{,}0$ cho hàm mất mát \textbf{BPR-max}. Hai biến thể được đối chứng bình đẳng:
   \begin{itemize}[leftmargin=1.2em]
     \item \textbf{\texttt{gru4rec\_item} (GRU4Rec gốc):} chỉ nhận chuỗi chỉ số sản phẩm.
     \item \textbf{\texttt{gru4rec} (GRU4Rec đa hành vi):} cộng trực tiếp embedding biểu diễn loại hành vi (\texttt{view}, \texttt{addtocart}, \texttt{transaction}) vào embedding sản phẩm ở đầu vào bước thời gian $t$.
   \end{itemize}
-  Ngoài ra, thí nghiệm xóa thứ tự (\textit{order ablation}) ở \texttt{notebook 08} và \texttt{10} kiểm chứng bằng cách đánh giá lại trọng số \texttt{gru4rec\_item} trên tiền tố xáo trộn toàn bộ (\texttt{shuffled}) và tiền tố xáo trộn nhưng giữ nguyên nhóm cuối (\texttt{shuffled\_keep\_last}).
+  Ngoài ra, thí nghiệm xóa thứ tự (\textit{order ablation}) ở \texttt{notebook 07} và \texttt{09} kiểm chứng bằng cách đánh giá lại trọng số \texttt{gru4rec\_item} trên tiền tố xáo trộn toàn bộ (\texttt{shuffled}) và tiền tố xáo trộn nhưng giữ nguyên nhóm cuối (\texttt{shuffled\_keep\_last}).
 \end{enumerate}
 
 \section{Tầng 2: Bộ xếp hạng lại LightGBM Reranker 29 đặc trưng}

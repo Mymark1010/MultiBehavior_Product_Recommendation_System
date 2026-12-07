@@ -37,7 +37,7 @@ data/
     ├── item_catalog.parquet              # 466.868 item với known_at_ms & has_metadata (NB03)
     ├── item_vocab.parquet                # Vocabulary 212.915 item từ train (NB04)
     ├── samples/                          # {train,validation,test}_{queries,targets}.parquet 30' (NB04)
-    └── results/                          # Top-K validation và điểm từng query của NB08–NB10
+    └── results/                          # Top-K validation và điểm từng query của NB07–NB09
 ```
 
 ---
@@ -124,7 +124,7 @@ Hai mốc cắt thời gian được tính theo phân vị `0,8` và `0,9` (nộ
 | --- | --- | --- |
 | **`train`** | Học tham số, kho phiên, đồ thị `CoCartGraph`, `item_stats`, vocabulary | **Không** dùng train reranker (tránh rò rỉ điểm in-sample từ tầng 1) |
 | **`validation`** | Chọn siêu tham số, early stopping, chạy ablation & kiểm định | Học **2-fold out-of-fold theo phiên** để chấm validation; sau đó fit toàn bộ `validation` để áp cho Test |
-| **`test`** | Khóa kín đến NB10; đánh giá sau khi refit tầng 1 trên `train + validation` | Khóa kín đến NB10; áp booster đã fit trên `validation` (không rò rỉ dữ liệu Test) |
+| **`test`** | Khóa kín đến NB09; đánh giá sau khi refit tầng 1 trên `train + validation` | Khóa kín đến NB09; áp booster đã fit trên `validation` (không rò rỉ dữ liệu Test) |
 
 ---
 
@@ -145,7 +145,7 @@ Theo Quyết định **D5**, vocabulary gồm **toàn bộ item xuất hiện tr
 
 - **Vocabulary tập `train` (dùng cho Validation):** **212.915 item** (`212.917` chỉ số gồm `PAD/UNK`). Trong đó có `120.576` item nằm trong phiên $\ge 2$ nhóm, `92.339` item chỉ ở phiên 1 nhóm và `104.450` item từng xuất hiện làm target dương (**71,4%** trong số này chỉ có từ `1–5` lượt target).
 - **Vocabulary tập `train + validation` (refit D2 cho Test):** **224.171 item**.
-- **Ảnh hưởng độ phủ OOV:** Dùng toàn bộ `train` thay vì chỉ phiên $\ge 2$ nhóm giúp giảm OOV ở Validation từ `9,39%` xuống **5,31%** (`4.923 / 92.794` lượt target; `4.915` query toàn bộ OOV) và ở Test từ `13,71%` xuống **9,33%** (`8.639 / 92.634` lượt target; `8.613` query toàn bộ OOV). Các số này đo trên vocabulary `train` ở NB04 (`212.915` item). Khi chấm Test cuối cùng (NB10), tầng 1 được fit lại trên `train + validation` (`224.171` item), giúp mở rộng thêm `11.256` item vào tập ứng viên; kết quả Test vẫn được báo cáo trực tiếp trên toàn bộ `92.468` query theo chuẩn đánh giá thống nhất của giao thức.
+- **Ảnh hưởng độ phủ OOV:** Dùng toàn bộ `train` thay vì chỉ phiên $\ge 2$ nhóm giúp giảm OOV ở Validation từ `9,39%` xuống **5,31%** (`4.923 / 92.794` lượt target; `4.915` query toàn bộ OOV) và ở Test từ `13,71%` xuống **9,33%** (`8.639 / 92.634` lượt target; `8.613` query toàn bộ OOV). Các số này đo trên vocabulary `train` ở NB04 (`212.915` item). Khi chấm Test cuối cùng (NB09), tầng 1 được fit lại trên `train + validation` (`224.171` item), giúp mở rộng thêm `11.256` item vào tập ứng viên; kết quả Test vẫn được báo cáo trực tiếp trên toàn bộ `92.468` query theo chuẩn đánh giá thống nhất của giao thức.
 
 ### 4.3. Luật lọc ứng viên hợp lệ tại thời điểm $t$
 
@@ -157,7 +157,7 @@ Mọi mô hình (kể cả nguồn fallback Popularity) chỉ được phép tr�
    *(Chỉ tính từ sự kiện của tập fit và lịch sử thuộc tính, đảm bảo không rò rỉ sự xuất hiện từ tương lai.)*
 3. **Không hết hàng:** bản ghi `available` gần nhất $\le t$ khác `0` (chưa có bản ghi thì giữ lại).
 
-> **Đánh đổi của điều kiện 3.** Luật lọc `available` (`candidates.use_availability = true`, dựng qua `CandidateFilter.from_protocol`) đảm bảo hệ thống không gợi ý sản phẩm đang hết hàng. Target đang `available = 0` vẫn nằm trong mẫu số và tính là trượt: trên vocabulary `train` ở NB04 (`212.915` item), tỷ lệ lượt target không đủ điều kiện là **22,92%** ở Validation (so với `5,31%` khi không lọc) và **27,42%** ở Test (so với `9,33%` khi không lọc), tương ứng tỷ lệ lượt target hợp lệ đạt **77,08%** (`0,7708`) ở Validation và **72,58%** (`0,7258`) ở Test trước refit. Khi refit tầng 1 trên `train + validation` (`224.171` item) ở NB10, độ phủ từ vựng tăng nhẹ nhưng mẫu số Test (`92.468` query) vẫn giữ nguyên mọi target `available = 0`. Lưu ý thêm rằng **17,62%** lượt target Validation được tương tác ngay khi `available = 0`; `item_properties` là snapshot định kỳ theo tuần chứ không phải tồn kho thời gian thực, đây là **giới hạn cần nêu khi bảo vệ**.
+> **Đánh đổi của điều kiện 3.** Luật lọc `available` (`candidates.use_availability = true`, dựng qua `CandidateFilter.from_protocol`) đảm bảo hệ thống không gợi ý sản phẩm đang hết hàng. Target đang `available = 0` vẫn nằm trong mẫu số và tính là trượt: trên vocabulary `train` ở NB04 (`212.915` item), tỷ lệ lượt target không đủ điều kiện là **22,92%** ở Validation (so với `5,31%` khi không lọc) và **27,42%** ở Test (so với `9,33%` khi không lọc), tương ứng tỷ lệ lượt target hợp lệ đạt **77,08%** (`0,7708`) ở Validation và **72,58%** (`0,7258`) ở Test trước refit. Khi refit tầng 1 trên `train + validation` (`224.171` item) ở NB09, độ phủ từ vựng tăng nhẹ nhưng mẫu số Test (`92.468` query) vẫn giữ nguyên mọi target `available = 0`. Lưu ý thêm rằng **17,62%** lượt target Validation được tương tác ngay khi `available = 0`; `item_properties` là snapshot định kỳ theo tuần chứ không phải tồn kho thời gian thực, đây là **giới hạn cần nêu khi bảo vệ**.
 
 ---
 
