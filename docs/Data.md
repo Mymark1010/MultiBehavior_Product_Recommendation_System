@@ -20,7 +20,7 @@ Tài liệu này mô tả chuẩn mực toàn bộ nguồn dữ liệu, đặc �
 
 ### Cấu trúc lưu trữ thư mục `data/`
 
-Dữ liệu nhị phân (`.csv`, `.parquet`) không đưa lên Git do kích thước lớn; chỉ lưu tệp cấu hình `data/processed/split_config.json`. Toàn bộ dữ liệu xử lý được tái lập bằng chuỗi notebook `01` → `04`; riêng thư mục `results/` (Top-K và điểm từng query) do notebook `07`, `08` và `09` ghi ra.
+Dữ liệu nhị phân (`.csv`, `.parquet`) không đưa lên Git do kích thước lớn; chỉ lưu tệp cấu hình `data/processed/split_config.json`. Toàn bộ dữ liệu xử lý được tái lập bằng chuỗi notebook `01` → `04`; riêng thư mục `results/` (điểm từng query ở bước diễn tập Validation và Test chính thức) do notebook `09` ghi ra.
 
 ```text
 data/
@@ -37,7 +37,7 @@ data/
     ├── item_catalog.parquet              # 466.868 item với known_at_ms & has_metadata (NB03)
     ├── item_vocab.parquet                # Vocabulary 212.915 item từ train (NB04)
     ├── samples/                          # {train,validation,test}_{queries,targets}.parquet 30' (NB04)
-    └── results/                          # Top-K validation và điểm từng query của NB07–NB09
+    └── results/                          # Điểm từng query ({validation,test}_per_query.parquet) của NB09
 ```
 
 ---

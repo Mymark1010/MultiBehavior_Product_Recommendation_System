@@ -15,7 +15,7 @@ can switch the behavior signal off everywhere at once:
 * ``category``: same category (as of t) as the last prefix group;
 * ``context``: prefix length, distinct prefix items.
 
-``ABLATIONS`` lists the two configurations compared in notebook 09. Both use the same sources (item-only
+``ABLATIONS`` lists the two configurations compared in notebook 08. Both use the same sources (item-only
 GRU4Rec and uniform-weight VSTAN, so no behavior information enters through the candidates);
 ``behavior_features`` adds the behavior feature group, and the difference between the two is the
 contribution of the behavior signal.
@@ -164,7 +164,7 @@ class FeatureBuilder:
     def build(self, table: pd.DataFrame, queries: pd.DataFrame, prefix: pd.DataFrame) -> pd.DataFrame:
         """Every feature of ``FEATURE_GROUPS`` for the rows of ``candidate_table``.
 
-        prefix: :func:`rr.samples.prefix_events` (``query_id, itemid, event, distance``); only data at or before t.
+        prefix: :func:`rr.data.samples.prefix_events` (``query_id, itemid, event, distance``); only data at or before t.
         """
         attrs = dict(table.attrs)
         t = table
@@ -432,7 +432,7 @@ def predict_topk(blocks, models: dict, queries: pd.DataFrame, finalize, folds=No
 def cart_rule_lists(carted: pd.DataFrame, query_ids, width: int = 200):
     """Baseline of the purchase-intent task: items in the cart and not bought, most recently added first.
 
-    carted: :func:`rr.samples.carted_not_bought`.
+    carted: :func:`rr.data.samples.carted_not_bought`.
     """
     return ranked_lists(carted["query_id"], carted["itemid"], -carted["distance"].to_numpy(dtype=float),
                         query_ids, width)

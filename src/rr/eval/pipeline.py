@@ -26,7 +26,7 @@ def load_protocol(root: Path) -> dict:
 def verify_data(root: Path, splits=("train", "validation")) -> dict:
     """Check the processed data against the hashes recorded by notebooks 02-04; return path -> fingerprint.
 
-    Notebooks 05-10 call it first, so they never run on processed data other than the one notebooks 01-04 wrote.
+    Notebooks 05-09 call it first, so they never run on processed data other than the one notebooks 01-04 wrote.
     """
     root = Path(root)
     reports = {n: read_json(root / f"reports/{n}/metrics.json")["artifacts"]
@@ -146,7 +146,7 @@ def slices(topk, task: dict) -> dict:
 
 
 def finalizer(queries: pd.DataFrame, flt, fallback_items, fallback_scores):
-    """``finalize`` argument of :func:`rr.rerank.predict_topk`: the shared filter and Popularity fallback."""
+    """``finalize`` argument of :func:`rr.models.rerank.predict_topk`: the shared filter and Popularity fallback."""
     times = queries["query_time_ms"].to_numpy()
 
     def finalize(items, scores, rows):

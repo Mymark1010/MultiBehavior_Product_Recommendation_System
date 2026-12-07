@@ -1,11 +1,11 @@
 """Non-neural recommenders: Popularity and the session-KNN family (SKNN, STAN, VSTAN).
 
 Every model returns ranked *candidate* matrices of original item IDs ([n_queries, N], -1 padding)
-plus scores; :func:`rr.candidates.finalize_topk` then applies the candidate filter at t, removes
+plus scores; :func:`rr.data.candidates.finalize_topk` then applies the candidate filter at t, removes
 duplicates, cuts at K and fills with the Popularity fallback. Models never see validation/test
 events: they are fitted on a frame of fitting events (train, or train+validation for the D2 refit).
 
-Prefix input is the long table of :func:`rr.samples.prefix_events` (``query_id, itemid, event,
+Prefix input is the long table of :func:`rr.data.samples.prefix_events` (``query_id, itemid, event,
 distance``), where ``distance`` = 0 for the last prefix group.
 """
 from __future__ import annotations

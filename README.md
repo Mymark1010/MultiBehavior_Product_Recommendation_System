@@ -65,7 +65,7 @@ Windows (PowerShell):
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip install -e . --no-deps
+.\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps -e .
 ```
 
 Linux / macOS:
@@ -73,7 +73,7 @@ Linux / macOS:
 python3 -m venv .venv
 .venv/bin/pip install --upgrade pip
 .venv/bin/pip install -r requirements.txt
-.venv/bin/pip install -e . --no-deps
+.venv/bin/pip install --no-build-isolation --no-deps -e .
 ```
 
 ---

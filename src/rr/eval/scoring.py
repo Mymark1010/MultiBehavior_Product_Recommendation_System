@@ -1,4 +1,4 @@
-"""Fit frozen configurations and score one evaluation sample (notebooks 08-10).
+"""Fit frozen configurations and score one evaluation sample (notebook 09).
 
 :func:`fit_context` builds the vocabulary, candidate filter and Popularity fallback of a set of fitting
 events; :func:`score_models` fits each model on them and scores the queries through that same filter,

@@ -6,11 +6,11 @@ pyarrow==25.0.1
 ipykernel==7.4.0
 jupyter==1.1.1
 nbstripout==0.9.2
-# P2 — mô hình (torch bản CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu)
+# Mô hình (torch bản CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu)
 numpy==2.5.5
 scipy==1.18.1
 torch==2.15.0
 narwhals==2.29.0
 pytest==9.2.0
-# P3 — reranker đa hành vi (notebook 09)
+# Reranker đa hành vi (notebook 08)
 lightgbm==4.7.0

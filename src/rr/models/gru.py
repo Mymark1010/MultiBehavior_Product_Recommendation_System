@@ -6,7 +6,7 @@
   dropped (PAD); the behavior part is kept.
 * The output of step t predicts the item set of group t+1. Hidden state starts at zero for every
   session (or training window), so nothing flows between sessions.
-* Loss: sampled softmax cross-entropy. Candidates of a batch = unique(in-batch positives ∪ shared
+* Loss: BPR-max or sampled softmax cross-entropy. Candidates of a batch = unique(in-batch positives ∪ shared
   negatives sampled ∝ popularity^alpha); logits get the log-Q correction; the label of a step is
   spread uniformly over its |G| target items. Because candidates are de-duplicated, a sampled
   negative that is also a positive simply becomes that positive (accidental hits never count as

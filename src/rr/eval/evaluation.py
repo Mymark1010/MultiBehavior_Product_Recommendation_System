@@ -47,7 +47,7 @@ def flat(reports: dict, part: str = "all", cols=None) -> pd.DataFrame:
 
 
 def fit_neighbour_model(family: str, selected: dict, fit_events: pd.DataFrame):
-    """Fit the selected configuration of a Session-KNN model (``knn_validation.json -> selected``)."""
+    """Fit the selected configuration of a Session-KNN model (``reports/06_knn/metrics.json -> selected``)."""
     from rr.models.baselines import SessionKNN
     cfg = selected[family]
     return SessionKNN(family, weights=cfg["weights"], **cfg["structure"]).fit(fit_events)
