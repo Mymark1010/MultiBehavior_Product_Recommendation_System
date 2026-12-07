@@ -439,7 +439,7 @@ flowchart LR
 8. **Ren, P., Chen, Z., Li, J., Ren, Z., Ma, J., & de Rijke, M. (2019).** *RepeatNet: A Repeat Aware Neural Recommendation Machine for Session-based Recommendation.* AAAI 2019.
 9. **Latifi, S., Mauro, N., & Jannach, D. (2021).** *Session-aware recommendation: A surprising quest for the state-of-the-art.* Information Sciences, 573, 291–315.
 10. **Ludewig, M., Mauro, N., Latifi, S., & Jannach, D. (2021).** *Empirical analysis of session-based recommendation algorithms.* UMUAI, 31, 149–181.
-11. **Bauer, J., & Jannach, D. (2023).** *Hybrid session-aware recommendation with feature-based models (HySAR).* UMUAI, 2023.
+11. **Bauer, J., & Jannach, D. (2024).** *Hybrid session-aware recommendation with feature-based models (HySAR).* UMUAI, 34(3), 691–728.
 12. **Hidasi, B., & Czapp, Á. T. (2023).** *The Effect of Third Party Implementations on Reproducibility.* ACM RecSys 2023. https://doi.org/10.1145/3604915.3609487
 13. **Qin, S., Lin, F., Xu, L., Deng, B., Li, S., & Yang, F. (2024).** *Multi-behavior Session-based Recommendation via Graph Reinforcement Learning (MB-GRL).* Proceedings of the 15th Asian Conference on Machine Learning (ACML 2023), PMLR 222:1119–1134.
 14. **Shehzad, F., & Jannach, D. (2024).** *Performance comparison of session-based recommendation algorithms based on GNNs.* ECIR 2024 (`arXiv:2312.16695`).

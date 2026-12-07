@@ -28,8 +28,8 @@
 | Mô hình | HR@20 | Recall@20 | MRR@20 | NDCG@20 |
 | --- | ---: | ---: | ---: | ---: |
 | Luật mốc: "món đang trong giỏ" | 0,2486 | 0,2463 | 0,2273 | 0,2306 |
-| Mốc Tầng 1: GRU4Rec gốc | 0,7299 | — | 0,6335 | 0,6544 |
-| Mốc Tầng 1: VSTAN (`uniform`) | 0,7472 | — | 0,6639 | 0,6820 |
+| Mốc Tầng 1: GRU4Rec gốc | 0,7299 | 0,7271 | 0,6335 | 0,6544 |
+| Mốc Tầng 1: VSTAN (`uniform`) | 0,7472 | 0,7442 | 0,6639 | 0,6820 |
 | LightGBM Reranker (`no_behavior`, 13 ĐT) | 0,7827 | 0,7806 | 0,7000 | 0,7181 |
 | **LightGBM Reranker (`behavior_features`, 29 ĐT)** | **0,7845** | **0,7828** | **0,7121** | **0,7275** |
 
@@ -129,6 +129,7 @@ Project/
 │   ├── Data.md                        # Thiết kế dữ liệu, chống rò rỉ và bộ lọc ứng viên
 │   ├── Phương pháp.md                 # Kiến trúc hai tầng, 29 đặc trưng & siêu tham số
 │   ├── Đánh giá.md                    # Kết quả chi tiết, đối chiếu công bố & giới hạn
+│   ├── BAO_CAO_TIEN_DO_06_12_VuHaiMinh.docx
 │   ├── BAO_CAO_CUOI_KY_PROJECT3_HUST.pptx
 │   └── overleaf/                      # Mã nguồn LaTeX hoàn chỉnh (XeLaTeX + Biber)
 │       ├── main.tex

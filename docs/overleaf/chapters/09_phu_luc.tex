@@ -24,9 +24,9 @@ Bảng~\ref{tab:features29} phân nhóm toàn bộ 29 đặc trưng dùng trong 
 \texttt{repeat} & 4 & Số lần sản phẩm xuất hiện trong tiền tố, lần xuất hiện gần nhất, cờ nằm ở nhóm tương tác cuối, độ trễ vị trí tính từ cuối phiên. \\
 \texttt{popularity} & 1 & Điểm phổ biến tổng hợp chuẩn hóa trên tập fit. \\
 \texttt{category} & 1 & Độ khớp danh mục \textit{as-of} với các sản phẩm trong tiền tố tại thời điểm truy vấn $t$. \\
-\texttt{context} & 2 & Độ dài tiền tố (số sự kiện và số nhóm dấu thời gian). \\
+\texttt{context} & 2 & Độ dài tiền tố (số nhóm dấu thời gian \texttt{prefix\_len\_groups} và số sản phẩm phân biệt \texttt{prefix\_items}). \\
 \midrule
-\texttt{behavior} & 16 & Tách tần suất theo từng hành vi (\texttt{view}, \texttt{addtocart}, \texttt{transaction}), trạng thái đang nằm trong giỏ hàng, độ trễ từ lần thêm giỏ cuối, cấp hành vi cao nhất và điểm lan truyền đồ thị đồng thêm giỏ \textbf{CoCartGraph}. \\
+\texttt{behavior} & 16 & Tách tần suất và độ trễ từng hành vi (\texttt{view}, \texttt{addtocart}, \texttt{transaction}), cờ trong giỏ chưa mua, ngữ cảnh giỏ toàn phiên \& danh mục giỏ, 2 đặc trưng đồ thị đồng thêm giỏ \textbf{CoCartGraph}, cùng độ phổ biến theo hành vi và tỷ lệ chuyển đổi làm mịn Bayes. \\
 \bottomrule
 \end{tabularx}
 \end{table}

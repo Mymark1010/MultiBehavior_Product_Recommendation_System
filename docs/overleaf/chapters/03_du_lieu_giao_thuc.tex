@@ -23,7 +23,7 @@ Bốn nguồn rò rỉ kinh điển trong dữ liệu nhật ký thương mại 
 \end{enumerate}
 
 \section{Quy mô phân tập và bộ lọc ứng viên thống nhất}
-Bảng~\ref{tab:splits} tóm tắt quy mô phân chia dữ liệu theo giao thức \ProtocolVersion{} (toàn bộ 36 quy tắc kiểm định trong \texttt{kiem\_tra\_ket\_qua\_xu\_ly.ipynb} đạt \texttt{PASS}).
+Bảng~\ref{tab:splits} tóm tắt quy mô phân chia dữ liệu theo giao thức \ProtocolVersion{} (toàn bộ \DataChecksCount{} quy tắc kiểm định trong \texttt{kiem\_tra\_ket\_qua\_xu\_ly.ipynb} đạt \texttt{PASS}).
 
 \begin{table}[H]
 \centering
@@ -33,7 +33,7 @@ Bảng~\ref{tab:splits} tóm tắt quy mô phân chia dữ liệu theo giao th�
 \toprule
 \textbf{Phân vùng} & \textbf{Số phiên} & \textbf{Số sự kiện} & \textbf{Số query (\texttt{next})} & \textbf{Query \texttt{strong}} & \textbf{Tỷ lệ lặp} \\
 \midrule
-Train (fit Tầng 1) & \TrainSessions{} & \TrainEvents{} & \TrainQueries{} & 64.011 & 41,01\% \\
+Train (fit Tầng 1) & \TrainSessions{} & \TrainEvents{} & \TrainQueries{} & \TrainStrongQueries{} & \TrainRepeatPct{} \\
 Validation & \ValSessions{} & \ValEvents{} & \ValQueries{} & \ValStrongQueries{} & \ValRepeatPct{} \\
 Test & \TestSessions{} & \TestEvents{} & \TestQueries{} & \TestStrongQueries{} & \TestRepeatPct{} \\
 Bỏ tại biên cắt & \BoundarySessions{} & \BoundaryEvents{} & — & — & — \\

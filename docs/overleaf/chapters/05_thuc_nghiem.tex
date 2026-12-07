@@ -30,7 +30,7 @@ Bảng~\ref{tab:val_stage1} và Hình~\ref{fig:stage1_val} tổng hợp quá tr�
 \texttt{next} & Reranker LightGBM \texttt{no\_behavior} (OOF) & \HrRerankNextNbVal{} & \MrrRerankNextNbVal{} & \NdcgRerankNextNbVal{} \\
 \texttt{next} & \textbf{Reranker LightGBM \texttt{behavior\_features} (OOF)} & \textbf{\HrRerankNextBehVal{}} & \textbf{\MrrRerankNextBehVal{}} & \textbf{\NdcgRerankNextBehVal{}} \\
 \midrule
-\texttt{strong} & Reranker LightGBM \texttt{no\_behavior} (OOF) & — & — & \NdcgRerankStrongNbVal{} \\
+\texttt{strong} & Reranker LightGBM \texttt{no\_behavior} (OOF) & \HrRerankStrongNbVal{} & \MrrRerankStrongNbVal{} & \NdcgRerankStrongNbVal{} \\
 \texttt{strong} & \textbf{Reranker LightGBM \texttt{behavior\_features} (OOF)} & \textbf{\HrRerankStrongBehVal{}} & \textbf{\MrrRerankStrongBehVal{}} & \textbf{\NdcgRerankStrongBehVal{}} \\
 \bottomrule
 \end{tabular}
@@ -62,8 +62,8 @@ Sau khi đóng băng siêu tham số và các bộ booster, toàn bộ mô hình
 \texttt{next} & \textbf{Reranker \texttt{behavior\_features}} & \textbf{\HrRerankNextBehTest{}} & \textbf{\RecRerankNextBehTest{}} & \textbf{\MrrRerankNextBehTest{}} & \textbf{\NdcgRerankNextBehTest{}} \\
 \midrule
 \texttt{strong} & Luật mốc ``món đang trong giỏ'' & \HrStrongRuleTest{} & \RecStrongRuleTest{} & \MrrStrongRuleTest{} & \NdcgStrongRuleTest{} \\
-\texttt{strong} & Mốc Tầng 1: GRU4Rec gốc & \HrStrongGruTest{} & — & \MrrStrongGruTest{} & \NdcgStrongGruTest{} \\
-\texttt{strong} & Mốc Tầng 1: VSTAN (\texttt{uniform}) & \HrStrongVstanTest{} & — & \MrrStrongVstanTest{} & \NdcgStrongVstanTest{} \\
+\texttt{strong} & Mốc Tầng 1: GRU4Rec gốc & \HrStrongGruTest{} & \RecStrongGruTest{} & \MrrStrongGruTest{} & \NdcgStrongGruTest{} \\
+\texttt{strong} & Mốc Tầng 1: VSTAN (\texttt{uniform}) & \HrStrongVstanTest{} & \RecStrongVstanTest{} & \MrrStrongVstanTest{} & \NdcgStrongVstanTest{} \\
 \texttt{strong} & Reranker \texttt{no\_behavior} & \HrStrongNbTest{} & \RecStrongNbTest{} & \MrrStrongNbTest{} & \NdcgStrongNbTest{} \\
 \texttt{strong} & \textbf{Reranker \texttt{behavior\_features}} & \textbf{\HrStrongBehTest{}} & \textbf{\RecStrongBehTest{}} & \textbf{\MrrStrongBehTest{}} & \textbf{\NdcgStrongBehTest{}} \\
 \bottomrule
@@ -84,7 +84,7 @@ Hai phát hiện nổi bật từ Bảng~\ref{tab:test_overall}:
 \end{enumerate}
 
 \section{Phân rã hiệu năng theo lát cắt trên tập Test}
-Bảng~\ref{tab:test_slices} bóc tách chi tiết `NDCG@20` Test bài toán \texttt{next} theo sáu lát cắt nghiệp vụ. Reranker \texttt{behavior\_features} dẫn đầu ở hầu hết các lát cắt, đạt \NdcgRerankNextOtherTest{} ở nhóm không lặp nhóm cuối (vượt VSTAN \NdcgVstanOtherTest{} và GRU4Rec gốc \NdcgGruItemOtherTest{}), \NdcgRerankNextRepeatTest{} ở đích lặp, \NdcgRerankNextNewTest{} ở đích mới và \NdcgRerankNextStrongTargetTest{} trên nhóm có ý định mua/giỏ hàng.
+Bảng~\ref{tab:test_slices} bóc tách chi tiết \texttt{NDCG@20} Test bài toán \texttt{next} theo sáu lát cắt nghiệp vụ. Reranker \texttt{behavior\_features} dẫn đầu ở hầu hết các lát cắt, đạt \NdcgRerankNextOtherTest{} ở nhóm không lặp nhóm cuối (vượt VSTAN \NdcgVstanOtherTest{} và GRU4Rec gốc \NdcgGruItemOtherTest{}), \NdcgRerankNextRepeatTest{} ở đích lặp, \NdcgRerankNextNewTest{} ở đích mới và \NdcgRerankNextStrongTargetTest{} trên nhóm có ý định mua/giỏ hàng.
 
 \begin{table}[H]
 \centering
@@ -109,7 +109,7 @@ Reranker \texttt{no\_behavior} & \NdcgRerankNextNbTest{} & \textbf{\NdcgRerankNe
 \section{Trả lời định lượng RQ1 và RQ2 bằng Paired Bootstrap}
 Bảng~\ref{tab:paired_rq} và Hình~\ref{fig:rq1_rq2} tổng hợp toàn bộ kiểm định ghép cặp (\textit{paired bootstrap}, 1.000 lần lặp) trên tập Test:
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Trả lời RQ1 (Đa hành vi):} Đưa trực tiếp embedding hành vi vào Tầng~1 (\texttt{gru4rec} trừ \texttt{gru4rec\_item}) làm giảm tổng thể \DeltaGruBehAllTest{} (\CiGruBehAllTest{}, vượt $|\text{mde}_{80}| = \MdeGruBehAllTest{}$ theo chiều xấu hơn ở tổng thể lẫn đích mạnh \DeltaGruBehStrongTest{} \CiGruBehStrongTest{}, chỉ tăng nhỏ ở nhóm không trùng nhóm cuối \DeltaGruBehOtherTest{}). Trái lại, ở Tầng~2, nhóm 16 đặc trưng hành vi giúp tăng điểm đồng loạt, vượt xa ngưỡng $\text{mde}_{80}$ ở cả \texttt{next} (\DeltaRerankNextTest{}, \CiRerankNextTest{} vs $\text{mde}_{80} = \MdeRerankNextTest{}$), toàn bộ \texttt{strong} (\DeltaRerankStrongTest{}, \CiRerankStrongTest{} vs $\text{mde}_{80} = \MdeRerankStrongTest{}$), lẫn tập đích khó \textbf{chưa từng nằm trong giỏ} \texttt{cart\_targets\_not\_in\_cart} (\DeltaRerankStrongNotCartTest{}, \CiRerankStrongNotCartTest{} vs $\text{mde}_{80} = \MdeRerankStrongNotCartTest{}$).
+  \item \textbf{Trả lời RQ1 (Đa hành vi):} Đưa trực tiếp embedding hành vi vào Tầng~1 (\texttt{gru4rec} trừ \texttt{gru4rec\_item}) làm giảm nhẹ tổng thể \DeltaGruBehAllTest{} (\CiGruBehAllTest{}, khoảng tin cậy 95\% nằm hoàn toàn dưới 0 dù biên độ nhỏ hơn $\text{mde}_{80} = \MdeGruBehAllTest{}$) và giảm rõ vượt xa $\text{mde}_{80} = \MdeGruBehStrongTest{}$ ở chính nhóm đích mạnh (\DeltaGruBehStrongTest{}, \CiGruBehStrongTest{}), chỉ tăng nhỏ ở nhóm không trùng nhóm cuối (\DeltaGruBehOtherTest{}, \CiGruBehOtherTest{}). Trái lại, ở Tầng~2, nhóm 16 đặc trưng hành vi giúp tăng điểm đồng loạt, vượt xa ngưỡng $\text{mde}_{80}$ ở cả \texttt{next} (\DeltaRerankNextTest{}, \CiRerankNextTest{} vs $\text{mde}_{80} = \MdeRerankNextTest{}$), toàn bộ \texttt{strong} (\DeltaRerankStrongTest{}, \CiRerankStrongTest{} vs $\text{mde}_{80} = \MdeRerankStrongTest{}$), lẫn tập đích khó \textbf{chưa từng nằm trong giỏ} \texttt{cart\_targets\_not\_in\_cart} (\DeltaRerankStrongNotCartTest{}, \CiRerankStrongNotCartTest{} vs $\text{mde}_{80} = \MdeRerankStrongNotCartTest{}$).
   \item \textbf{Trả lời RQ2 (Thứ tự chuỗi):} Khi xáo trộn toàn bộ thứ tự tiền tố cho GRU4Rec gốc, điểm giảm \DeltaOrderAllShufTest{} \CiOrderAllShufTest{}. Tuy nhiên, khi xáo trộn phần đầu nhưng giữ đúng nhóm tương tác cuối $g_t$ (\texttt{shuffled\_keep\_last}), độ chênh lệch thu hẹp về còn \DeltaOrderAllKeepLastTest{} \CiOrderAllKeepLastTest{}. Điều này chứng minh khoảng 85--88\% giá trị thứ tự trên tổng thể đến từ việc nhận biết nhóm tương tác cuối cùng.
 \end{itemize}
 
@@ -119,11 +119,11 @@ Bảng~\ref{tab:paired_rq} và Hình~\ref{fig:rq1_rq2} tổng hợp toàn bộ k
 \label{tab:paired_rq}
 \begin{tabularx}{\textwidth}{llrrr}
 \toprule
-\textbf{Câu hỏi} & \textbf{Phép so sánh & lát cắt (Test)} & \textbf{Hiệu số $\Delta$NDCG} & \textbf{95\% CI} & \textbf{$\text{mde}_{80}$} \\
+\textbf{Câu hỏi} & \textbf{Phép so sánh \& lát cắt (Test)} & \textbf{Hiệu số $\Delta$NDCG} & \textbf{95\% CI} & \textbf{$\text{mde}_{80}$} \\
 \midrule
 RQ1 (Tầng 1) & \texttt{gru4rec} $-$ \texttt{gru4rec\_item} (\texttt{all}) & \DeltaGruBehAllTest{} & \CiGruBehAllTest{} & \MdeGruBehAllTest{} \\
-RQ1 (Tầng 1) & \texttt{gru4rec} $-$ \texttt{gru4rec\_item} (\texttt{other}) & \DeltaGruBehOtherTest{} & \CiGruBehOtherTest{} & — \\
-RQ1 (Tầng 1) & \texttt{gru4rec} $-$ \texttt{gru4rec\_item} (\texttt{strong}) & \DeltaGruBehStrongTest{} & \CiGruBehStrongTest{} & — \\
+RQ1 (Tầng 1) & \texttt{gru4rec} $-$ \texttt{gru4rec\_item} (\texttt{other}) & \DeltaGruBehOtherTest{} & \CiGruBehOtherTest{} & \MdeGruBehOtherTest{} \\
+RQ1 (Tầng 1) & \texttt{gru4rec} $-$ \texttt{gru4rec\_item} (\texttt{strong}) & \DeltaGruBehStrongTest{} & \CiGruBehStrongTest{} & \MdeGruBehStrongTest{} \\
 RQ1 (Tầng 2) & Reranker \texttt{beh} $-$ \texttt{no\_beh} (\texttt{next | all}) & \DeltaRerankNextTest{} & \CiRerankNextTest{} & \MdeRerankNextTest{} \\
 RQ1 (Tầng 2) & Reranker \texttt{beh} $-$ \texttt{no\_beh} (\texttt{strong | all}) & \DeltaRerankStrongTest{} & \CiRerankStrongTest{} & \MdeRerankStrongTest{} \\
 RQ1 (Tầng 2) & Reranker \texttt{beh} $-$ \texttt{no\_beh} (\texttt{not\_in\_cart}) & \DeltaRerankStrongNotCartTest{} & \CiRerankStrongNotCartTest{} & \MdeRerankStrongNotCartTest{} \\

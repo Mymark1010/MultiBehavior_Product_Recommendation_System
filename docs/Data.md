@@ -20,7 +20,7 @@ Tài liệu này mô tả chuẩn mực toàn bộ nguồn dữ liệu, đặc �
 
 ### Cấu trúc lưu trữ thư mục `data/`
 
-Dữ liệu nhị phân (`.csv`, `.parquet`) không đưa lên Git do kích thước lớn; chỉ lưu tệp cấu hình `data/processed/split_config.json`. Toàn bộ dữ liệu xử lý được tái lập bằng chuỗi notebook `01` → `04`; riêng thư mục `results/` (Top-K và điểm từng query) do notebook `08`, `09` và `10` ghi ra.
+Dữ liệu nhị phân (`.csv`, `.parquet`) không đưa lên Git do kích thước lớn; chỉ lưu tệp cấu hình `data/processed/split_config.json`. Toàn bộ dữ liệu xử lý được tái lập bằng chuỗi notebook `01` → `04`; riêng thư mục `results/` (Top-K và điểm từng query) do notebook `07`, `08` và `09` ghi ra.
 
 ```text
 data/
@@ -182,4 +182,4 @@ Mọi bước xử lý dữ liệu đều gắn ràng buộc kiểm tra tự đ�
 2. **Ghi bảng an toàn (`save_verified()`):** Ghi tệp Parquet tạm → đọc lại → kiểm tra `assert_frame_equal(check_exact=True)` → đổi tên nguyên tử.
 3. **36/36 phép kiểm tra độc lập PASS (`reports/02_data_validation/metrics.json`):** Notebook `kiem_tra_ket_qua_xu_ly.ipynb` xác minh độc lập toàn bộ quy tắc từ raw → clean → session → timestamp group → 4 phân vùng split (tổng 4 phân vùng bằng đúng `2.755.641` sự kiện sạch).
 4. **Kiểm tra chống rò rỉ tự động (`reports/04_samples/metrics.json`):** Xác nhận trên cả 3 tập: `targets_after_query = True` (mọi target có timestamp strictly $> t$), `metadata_not_from_future = True` (không có thuộc tính nào có timestamp $> t$), kiểm tra ngẫu nhiên `2.000` mẫu `get_prefix()` khớp 100% chuỗi gốc.
-5. **Kiểm thử tự động & xác thực đầu vào:** Bộ `pytest` gồm **65/65** ca kiểm thử đạt (`tests/test_*.py`), phủ toàn bộ metric, lọc ứng viên `available`, GRU4Rec và reranker. Mọi notebook `05–10` gọi `rr.eval.pipeline.verify_data()` để đối chiếu SHA-256 dữ liệu đã xử lý trước khi chạy.
+5. **Kiểm thử tự động & xác thực đầu vào:** Bộ `pytest` gồm **65/65** ca kiểm thử đạt (`tests/test_*.py`), phủ toàn bộ metric, lọc ứng viên `available`, GRU4Rec và reranker. Mọi notebook `05–09` gọi `rr.eval.pipeline.verify_data()` để đối chiếu SHA-256 dữ liệu đã xử lý trước khi chạy.
