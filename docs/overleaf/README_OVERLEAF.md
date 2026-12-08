@@ -14,5 +14,5 @@
 - `chapters/05_thuc_nghiem_danh_gia.tex`: Chương 5 — Thực nghiệm và đánh giá kết quả
 - `chapters/06_he_thong_kiem_thu.tex`: Chương 6 — Đóng gói hệ thống, kiểm thử và khó khăn – cách giải quyết
 - `chapters/07_ket_luan.tex`: Chương 7 — Kết luận và hướng phát triển
-- `refs.bib`: 6 công bố benchmark đối chiếu trên RetailRocket
+- `refs.bib`: 5 công bố benchmark đối chiếu trên RetailRocket (4 mức ưu tiên)
 - `facts.tex`: Toàn bộ hằng số thực nghiệm đồng bộ từ `reports/01..09/metrics.json`

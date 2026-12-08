@@ -86,7 +86,7 @@ Project/
 ├── docs/
 │   ├── Data.md                        # Dữ liệu, EDA & quy trình tiền xử lý chống rò rỉ
 │   ├── Phương pháp.md                 # Cơ sở lý thuyết & kiến trúc mô hình hai tầng
-│   ├── Đánh giá.md                    # Thực nghiệm, kiểm định RQ1/RQ2 & đối chiếu 6 công bố
+│   ├── Đánh giá.md                    # Thực nghiệm, kiểm định RQ1/RQ2 & đối chiếu 5 công bố (4 nhóm ưu tiên)
 │   ├── BAO_CAO_CUOI_KY_PROJECT3_HUST.pptx
 │   └── overleaf/                      # Báo cáo LaTeX 7 chương hoàn chỉnh (XeLaTeX + Biber)
 ├── notebooks/                         # 10 notebook sạch (đã gỡ output)
@@ -97,5 +97,5 @@ Project/
 
 - Chi tiết dữ liệu & chống rò rỉ: [docs/Data.md](docs/Data.md)
 - Chi tiết thuật toán & kiến trúc 2 tầng: [docs/Phương pháp.md](docs/Phương%20pháp.md)
-- Chi tiết thực nghiệm & đối chiếu 6 công bố: [docs/Đánh giá.md](docs/Đánh%20giá.md)
+- Chi tiết thực nghiệm & đối chiếu công bố: [docs/Đánh giá.md](docs/Đánh%20giá.md)
 - Báo cáo LaTeX (Overleaf): [docs/overleaf/main.tex](docs/overleaf/main.tex) và [docs/overleaf/README_OVERLEAF.md](docs/overleaf/README_OVERLEAF.md)

@@ -156,27 +156,26 @@ Hình~\ref{fig:reranker_gain} minh họa tỷ trọng Feature Gain trên Validat
 \label{fig:reranker_gain}
 \end{figure}
 
-\subsection{Đối chiếu với 6 công bố benchmark trên RetailRocket}
-Cả 6 công bố đối chiếu đều lọc item hiếm ($<5$ lần), loại OOV ở Test và không lọc tồn kho \texttt{available = 0}, trong khi đồ án giữ nguyên \ValNotEligAvailPct{} (Validation) và \TestNotEligPreRefitPct{} (Test trước refit) lượt đích không hợp lệ trong mẫu số. Do đó, Bảng~\ref{tab:lit_overview} và Bảng~\ref{tab:lit_compare} đặt cạnh sự khác biệt giao thức để đối chiếu xu hướng phương pháp thay vì so ngang điểm tuyệt đối.
+\subsection{Đối chiếu với 5 công bố benchmark trên RetailRocket theo 4 mức ưu tiên}
+Cả 5 công bố đối chiếu đều lọc item hiếm ($<5$ lần), loại OOV ở Test và không lọc tồn kho \texttt{available = 0}, trong khi đồ án giữ nguyên \ValNotEligAvailPct{} (Validation) và \TestNotEligPreRefitPct{} (Test trước refit) lượt đích không hợp lệ trong mẫu số. Do đó, Bảng~\ref{tab:lit_overview} sắp xếp 5 công bố theo đúng \textbf{4 mức ưu tiên đối chiếu} (cốt lõi truy hồi $\to$ chất lượng cài đặt GRU4Rec $\to$ biện luận Re-ranking \& lặp lại $\to$ bổ trợ lý thuyết), còn Bảng~\ref{tab:lit_compare} đối chiếu trực tiếp theo từng họ phương pháp chung.
 
 \begin{table}[H]
 \centering
-\caption{Bảng toàn cảnh so sánh kết quả dự án với 6 công bố benchmark trên RetailRocket (@20).}
+\caption{Bảng toàn cảnh so sánh kết quả dự án với 5 công bố benchmark trên RetailRocket theo 4 mức ưu tiên (@20).}
 \label{tab:lit_overview}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{p{3.4cm}p{4.1cm}p{3.5cm}rrp{4.0cm}}
+\begin{tabular}{p{3.6cm}p{4.1cm}p{3.3cm}rrp{4.0cm}}
 \toprule
-\textbf{Nghiên cứu / Hệ thống} & \textbf{Giao thức chính} & \textbf{Mô hình tiêu biểu} & \textbf{HR@20} & \textbf{MRR@20} & \textbf{Nhận xét đối chiếu} \\
+\textbf{Ưu tiên \& Nghiên cứu} & \textbf{Giao thức / Vai trò đối chiếu} & \textbf{Mô hình tiêu biểu} & \textbf{HR@20} & \textbf{MRR@20} & \textbf{Nhận xét đối chiếu} \\
 \midrule
-\textbf{Dự án -- \texttt{next} (Test)} & Giữ hiếm \& OOV; lọc \texttt{available=0}; Test 15,4 ngày & \textbf{Reranker \texttt{beh\_feat}} (VSTAN / GRU gốc) & \textbf{\HrRerankNextBehTest{}} (\HrVstanTest{} / \HrGruItemTest{}) & \textbf{\MrrRerankNextBehTest{}} (\MrrVstanTest{} / \MrrGruItemTest{}) & \texttt{NDCG@20} = \NdcgRerankNextBehTest{} (\GainRerankVsVstanNdcgPct{} vs VSTAN); GRU gốc bắt kịp VSTAN. \\
+\textbf{Dự án -- \texttt{next} (Test)} & Phiên 30'; giữ lặp, hiếm \& OOV; lọc \texttt{available=0}; Test 15,4 ngày & \textbf{Reranker \texttt{beh\_feat}} (VSTAN / GRU gốc) & \textbf{\HrRerankNextBehTest{}} (\HrVstanTest{} / \HrGruItemTest{}) & \textbf{\MrrRerankNextBehTest{}} (\MrrVstanTest{} / \MrrGruItemTest{}) & \texttt{NDCG@20} = \NdcgRerankNextBehTest{} (\GainRerankVsVstanNdcgPct{} vs VSTAN); GRU gốc bắt kịp VSTAN. \\
 \textbf{Dự án -- \texttt{strong} (Test)} & Đích \texttt{addtocart}/\texttt{transaction}; giữ OOV \& \texttt{avail=0} & \textbf{Reranker \texttt{beh\_feat}} (VSTAN / GRU gốc) & \textbf{\HrStrongBehTest{}} (\HrStrongVstanTest{} / \HrStrongGruTest{}) & \textbf{\MrrStrongBehTest{}} (\MrrStrongVstanTest{} / \MrrStrongGruTest{}) & \texttt{NDCG@20} = \NdcgStrongBehTest{}; hành vi góp \DeltaRerankStrongTest{}. \\
 \midrule
-Ludewig \& Jannach (2018) \cite{ludewig2018evaluation} & Chỉ \texttt{view}; 5 lát $\times$ 2 ngày Test; không lọc \texttt{avail} & S-SKNN (S-KNN / GRU4Rec cũ) & 0,591 (0,583 / 0,480) & 0,345 (0,337 / 0,243) & Mốc kinh điển: kNN vượt GRU4Rec đời đầu. \\
-Ludewig et al. (2021) \cite{ludewig2021empirical} & Bỏ item $<5$, bỏ OOV; giữ lặp; 5 lát $\times$ 2 ngày & STAN (VSTAN / GRU4Rec / SR-GNN) & 0,5938 (0,5932 / 0,5669 / 0,4998) & 0,3638 (0,3636 / 0,3237 / 0,3252) & Khớp thứ bậc nội bộ $\text{STAN} \approx \text{VSTAN} > \text{SKNN}$. \\
-Choi et al. (2021) \cite{choi2021slist} & Bộ 5 lát Ludewig (bỏ item $<5$, bỏ OOV) & SLIST (SLIS / STAN) & 0,6020 (0,5983 / 0,5938) & 0,3512 (0,3583 / 0,3638) & SLIST cao nhất về HR nhưng MRR vẫn kém STAN. \\
-Latifi et al. (2021) \cite{latifi2021session} & Bỏ $<5$, OOV, lọc user $<3$ phiên; phiên cuối Test & VSTAN\_EBR (STAN / VSTAN / GRU) & 0,7062 (0,6747 / 0,6745 / 0,6172) & 0,4432 (0,4411 / 0,4397 / 0,4196) & Điểm cao nhờ giữ user quen ($\ge 3$ phiên); xác nhận kNN $>$ RNN. \\
-Hidasi \& Czapp (2023) \cite{hidasi2023reproducibility} & Chỉ \texttt{view}; 1h; bỏ $<5$, OOV; \textbf{gộp lặp}; Test 7 ngày & GRU4Rec chuẩn BPR-max (CE / bên thứ 3) & 0,5187 (0,4953 / 0,4639) & 0,2131 (0,2012 / 0,1773) & Gộp lặp làm MRR tụt $\sim 0{,}21$; khẳng định \textbf{BPR-max $>$ CE}. \\
-Shehzad \& Jannach (2024) \cite{shehzad2024gnn} & Bỏ $<5$, bỏ OOV; \textbf{1 ngày cuối} Test & VSTAN (STAN / SR-GNN / COTREC) & 0,980 (0,931 / 0,931 / 0,861) & 0,631 (0,548 / 0,631 / 0,556) & Không so ngang số; xác nhận GNN không vượt VSTAN. \\
+\textbf{Ưu tiên 1 (Cốt lõi):} Ludewig et al. (2021) \cite{ludewig2021empirical} & Trùng phiên 30', giữ lặp; đủ 4 mô hình truy hồi cốt lõi (5 lát $\times$ 2 ngày) & STAN (VSTAN / SKNN / GRU4Rec) & 0,5938 (0,5932 / 0,5788 / 0,5669) & 0,3638 (0,3636 / 0,3370 / 0,3237) & Nguồn đối chiếu chính: khớp thứ bậc $\text{STAN} \approx \text{VSTAN} > \text{SKNN}$. \\
+\textbf{Ưu tiên 2 (GRU4Rec):} Hidasi \& Czapp (2023) \cite{hidasi2023reproducibility} & PyTorch chuẩn (\textit{Constrained Emb}, BPR-max, $N_s=2048$); gộp lặp, 7 ngày & GRU4Rec chuẩn BPR-max (CE / bên thứ 3) & 0,5187 (0,4953 / 0,4639) & 0,2131 (0,2012 / 0,1773) & Chứng minh bản cài đặt chuẩn vượt CE và tránh tụt điểm như bản bên thứ ba. \\
+\textbf{Ưu tiên 3 (Re-rank):} Latifi et al. (2021) \cite{latifi2021session} & Cơ chế lặp \textit{BOOST/REMIND}; lọc user $<3$ phiên; có bảng thời gian chạy & VSTAN\_EBR (STAN / VSTAN / GRU) & 0,7062 (0,6747 / 0,6745 / 0,6172) & 0,4432 (0,4411 / 0,4397 / 0,4196) & Cơ sở cho Tầng 2: đẩy điểm item đã xem tăng mạnh HR@20 và MRR@20. \\
+\textbf{Ưu tiên 4 (Bổ trợ):} Ludewig \& Jannach (2018) \cite{ludewig2018evaluation} & Công thức gốc SKNN \& mốc kinh điển (\texttt{view}-only, 5 lát $\times$ 2 ngày) & S-SKNN (S-KNN / GRU4Rec cũ) & 0,591 (0,583 / 0,480) & 0,345 (0,337 / 0,243) & Mốc lịch sử: SKNN vượt xa GRU4Rec bản đời đầu. \\
+\textbf{Ưu tiên 4 (Bổ trợ):} Choi et al. (2021) \cite{choi2021slist} & Củng cố lý do giữ repeated items trên bộ 5 lát Ludewig (bỏ $<5$, OOV) & SLIST (SLIS / STAN) & 0,6020 (0,5983 / 0,5938) & 0,3512 (0,3583 / 0,3638) & SLIST/SLIS giữ lặp đạt HR cao nhất nhưng MRR vẫn kém STAN. \\
 \bottomrule
 \end{tabular}%
 }
@@ -189,13 +188,13 @@ Shehzad \& Jannach (2024) \cite{shehzad2024gnn} & Bỏ $<5$, bỏ OOV; \textbf{1
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{p{3.2cm}p{4.3cm}p{4.2cm}p{4.3cm}}
 \toprule
-\textbf{Phương pháp} & \textbf{Kết quả gốc dự án (giữ OOV \& \texttt{available=0})} & \textbf{6 công bố benchmark (bỏ $<5$, bỏ OOV)} & \textbf{Nhận xét tương đồng} \\
+\textbf{Phương pháp} & \textbf{Kết quả gốc dự án (giữ OOV \& \texttt{available=0})} & \textbf{5 công bố benchmark (bỏ $<5$, bỏ OOV)} & \textbf{Nhận xét tương đồng} \\
 \midrule
 SKNN & Val: HR \HrSknnVal{} / MRR \MrrSknnVal{} & Ludewig \& Jannach (2018) \cite{ludewig2018evaluation}: 0,583 / 0,337; Ludewig et al. (2021) \cite{ludewig2021empirical}: 0,5788 / 0,3370 & Chênh lệch mức tuyệt đối do giữ \ValNotEligAvailPct{} target ngoài tập hợp lệ trong mẫu số. \\
 STAN & Val: HR \HrStanVal{} / MRR \MrrStanVal{} & Ludewig et al. (2021) \cite{ludewig2021empirical}, Choi et al. (2021) \cite{choi2021slist}: 0,5938 / 0,3638; Latifi et al. (2021) \cite{latifi2021session}: 0,6747 / 0,4411 & Khớp quy luật vượt SKNN rõ rệt trên cả HR và MRR. \\
-VSTAN & Test: HR \HrVstanTest{} / MRR \MrrVstanTest{} & Ludewig et al. (2021) \cite{ludewig2021empirical}: 0,5932 / 0,3636; Latifi et al. (2021) \cite{latifi2021session}: 0,6745 / 0,4397; Shehzad \& Jannach (2024) \cite{shehzad2024gnn}: 0,980 / 0,631 & Bảo toàn thứ bậc nội bộ $\text{VSTAN} \approx \text{STAN} > \text{SKNN}$. \\
+VSTAN & Test: HR \HrVstanTest{} / MRR \MrrVstanTest{} & Ludewig et al. (2021) \cite{ludewig2021empirical}: 0,5932 / 0,3636; Latifi et al. (2021) \cite{latifi2021session}: 0,6745 / 0,4397 & Bảo toàn thứ bậc nội bộ $\text{VSTAN} \approx \text{STAN} > \text{SKNN}$. \\
 GRU4Rec gốc (BPR-max vs CE) & Test: HR \HrGruItemTest{} / MRR \MrrGruItemTest{} (Val BPR \HrGruItemVal{} vs CE \HrGruItemCeVal{}) & Ludewig et al. (2021) \cite{ludewig2021empirical}: 0,5669 / 0,3237; Hidasi \& Czapp (2023) \cite{hidasi2023reproducibility}: BPR 0,5187 / 0,2131 vs CE 0,4953 / 0,2012 & Bản chuẩn BPR-max + \textit{constrained embedding} đuổi kịp VSTAN và khớp xu hướng BPR-max $>$ CE. \\
-Xếp hạng lại 2 tầng (\texttt{next}) & Test \texttt{beh\_feat}: HR \HrRerankNextBehTest{} / MRR \MrrRerankNextBehTest{} & Mốc đơn tầng bộ 5 lát: STAN (0,5938 / 0,3638), SLIST (0,6020 / 0,3512) & Tạo bước nhảy nội tại lớn nhất (\GainRerankVsVstanNdcgPct{} NDCG@20 \& MRR@20 so với VSTAN). \\
+Xếp hạng lại 2 tầng (\texttt{next}) & Test \texttt{beh\_feat}: HR \HrRerankNextBehTest{} / MRR \MrrRerankNextBehTest{} & Mốc lặp \textit{BOOST/REMIND} (Latifi et al., 2021 \cite{latifi2021session}): 0,7062 / 0,4432; mốc đơn tầng STAN (0,5938 / 0,3638) & Tạo bước nhảy nội tại lớn nhất (\GainRerankVsVstanNdcgPct{} NDCG@20 \& MRR@20 so với VSTAN) nhờ kết hợp tín hiệu lặp và đa hành vi. \\
 \bottomrule
 \end{tabular}%
 }

@@ -1,6 +1,6 @@
-# Đánh giá Thực nghiệm, Kiểm định Giả thuyết và Đối chiếu 6 Công bố
+# Đánh giá Thực nghiệm, Kiểm định Giả thuyết và Đối chiếu Công bố
 
-Tài liệu tổng hợp thiết lập đánh giá, kết quả chính thức trên Validation và Test (`reports/05..09/metrics.json`, `seed = 2026`), kiểm định `RQ1`/`RQ2`, đối chiếu với **6 công bố benchmark trên RetailRocket**, cùng khó khăn và giới hạn thực nghiệm.
+Tài liệu tổng hợp thiết lập đánh giá, kết quả chính thức trên Validation và Test (`reports/05..09/metrics.json`, `seed = 2026`), kiểm định `RQ1`/`RQ2`, đối chiếu với **5 công bố benchmark theo 4 mức ưu tiên trên RetailRocket**, cùng khó khăn và giới hạn thực nghiệm.
 
 ---
 
@@ -74,20 +74,19 @@ Tài liệu tổng hợp thiết lập đánh giá, kết quả chính thức tr
 
 ---
 
-## 4. Đối chiếu với 6 công bố benchmark trên RetailRocket (`@20`)
+## 4. Đối chiếu với 5 công bố benchmark trên RetailRocket theo 4 mức ưu tiên (`@20`)
 
-> **Nguyên tắc đối chiếu:** Cả 6 công bố đều loại item hiếm (`< 5` lần), loại OOV ở Test và không lọc `available = 0`, trong khi dự án giữ nguyên `22,92%` (Val) / `27,42%` (Test trước refit) mục tiêu không hợp lệ trong mẫu số. Do đó chỉ **đối chiếu xu hướng phương pháp**, không so ngang số tuyệt đối.
+> **Nguyên tắc đối chiếu:** Cả 5 công bố đều lọc item hiếm (`< 5` lần), loại OOV ở Test và không lọc `available = 0`, trong khi dự án giữ nguyên `22,92%` (Val) / `27,42%` (Test trước refit) mục tiêu không hợp lệ trong mẫu số. Do đó chỉ **đối chiếu xu hướng phương pháp**, không so ngang điểm tuyệt đối.
 
-| Công bố / Hệ thống | Giao thức chính | Mô hình tiêu biểu | HR / Recall@20 | MRR@20 | Nhận xét đối chiếu |
-| --- | --- | --- | ---: | ---: | --- |
-| **Dự án — `next` (Test)** | Giữ hiếm & OOV; lọc `available=0`; Test 15,4 ngày | **Reranker `beh_feat`** (VSTAN / GRU gốc) | **0,4687** (0,4238 / 0,4227) | **0,2933** (0,2648 / 0,2668) | `NDCG@20 = 0,3334` (`+10,7%` vs VSTAN); GRU gốc ngang VSTAN |
-| **Dự án — `strong` (Test)** | Đích `addtocart`/`transaction`; giữ OOV & `avail=0` | **Reranker `beh_feat`** (VSTAN / GRU gốc) | **0,7845** (0,7472 / 0,7299) | **0,7121** (0,6639 / 0,6335) | `NDCG@20 = 0,7275`; hành vi góp `+0,0094` |
-| Ludewig & Jannach (2018) | Chỉ `view`; 5 lát × 2 ngày Test; không lọc `avail` | S-SKNN (S-KNN / GRU4Rec cũ) | 0,591 (0,583 / 0,480) | 0,345 (0,337 / 0,243) | Mốc kinh điển: kNN vượt GRU4Rec đời đầu |
-| Ludewig et al. (2021) | Bỏ item `<5`, bỏ OOV; 5 lát × 2 ngày Test | STAN (VSTAN / GRU4Rec / SR-GNN) | 0,5938 (0,5932 / 0,5669 / 0,4998) | 0,3638 (0,3636 / 0,3237 / 0,3252) | Khớp thứ bậc nội bộ `VSTAN ≈ STAN > SKNN` |
-| Choi et al. (2021) | Bộ 5 lát Ludewig (bỏ `<5`, bỏ OOV) | SLIST (SLIS / STAN) | 0,6020 (0,5983 / 0,5938) | 0,3512 (0,3583 / 0,3638) | SLIST cao nhất về HR nhưng MRR vẫn kém STAN |
-| Latifi et al. (2021) | Bỏ `<5`, bỏ OOV, lọc user `<3` phiên | VSTAN_EBR (STAN / VSTAN / GRU) | 0,7062 (0,6747 / 0,6745 / 0,6172) | 0,4432 (0,4411 / 0,4397 / 0,4196) | Điểm cao nhờ giữ user quen ($\ge 3$ phiên) |
-| Hidasi & Czapp (2023) | Chỉ `view`; phiên 1h; bỏ `<5`, OOV; **gộp lặp**; Test 7 ngày | GRU4Rec chuẩn BPR-max (CE / bên thứ 3) | 0,5187 (0,4953 / 0,4639) | 0,2131 (0,2012 / 0,1773) | Khớp xu hướng: **BPR-max vượt CE rõ rệt**; gộp lặp làm MRR tụt $\sim 0,21$ |
-| Shehzad & Jannach (2024) | Bỏ `<5`, bỏ OOV; **1 ngày cuối** Test | VSTAN (STAN / SR-GNN / COTREC) | 0,980* (0,931 / 0,931 / 0,861) | 0,631* (0,548 / 0,631 / 0,556) | Không so ngang số; xác nhận GNN không vượt VSTAN |
+| Mức ưu tiên & Công bố | Vai trò đối chiếu với dự án | Mô hình tiêu biểu | HR / Recall@20 | MRR@20 |
+| --- | --- | --- | ---: | ---: |
+| **Dự án — `next` (Test)** | Giữ hiếm & OOV; lọc `available=0`; phiên 30'; Test 15,4 ngày | **Reranker `beh_feat`** (VSTAN / GRU gốc) | **0,4687** (0,4238 / 0,4227) | **0,2933** (0,2648 / 0,2668) |
+| **Dự án — `strong` (Test)** | Đích `addtocart`/`transaction`; giữ OOV & `avail=0` | **Reranker `beh_feat`** (VSTAN / GRU gốc) | **0,7845** (0,7472 / 0,7299) | **0,7121** (0,6639 / 0,6335) |
+| **Ưu tiên 1 (Cốt lõi)** — Ludewig et al. (2021) | Trùng ngưỡng phiên 30', giữ repeated items, đủ `SKNN/STAN/VSTAN/GRU4Rec` | STAN (VSTAN / SKNN / GRU4Rec) | 0,5938 (0,5932 / 0,5788 / 0,5669) | 0,3638 (0,3636 / 0,3370 / 0,3237) |
+| **Ưu tiên 2 (GRU4Rec)** — Hidasi & Czapp (2023) | Chứng minh chất lượng cài đặt chuẩn (`Constrained Emb`, `BPR-max`, `n_neg=2048`) vượt CE & bản bên thứ ba | GRU4Rec chuẩn BPR-max (CE / bên thứ 3) | 0,5187 (0,4953 / 0,4639) | 0,2131 (0,2012 / 0,1773) |
+| **Ưu tiên 3 (Re-rank & Repeat)** — Latifi et al. (2021) | Cơ sở Tầng 2: đẩy điểm item lặp (`BOOST/REMIND`) tăng mạnh HR & MRR trên RetailRocket | VSTAN_EBR (STAN / VSTAN / GRU) | 0,7062 (0,6747 / 0,6745 / 0,6172) | 0,4432 (0,4411 / 0,4397 / 0,4196) |
+| **Ưu tiên 4 (Bổ trợ)** — Ludewig & Jannach (2018) | Công thức gốc `SKNN` và mốc kinh điển (`view`-only, 5 lát × 2 ngày) | S-SKNN (S-KNN / GRU4Rec cũ) | 0,591 (0,583 / 0,480) | 0,345 (0,337 / 0,243) |
+| **Ưu tiên 4 (Bổ trợ)** — Choi et al. (2021) | Củng cố lý do không xóa repeated items (`SLIST / SLIS / STAN` trên bộ 5 lát) | SLIST (SLIS / STAN) | 0,6020 (0,5983 / 0,5938) | 0,3512 (0,3583 / 0,3638) |
 
 ---
 
@@ -104,11 +103,10 @@ Tài liệu tổng hợp thiết lập đánh giá, kết quả chính thức tr
 
 ---
 
-## 6. Tài liệu tham khảo đối chiếu (6 công bố trên RetailRocket)
+## 6. Tài liệu tham khảo đối chiếu (4 mức ưu tiên — 5 công bố trên RetailRocket)
 
-1. Ludewig, M., & Jannach, D. (2018). *Evaluation of Session-based Recommendation Algorithms*. UMUAI, 28(4–5), 331–390.
-2. Ludewig, M., Mauro, N., Latifi, S., & Jannach, D. (2021). *Empirical analysis of session-based recommendation algorithms*. UMUAI, 31, 149–181.
-3. Choi, M., Kim, J., Lee, J., Shim, H., & Lee, J. (2021). *Session-aware Linear Item-Item Models for Session-based Recommendation*. WWW 2021.
-4. Latifi, S., Mauro, N., & Jannach, D. (2021). *Session-aware recommendation: A surprising quest for the state-of-the-art*. Information Sciences, 573, 291–315.
-5. Hidasi, B., & Czapp, Á. T. (2023). *The Effect of Third Party Implementations on Reproducibility*. ACM RecSys 2023.
-6. Shehzad, F., & Jannach, D. (2024). *Performance Comparison of Session-based Recommendation Algorithms based on GNNs*. ECIR 2024.
+1. **[Ưu tiên 1]** Ludewig, M., Mauro, N., Latifi, S., & Jannach, D. (2021). *Empirical analysis of session-based recommendation algorithms*. UMUAI, 31, 149–181.
+2. **[Ưu tiên 2]** Hidasi, B., & Czapp, Á. T. (2023). *The Effect of Third Party Implementations on Reproducibility*. ACM RecSys 2023.
+3. **[Ưu tiên 3]** Latifi, S., Mauro, N., & Jannach, D. (2021). *Session-aware recommendation: A surprising quest for the state-of-the-art*. Information Sciences, 573, 291–315.
+4. **[Ưu tiên 4]** Ludewig, M., & Jannach, D. (2018). *Evaluation of Session-based Recommendation Algorithms*. UMUAI, 28(4–5), 331–390.
+5. **[Ưu tiên 4]** Choi, M., Kim, J., Lee, J., Shim, H., & Lee, J. (2021). *Session-aware Linear Item-Item Models for Session-based Recommendation*. WWW 2021.
