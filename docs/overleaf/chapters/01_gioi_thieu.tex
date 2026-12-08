@@ -1,35 +1,32 @@
-\chapter{Giới thiệu bài toán và mục tiêu đồ án}
+\chapter{Giới thiệu}
 \label{ch:gioithieu}
 
-\section{Bối cảnh và động lực nghiên cứu}
-Trong thương mại điện tử hiện đại, phần lớn người truy cập duyệt sản phẩm ở trạng thái ẩn danh hoặc không đăng nhập liên tục qua nhiều phiên mua sắm dài hạn. Trên tập dữ liệu \textbf{RetailRocket} thu thập thực tế, phần lớn khách truy cập chỉ tương tác rất ít (một phiên hoặc một sự kiện đơn lẻ) và ma trận tương tác cực kỳ thưa. Trong bối cảnh đó, \textbf{hệ gợi ý theo phiên (\textit{session-based recommendation})} chỉ dựa vào chuỗi tương tác ngắn hạn vừa diễn ra trong phiên hiện tại giữ vai trò trọng tâm để dự đoán sản phẩm phù hợp ở bước tiếp theo.
+\section{Lí do chọn đề tài}
+Trên các sàn thương mại điện tử thực tế như \textbf{RetailRocket}, phần lớn khách truy cập không có lịch sử mua sắm dài hạn: hơn 71\% khách chỉ tạo ra đúng một sự kiện và ma trận tương tác cực kỳ thưa. Trong điều kiện đó, các hệ lọc cộng tác phụ thuộc hồ sơ người dùng dài hạn kém hiệu quả, nhường chỗ cho \textbf{hệ gợi ý theo phiên (\textit{session-based recommendation})} dựa trực tiếp vào chuỗi tương tác ngắn hạn vừa xảy ra.
 
-Bên cạnh phản hồi ngầm chỉ có lượt xem (\texttt{view}), các sàn thương mại điện tử luôn ghi nhận đồng thời chuỗi hành vi có mức độ thể hiện ý định tăng dần như xem chi tiết (\texttt{view}), thêm vào giỏ hàng (\texttt{addtocart}) và thanh toán mua hàng (\texttt{transaction}). Trên dữ liệu RetailRocket, sự kiện \texttt{view} chiếm tới \PctView{}, trong khi \texttt{addtocart} chỉ chiếm \PctCart{} và \texttt{transaction} chỉ chiếm \PctTrans{}. Sự mất cân bằng cực đoan này đặt ra hai thách thức thực tiễn:
+Động lực nghiên cứu của đề tài xuất phát từ ba thách thức cốt lõi:
 \begin{enumerate}[leftmargin=1.5em]
-  \item Các mô hình chuỗi hoặc láng giềng cổ điển khi xử lý hỗn hợp đa hành vi bằng một trọng số tuyến tính hay một embedding cộng thêm dễ bị nhiễu thống kê hoặc lệch thang điểm, dẫn đến hiệu năng thấp hơn cả mô hình chỉ xét mã sản phẩm.
-  \item Nhiều đánh giá ngoại tuyến trong văn liệu chưa kiểm soát triệt để rò rỉ dữ liệu từ tương lai (thuộc tính sản phẩm, tình trạng tồn kho, chia ngẫu nhiên cắt đôi phiên) hoặc loại bỏ sản phẩm ngoài từ vựng ra khỏi mẫu số đánh giá, khiến kết quả khó phản ánh chính xác hành vi hệ thống thực tế.
+  \item \textbf{Mất cân bằng đa hành vi nghiêm trọng:} Trong \EventsClean{} sự kiện sạch, lượt xem (\texttt{view}) chiếm tới \PctView{}, thêm giỏ (\texttt{addtocart}) chiếm \PctCart{} và mua hàng (\texttt{transaction}) chỉ chiếm \PctTrans{}. Cách đưa tín hiệu hành vi vào mô hình (cộng trực tiếp ở Tầng~1 hay tách đặc trưng ở Tầng~2) ảnh hưởng quyết định đến chất lượng xếp hạng.
+  \item \textbf{Kiến trúc lai hai tầng:} Không có mô hình đơn lẻ nào tối ưu toàn diện: mô hình láng giềng phiên (\textbf{VSTAN}) mạnh về ngữ cảnh ý định nhưng tỷ lệ thiếu hàng xóm cao, còn mạng tuần tự (\textbf{GRU4Rec}) phủ rộng gần như toàn bộ truy vấn nhờ không gian ẩn liên tục. Kết hợp hai nguồn truy hồi qua bộ xếp hạng học máy (\textbf{LightGBM LambdaRank}) giúp tận dụng ưu thế của cả hai nhánh.
+  \item \textbf{Chống rò rỉ và tái lập ngoại tuyến:} Nhiều đánh giá cũ loại bỏ sản phẩm hiếm/mới (OOV), bỏ qua trạng thái tồn kho \texttt{available} hoặc cắt đôi phiên khi chia tập. Đồ án thiết lập một giao thức chặt chẽ, giữ nguyên toàn bộ truy vấn khó trong mẫu số và khóa \FrozenCount{} tệp hiện vật bằng SHA-256.
 \end{enumerate}
 
-\section{Định nghĩa hai bài toán và câu hỏi nghiên cứu}
-Đồ án định nghĩa hai bài toán đánh giá song hành trên tiền tố phiên 30 phút $P_q = (g_1, \dots, g_t)$, trong đó $g_k$ là một \textit{nhóm dấu thời gian} chứa mọi sự kiện cùng cặp \texttt{(session\_id, timestamp)}:
+\section{Mục tiêu nghiên cứu}
+
+\subsection{Mục tiêu tổng quát}
+Xây dựng, huấn luyện và kiểm định có đối chứng một đường ống gợi ý theo phiên đa hành vi hoàn chỉnh trên dữ liệu \textbf{RetailRocket} theo kiến trúc hai tầng (\textit{Retrieval} $\to$ \textit{Reranking}), dự đoán danh sách Top-20 sản phẩm phân biệt $L_q = (\hat{i}_1, \dots, \hat{i}_{20})$ cho nhóm tương tác kế tiếp $g_{t+1}$ từ tiền tố phiên 30 phút $P_q = (g_1, \dots, g_t)$.
+
+\subsection{Mục tiêu cụ thể và câu hỏi nghiên cứu}
+Đồ án định nghĩa hai bài toán đánh giá song hành trên cùng hệ thống:
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Bài toán chính (\texttt{next}):} Dự đoán danh sách có thứ tự gồm $K=20$ sản phẩm phân biệt $L_q = (\hat{i}_1, \dots, \hat{i}_{20})$ cho tập sản phẩm xuất hiện ở nhóm kế tiếp $G_q = \{i_e \mid e \in g_{t+1}\}$ (tính mọi hành vi \texttt{view}, \texttt{addtocart}, \texttt{transaction}). Tổng cộng có \TrainQueries{} truy vấn huấn luyện, \ValQueries{} truy vấn Validation và \TestQueries{} truy vấn Test.
-  \item \textbf{Bài toán hướng mua (\texttt{strong}):} Tập con các truy vấn có ít nhất một hành vi ý định mạnh (\texttt{addtocart} hoặc \texttt{transaction}) ở $g_{t+1}$, đánh giá mức độ xếp hạng đúng các sản phẩm giỏ/mua đó (\ValStrongQueries{} truy vấn ở Validation và \TestStrongQueries{} truy vấn ở Test).
+  \item \textbf{Bài toán chính (\texttt{next}):} dự đoán mọi sản phẩm xuất hiện ở nhóm kế tiếp $g_{t+1}$ (\TrainQueries{} truy vấn Train, \ValQueries{} Validation, \TestQueries{} Test).
+  \item \textbf{Bài toán hướng mua (\texttt{strong}):} tập con các truy vấn có ít nhất một hành vi ý định mạnh (\texttt{addtocart} hoặc \texttt{transaction}) ở $g_{t+1}$ (\ValStrongQueries{} Validation, \TestStrongQueries{} Test).
 \end{itemize}
 
-Trên nền tảng giao thức sạch và tái lập với hạt giống cố định \texttt{seed = \SeedVal{}}, đồ án tập trung trả lời hai câu hỏi nghiên cứu trọng tâm:
+Trên nền giao thức cố định (\texttt{seed = \SeedVal{}}), đồ án trả lời hai câu hỏi nghiên cứu trọng tâm:
 \begin{description}[leftmargin=1.5em]
-  \item[RQ1 (Đóng góp của đa hành vi):] Tín hiệu hành vi (\texttt{view}, \texttt{addtocart}, \texttt{transaction}) cải thiện hay làm giảm hiệu năng gợi ý khi đưa vào mô hình Tầng~1 (nhân trọng số láng giềng VSTAN, cộng embedding hành vi trong GRU4Rec) so với khi đưa vào Tầng~2 dưới dạng đặc trưng định lượng cho bộ xếp hạng lại LightGBM Reranker?
-  \item[RQ2 (Vai trò của thứ tự chuỗi):] Trong mô hình tuần tự GRU4Rec, bao nhiêu phần trăm lợi ích đến từ việc nhận biết đầy đủ thứ tự toàn bộ tiền tố trước đó, và bao nhiêu phần trăm chỉ đến từ nhận diện nhóm tương tác cuối cùng $g_t$?
+  \item[RQ1 (Đóng góp của đa hành vi):] Tín hiệu \texttt{view}, \texttt{addtocart}, \texttt{transaction} mang lại lợi ích khi đưa trực tiếp vào mô hình Tầng~1 (VSTAN trọng số hành vi, GRU4Rec đa hành vi) hay khi tách thành 16 đặc trưng định lượng cho LightGBM Reranker Tầng~2?
+  \item[RQ2 (Vai trò của thứ tự chuỗi):] Trong mô hình tuần tự GRU4Rec, bao nhiêu phần trăm lợi ích đến từ toàn bộ thứ tự tiền tố và bao nhiêu phần trăm chỉ tập trung tại nhóm tương tác cuối cùng $g_t$?
 \end{description}
 
-\section{Đóng góp chính và cấu trúc báo cáo}
-Đồ án hoàn thiện trọn vẹn một đường ống khoa học dữ liệu từ làm sạch đến kiểm định đối chứng gồm 4 đóng góp cụ thể:
-\begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Giao thức tiền xử lý và đánh giá chống rò rỉ:} Khắc phục bài toán sự kiện trùng dấu thời gian (\GroupsMultiEvent{} nhóm), dựng lịch sử thuộc tính \textit{as-of} cho \PropertyKept{} bản ghi cập nhật hợp lệ, kiểm định tự động \DataChecksCount/\DataChecksCount{} quy tắc dữ liệu và \PytestCount/\PytestCount{} kiểm thử đơn vị \texttt{pytest}.
-  \item \textbf{Đối chứng sạch hai mô hình Tầng~1 tiêu chuẩn:} Tái hiện hoàn chỉnh họ Session-KNN (\textbf{SKNN}, \textbf{STAN}, \textbf{VSTAN}) bằng ma trận thưa CSR và \textbf{GRU4Rec} với \textit{Constrained Embedding} cùng hàm mất mát \textbf{BPR-max} theo bản chính thức của \textcite{hidasi2023reproducibility}, cho thấy BPR-max vượt Cross-Entropy \DeltaBprCeValNdcg{} \texttt{NDCG@20} trên Validation và GRU4Rec gốc đạt sức mạnh ngang hàng VSTAN trên cả Validation và Test.
-  \item \textbf{Kiến trúc hai tầng bứt phá với LightGBM Reranker:} Phối hợp danh sách ứng viên từ VSTAN và GRU4Rec gốc qua 29 đặc trưng miền dữ liệu (lặp lại, hành vi theo giỏ hàng và đồ thị đồng thêm giỏ, danh mục \textit{as-of}, ngữ cảnh và phổ biến), nâng \texttt{NDCG@20} Test lên \NdcgRerankNextBehTest{} (\GainRerankVsVstanNdcgPct{} so với VSTAN) ở bài toán \texttt{next} và \NdcgStrongBehTest{} ở bài toán \texttt{strong}.
-  \item \textbf{Trả lời định lượng RQ1/RQ2 bằng Paired Bootstrap và đối chiếu công bố:} Khẳng định lợi ích thực chất của đặc trưng hành vi nằm ở tầng xếp hạng lại thay vì Tầng~1, giải thích sự khác biệt giao thức so với các nghiên cứu đã xuất bản trên RetailRocket.
-\end{enumerate}
-
-Phần còn lại của báo cáo được tổ chức như sau: Chương~\ref{ch:tongquan} trình bày tổng quan nghiên cứu liên quan; Chương~\ref{ch:dulieu} mô tả dữ liệu và giao thức đánh giá; Chương~\ref{ch:kientruc} trình bày kiến trúc hệ thống và kỹ thuật mô hình; Chương~\ref{ch:thucnghiem} báo cáo toàn bộ kết quả thực nghiệm và kiểm định giả thuyết; Chương~\ref{ch:doichieu} đối chiếu với các công bố khoa học, phân tích giới hạn và kết luận.
+Bố cục báo cáo gồm 7 chương: Chương~\ref{ch:lythuyet} trình bày cơ sở lý thuyết; Chương~\ref{ch:dulieu} phân tích dữ liệu và quy trình tiền xử lý chống rò rỉ; Chương~\ref{ch:mohinh} mô tả chi tiết xây dựng và triển khai các mô hình hai tầng; Chương~\ref{ch:thucnghiem} báo cáo kết quả thực nghiệm, kiểm định RQ1/RQ2 và đối chiếu 6 công bố; Chương~\ref{ch:hethong} tổng hợp đóng gói mã nguồn, kiểm thử và khó khăn -- cách giải quyết; Chương~\ref{ch:ketluan} kết luận và nêu hướng phát triển.

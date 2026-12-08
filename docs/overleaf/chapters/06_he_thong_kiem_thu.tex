@@ -1,0 +1,39 @@
+\chapter{Đóng gói hệ thống, kiểm thử và khó khăn -- cách giải quyết}
+\label{ch:hethong}
+
+\section{Kiến trúc mã nguồn và hiện vật đóng băng SHA-256}
+Toàn bộ mã nguồn được đóng gói thành thư viện Python cài đặt được \texttt{src/rr/} gồm ba phân hệ tách biệt: \texttt{rr.data} (đọc bảng Parquet, dựng mẫu \texttt{prefix}--\texttt{target}, bộ lọc ứng viên \texttt{CandidateFilter} và tra cứu \textit{as-of}), \texttt{rr.models} (Popularity, Session-KNN CSR, GRU4Rec BPR-max, CoCartGraph và LightGBM Reranker) và \texttt{rr.eval} (thang đo \texttt{@20}, lát cắt và Paired Bootstrap). Quy trình tái lập được tổ chức gọn trong 10 notebook sạch (đã gỡ toàn bộ output) đánh số tuần tự từ \texttt{01} đến \texttt{09} cùng notebook kiểm định dữ liệu.
+
+Ở bước nghiệm thu cuối (\texttt{notebook 09}), chữ ký SHA-256 của toàn bộ \FrozenCount{} hiện vật chính thức được khóa cố định tại \texttt{reports/09\_final/frozen.json}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Giao thức (\texttt{1} tệp):} \texttt{configs/protocol.json} (phiên bản \ProtocolVersion{}, \texttt{seed = \SeedVal{}}).
+  \item \textbf{Báo cáo Validation (\texttt{4} tệp):} \texttt{reports/\{05\_popularity, 06\_knn, 07\_gru4rec, 08\_reranker\}/metrics.json}.
+  \item \textbf{Trọng số mô hình (\texttt{8} tệp):} hai mô hình PyTorch \texttt{models/gru4rec\_item/\{model.pt, config.json\}}, \texttt{models/gru4rec/\{model.pt, config.json\}} và 4 booster LightGBM \texttt{models/reranker/\{next, strong\}\_\{no\_behavior, behavior\_features\}.txt}.
+\end{itemize}
+
+\section{Kiểm thử tự động}
+Chất lượng mã nguồn và bất biến chống rò rỉ được kiểm chứng tự động ở hai cấp độ:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Kiểm định dữ liệu (\DataChecksCount/\DataChecksCount{} \texttt{PASS}):} \texttt{kiem\_tra\_ket\_qua\_xu\_ly.ipynb} kiểm tra tính duy nhất sau bỏ trùng, tính đơn điệu thời gian trong phiên, không giao cắt phiên giữa Train/Validation/Test và tính toàn vẹn nhóm dấu thời gian.
+  \item \textbf{Kiểm thử đơn vị (\PytestCount/\PytestCount{} \texttt{passed}):} bộ 9 tệp kiểm thử trong \texttt{tests/} chạy bằng lệnh \texttt{python -B -m pytest tests -p no:cacheprovider}, xác minh bất biến tra cứu \textit{as-of}, lọc ứng viên \texttt{CandidateFilter}, công thức \texttt{HR/Recall/MRR/NDCG@20}, hàm mất mát BPR-max, đặc trưng Reranker và cơ chế dự phòng Popularity.
+\end{enumerate}
+
+\section{Khó khăn và cách giải quyết}
+Bảng~\ref{tab:challenges} tổng kết các khó khăn kỹ thuật trọng tâm gặp phải trong quá trình triển khai và giải pháp đã kiểm chứng.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp các khó khăn kỹ thuật và cách giải quyết trong đồ án.}
+\label{tab:challenges}
+\begin{tabularx}{\textwidth}{p{4.6cm}Y}
+\toprule
+\textbf{Khó khăn gặp phải} & \textbf{Cách giải quyết đã triển khai} \\
+\midrule
+Rò rỉ thời gian qua biên phiên, sự kiện đồng thời và thuộc tính tương lai & Chia nguyên phiên 80/10/10 loại bỏ \BoundarySessions{} phiên biên (\BoundaryEvents{} sự kiện); lấy nhóm dấu thời gian làm đơn vị bước (\GroupsMultiEvent{} nhóm đồng thời); nén \PropertyKept{} cập nhật \textit{as-of} chỉ đọc mốc $\le t$. \\
+Mất cân bằng hành vi cực đoan (\PctView{} \texttt{view} vs \PctTrans{} \texttt{transaction}) & Giữ nguyên không ép trọng số hành vi ở Tầng~1 (vốn làm giảm điểm VSTAN/GRU); tách hai bài toán \texttt{next}/\texttt{strong} và đưa 16 đặc trưng hành vi kèm đồ thị \textbf{CoCartGraph} vào Tầng~2. \\
+VSTAN có tỷ lệ fallback cao (\FbVstanAnyPct{} Test), còn GRU4Rec yếu hơn ở \texttt{strong} & Hợp nhất ứng viên đa nguồn ($\text{Top-100 VSTAN} \cup \text{Top-100 GRU gốc} \cup \text{Prefix}$) để GRU bù độ phủ còn VSTAN đóng góp tín hiệu ý định mạnh. \\
+Huấn luyện Reranker dễ rò rỉ hoặc cắt ngắn tập Train nếu tách thêm một lát & Huấn luyện \textbf{2-fold OOF} theo nguyên phiên trên Validation, refit 100\% Validation bằng số vòng tối ưu trung bình và dùng khoảng cách điểm chuẩn hóa (\texttt{score\_gap}) giảm lệch phân phối sau refit. \\
+Tốn bộ nhớ và chậm khi tính láng giềng trên 1,4 triệu phiên và 212 nghìn item & Chuyển toàn bộ bộ đếm Session-KNN sang ma trận thưa \texttt{scipy.sparse} CSR và cố định cửa sổ 500 phiên gần nhất, cho phép chạy toàn bộ pipeline tái lập trên CPU phổ thông. \\
+\bottomrule
+\end{tabularx}
+\end{table}

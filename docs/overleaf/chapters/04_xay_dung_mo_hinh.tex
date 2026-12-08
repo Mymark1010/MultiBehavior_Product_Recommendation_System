@@ -1,0 +1,64 @@
+\chapter{Xây dựng và triển khai mô hình}
+\label{ch:mohinh}
+
+\section{Tổng quan kiến trúc đường ống hai tầng}
+Hệ thống được thiết kế theo kiến trúc hai tầng tuần tự nhằm dung hòa độ bao phủ rộng trên danh mục hơn 212 nghìn sản phẩm với độ chính xác xếp hạng cao trên đa hành vi:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Tầng 1 (Truy hồi ứng viên -- Candidate Generation):} Hai mô hình bổ trợ nhau là \textbf{VSTAN} (mạnh về ngữ cảnh phiên gần đây và ý định mua) cùng \textbf{GRU4Rec gốc bản chính thức BPR-max} (phủ rộng gần như toàn bộ truy vấn) sinh danh sách Top-100 thô kết hợp với các sản phẩm đã xuất hiện trong tiền tố phiên.
+  \item \textbf{Tầng 2 (Xếp hạng lại -- LightGBM Reranking):} Trích xuất 29 đặc trưng cho mỗi cặp \texttt{(truy vấn, ứng viên)} (gồm 13 đặc trưng phi hành vi và 16 đặc trưng đa hành vi kèm đồ thị đồng thêm giỏ \textbf{CoCartGraph}), sau đó huấn luyện \textbf{LightGBM LambdaRank} tối ưu trực tiếp \texttt{NDCG@20} riêng cho hai bài toán \texttt{next} và \texttt{strong}.
+  \item \textbf{Hậu xử lý thống nhất (\texttt{finalize\_topk}):} Mọi mô hình Tầng~1 và Tầng~2 đều qua cùng bộ lọc \texttt{CandidateFilter} tại mốc thời gian $t$ và bù bằng danh sách dự phòng \textbf{Popularity Top-2000} nếu thiếu 20 sản phẩm hợp lệ.
+\end{enumerate}
+
+\section{Các mô hình Tầng 1: Truy hồi và đối chứng}
+
+\subsection{Popularity có trọng số hành vi (\texttt{NB05})}
+Tính tổng trọng số sự kiện trên tập fit theo ba hành vi \texttt{view : addtocart : transaction}. Cấu hình tối ưu trên Validation là \texttt{pop\_v1\_c10\_b10} ($1 : 10 : 10$), đạt \texttt{NDCG@20 = \NdcgPopBestVal{}} (vượt bản đều \NdcgPopUniformVal{}) và cung cấp danh sách dự phòng Top-2000 cho mọi mô hình.
+
+\subsection{Họ Session-KNN tối ưu bằng ma trận CSR (\texttt{NB06})}
+Cài đặt ba biến thể \textbf{SKNN}, \textbf{STAN} và \textbf{VSTAN} trên ma trận thưa CSR (\texttt{src/rr/models/baselines.py}) với $k = 200$ láng giềng lấy trong $500$ phiên gần nhất:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{SKNN:} độ tương đồng Cosine trên tập sản phẩm phiên (Validation \NdcgSknnVal{}).
+  \item \textbf{STAN:} bổ sung suy giảm vị trí tiền tố $\lambda_1 = 1{,}0$, suy giảm độ mới phiên $\lambda_2 = 30$ ngày ($2{.}592{.}000{.}000\text{ ms}$) và khoảng cách trong phiên láng giềng $\lambda_3 = 0{,}5$ (Validation \NdcgStanVal{}).
+  \item \textbf{VSTAN:} bổ sung hệ số hiếm $\lambda_{\text{idf}} = 2{,}0$ (Validation \NdcgVstanVal{}). Khi gán trọng số hành vi ($1:2:5$ trở lên), điểm giảm còn \NdcgVstanBehVal{} nên hệ thống chốt \textbf{VSTAN trọng số đều ($1:1:1$)}.
+\end{itemize}
+
+\subsection{GRU4Rec chính thức (BPR-max), biến thể đa hành vi và kiểm chứng thứ tự (\texttt{NB07})}
+Cấu hình chốt (\texttt{models/gru4rec*/config.json}): 1 lớp GRU ẩn kích thước $d = 224$, \textit{Constrained Embedding} chia sẻ trọng số bảng $E \in \mathbb{R}^{|\mathcal{V}| \times 224}$ cho cả đầu vào và đầu ra, \texttt{batch\_size = 80}, \texttt{n\_neg = 2.048} lấy mẫu theo độ phổ biến ($\alpha = 0{,}5$), \texttt{dropout\_embed = 0,5}, \texttt{dropout = 0,05}, \texttt{lr = 0,002}, \texttt{epochs = 2}, \texttt{max\_len = 51}, hàm mất mát \textbf{BPR-max} ($\text{bpreg} = 1{,}0$, $\text{elu} = 0{,}5$).
+
+Hai trục đối chứng có kiểm soát được cài đặt trên cùng khung mã nguồn (\texttt{src/rr/models/gru.py}):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Đối chứng RQ1:} so sánh trực tiếp \texttt{gru4rec\_item} (chỉ dùng mã sản phẩm) với \texttt{gru4rec} (cộng thêm vector nhúng loại hành vi \texttt{view}/\texttt{addtocart}/\texttt{transaction} vào đầu vào bước $g_t$).
+  \item \textbf{Kiểm chứng RQ2 (\textit{Order Ablation}):} giữ nguyên trọng số đã huấn luyện, suy luận trên 3 chế độ tiền tố: đúng thứ tự (\texttt{ordered}), xáo trộn toàn bộ (\texttt{shuffled}) và xáo trộn phần đầu nhưng giữ nguyên nhóm cuối (\texttt{shuffled\_keep\_last}).
+\end{itemize}
+
+\section{Kiến trúc lai ghép Tầng 2: Sinh ứng viên và LightGBM Reranking}
+
+\subsection{Chiến lược sinh ứng viên đa nguồn}
+Với mỗi truy vấn $q$, tập ứng viên $C_q$ là hợp của Top-100 thô từ VSTAN, Top-100 thô từ GRU4Rec gốc và các sản phẩm đã xuất hiện trong tiền tố phiên $P_q$. Trên Validation, tập hợp này trung bình gồm $148{,}8$ ứng viên/truy vấn ở bài toán \texttt{next} (độ phủ đích \texttt{70,36\%}) và $159{,}3$ ứng viên/truy vấn ở bài toán \texttt{strong} (độ phủ \texttt{90,40\%}).
+
+\subsection{Trích xuất 29 đặc trưng và đồ thị CoCartGraph}
+Bảng~\ref{tab:features29} tổng hợp 6 nhóm với tổng cộng 29 đặc trưng (\texttt{src/rr/models/rerank.py}). Để cô lập đóng góp đa hành vi cho RQ1, cấu hình đối chứng \texttt{no\_behavior} chỉ dùng đúng \textbf{13} đặc trưng phi hành vi, còn cấu hình đầy đủ \texttt{behavior\_features} bổ sung thêm \textbf{16} đặc trưng hành vi và đồ thị đồng thêm giỏ \textbf{CoCartGraph} (xây thuần túy trên tập fit).
+
+\begin{table}[H]
+\centering
+\caption{Phân nhóm 29 đặc trưng của LightGBM Reranker (\texttt{13} phi hành vi + \texttt{16} hành vi).}
+\label{tab:features29}
+\begin{tabularx}{\textwidth}{llrY}
+\toprule
+\textbf{Cấu hình} & \textbf{Nhóm} & \textbf{Số ĐT} & \textbf{Ý nghĩa thiết kế} \\
+\midrule
+\texttt{no\_behavior} & \texttt{base} & 5 & Thứ hạng và khoảng cách điểm so với đỉnh của VSTAN \& GRU4Rec gốc (\texttt{vstan\_rank}, \texttt{vstan\_score\_gap}, \texttt{gru4rec\_item\_rank}, \texttt{gru4rec\_item\_score\_gap}, \texttt{n\_lists}). \\
+\texttt{no\_behavior} & \texttt{repeat} & 4 & Số lần xuất hiện trong tiền tố, lần cuối, cờ nằm ở nhóm cuối, độ trễ vị trí tính từ cuối phiên. \\
+\texttt{no\_behavior} & \texttt{popularity} & 1 & Điểm phổ biến tổng hợp chuẩn hóa trên tập fit. \\
+\texttt{no\_behavior} & \texttt{category} & 1 & Độ khớp danh mục \textit{as-of} với các sản phẩm trong tiền tố tại mốc $t$. \\
+\texttt{no\_behavior} & \texttt{context} & 2 & Độ dài tiền tố (số nhóm dấu thời gian và số sản phẩm phân biệt). \\
+\midrule
+\texttt{behavior\_features} & \texttt{behavior} & 16 & Tách tần suất và độ trễ từng loại (\texttt{view}, \texttt{addtocart}, \texttt{transaction}), cờ trong giỏ chưa mua (\texttt{carted\_not\_bought}), ngữ cảnh giỏ toàn phiên \& danh mục giỏ, điểm lan truyền đồ thị \textbf{CoCartGraph} (\texttt{cocart\_from\_strong}, \texttt{cocart\_from\_views}), cùng phổ biến theo hành vi và tỷ lệ chuyển đổi làm mịn Bayes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Huấn luyện LightGBM LambdaRank 2-fold OOF và chuyển giao sang Test}
+Mô hình sử dụng \texttt{objective = lambdarank}, \texttt{metric = ndcg}, \texttt{eval\_at = [20]}, \texttt{lambdarank\_truncation\_level = 20}, \texttt{num\_leaves = 63}, \texttt{min\_data\_in\_leaf = 50}, \texttt{learning\_rate = 0,05}, \texttt{feature\_fraction = 0,9}, \texttt{bagging\_fraction = 0,8} và tối đa 60 mẫu âm mỗi truy vấn.
+
+Để không cắt bớt lịch sử tập Train mà vẫn chống rò rỉ trên Validation, Reranker huấn luyện theo cơ chế \textbf{2-fold Out-of-Fold (OOF)} chia theo nguyên phiên trên tập Validation (\ValQueries{} query \texttt{next}, \ValStrongQueries{} query \texttt{strong}). Khi chuyển sang Test (\texttt{NB09}), mỗi tổ hợp \texttt{(bài toán, cấu hình)} được huấn luyện lại thành một booster trên 100\% tập Validation với số vòng lặp bằng trung bình số vòng tối ưu của hai fold OOF (tạo 4 tệp booster đóng băng) và suy luận trên ứng viên của hai mô hình Tầng~1 đã refit trên \texttt{train + validation}.
