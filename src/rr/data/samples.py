@@ -13,10 +13,36 @@ BEHAVIORS = ["view", "addtocart", "transaction"]
 PAD_IDX, UNK_IDX, FIRST_IDX = 0, 1, 2
 
 
-def build_vocab(events: pd.DataFrame) -> pd.DataFrame:
-    """D5: every item of the given events, sorted by itemid, item_idx from 2 (PAD=0, UNK=1)."""
-    items = np.sort(events["itemid"].unique()).astype(np.int64)
+def build_vocab(events: pd.DataFrame, min_support: int = 1) -> pd.DataFrame:
+    """D5: items in ``events`` with count >= ``min_support``, sorted by itemid, item_idx from 2 (PAD=0, UNK=1)."""
+    if min_support < 1:
+        raise ValueError("min_support phải >= 1.")
+    if min_support > 1:
+        counts = events["itemid"].value_counts()
+        items = np.sort(counts[counts >= min_support].index.to_numpy(dtype=np.int64))
+    else:
+        items = np.sort(events["itemid"].unique()).astype(np.int64)
     return pd.DataFrame({"itemid": items, "item_idx": np.arange(FIRST_IDX, FIRST_IDX + len(items), dtype=np.int64)})
+
+
+def filter_events_by_vocab(events: pd.DataFrame, vocab: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Filter events to items in ``vocab`` and rebuild consecutive ``group_id`` and ``group_index`` per session."""
+    keep_items = vocab["itemid"].to_numpy(dtype=np.int64)
+    ev = events[events["itemid"].isin(keep_items)].copy()
+    sort_cols = ["session_id", "timestamp", "event_id"] if "event_id" in ev else ["session_id", "timestamp"]
+    ev = ev.sort_values(sort_cols, kind="stable").reset_index(drop=True)
+    new_group = (
+        ev["session_id"].ne(ev["session_id"].shift(fill_value=-1))
+        | ev["timestamp"].ne(ev["timestamp"].shift(fill_value=-1))
+    ).fillna(True)
+    ev["group_id"] = new_group.cumsum().astype(np.int64)
+    group_cols = ["group_id", "session_id", "visitorid", "timestamp"]
+    if "split" in ev:
+        group_cols.append("split")
+    groups = ev.loc[new_group, group_cols].copy().reset_index(drop=True)
+    groups["group_index"] = (groups.groupby("session_id", sort=False).cumcount() + 1).astype(np.int32)
+    ev["group_index"] = ev["group_id"].map(groups.set_index("group_id")["group_index"]).astype(np.int32)
+    return ev, groups
 
 
 def encode(itemids, vocab: pd.DataFrame) -> np.ndarray:

@@ -1,112 +1,225 @@
-# Đánh giá Thực nghiệm, Kiểm định Giả thuyết và Đối chiếu Công bố
+# Đánh giá Thực nghiệm theo Hai Bài toán và Đối chiếu Công bố
 
-Tài liệu tổng hợp thiết lập đánh giá, kết quả chính thức trên Validation và Test (`reports/05..09/metrics.json`, `seed = 2026`), kiểm định `RQ1`/`RQ2`, đối chiếu với **5 công bố benchmark theo 4 mức ưu tiên trên RetailRocket**, cùng khó khăn và giới hạn thực nghiệm.
+Tài liệu tổng hợp thiết lập đánh giá, kết quả chính thức trên Validation và Test (`reports/05..09/metrics.json`, `seed = 2026`) cho **hai bài toán**: **Bài toán 1 — sản phẩm tương tác kế tiếp (`next`)** và **Bài toán 2 — thêm giỏ / mua (`strong`)**; đối chiếu với **4 công bố benchmark trên RetailRocket** (chỉ áp dụng cho bài toán `next`), cùng khó khăn và giới hạn thực nghiệm.
 
 ---
 
 ## 1. Thiết lập thực nghiệm và thước đo đánh giá (`K = 20`)
 
-- **Môi trường & tái lập:** Python `3.14.5` (CPU), `torch==2.15.0`, `lightgbm==4.7.0`, `scipy==1.18.1`; kiểm thử tự động `65/65 passed` (`pytest`); khóa `13/13` tệp giao thức, kết quả Validation và trọng số mô hình bằng SHA-256 tại `reports/09_final/frozen.json`.
-- **Thang đo tại `K = 20`:** `NDCG@20` (chỉ số lựa chọn chính), `HR@20`, `Recall@20`, `MRR@20` tính trên từng truy vấn rồi lấy trung bình; mọi truy vấn có mục tiêu OOV hoặc `available = 0` đều giữ nguyên trong mẫu số và nhận điểm `0`.
-- **Kiểm định thống kê:** Paired Bootstrap theo từng truy vấn (`1.000` lần lặp có hoàn lại) ước lượng khoảng tin cậy `95%` của $\Delta\text{NDCG@20}$ và ngưỡng hiệu ứng phát hiện được ở công suất 80% ($\text{mde}_{80} = 2,8 \times \text{SE}$).
-- **Lưu ý minh bạch:** Kết quả Test ở `reports/09_final/metrics.json` là **phân tích sau kiểm định (*post-hoc*)** do một số thiết kế (lọc `available`, bộ đặc trưng Reranker) được hoàn thiện sau khi quan sát tập Test.
+- **Môi trường & tái lập:** Python `3.14.5` (CPU), `torch==2.15.0`, `lightgbm==4.7.0`, `scipy==1.18.1`; kiểm thử tự động `66/66 passed` (`pytest`); khóa `13/13` tệp giao thức, kết quả Validation và trọng số mô hình bằng SHA-256 tại `reports/09_final/frozen.json`.
+- **Hai bài toán:**
+  - **`next`:** đích là mọi sản phẩm khách tương tác ở bước kế tiếp $g_{t+1}$ (xem, thêm giỏ hoặc mua); `75.975` truy vấn Validation, `70.270` truy vấn Test.
+  - **`strong`:** chỉ xét các bước kế tiếp có thêm giỏ hoặc mua; đích là các sản phẩm đó; `7.488` truy vấn Validation, `6.314` truy vấn Test.
+- **Thang đo tại `K = 20`:** `NDCG@20` (chỉ số lựa chọn chính), `HR@20`, `Recall@20`, `MRR@20` tính trên từng truy vấn rồi lấy trung bình; đã lọc bỏ sản phẩm hiếm (`< 5` lượt trên Train → `78.110` sản phẩm), loại OOV trước khi tái lập nhóm (`0,00%` OOV) và tắt lọc `available = 0` (`100,00%` trần mục tiêu hợp lệ trên Validation và Test).
+- **Cách so sánh mô hình:** mọi mô hình được chấm trên cùng tập truy vấn; chênh lệch được báo cáo trực tiếp bằng hiệu `NDCG@20` giữa hai mô hình. Thí nghiệm hành vi mỗi lần chỉ thay đổi một yếu tố, giữ nguyên phần còn lại.
+- **Lưu ý minh bạch:** Quy trình lọc dữ liệu cùng một số thiết kế (bộ đặc trưng Reranker) được hoàn thiện sau khi quan sát tập Test nên các số liệu Test trong `reports/09_final/metrics.json` là **phân tích hậu nghiệm (*post-hoc*)**.
 
 ---
 
-## 2. Kết quả so sánh các phương pháp
-
-### 2.1. Tập Validation — Chọn mô hình Tầng 1 và OOF Tầng 2 (`92.566` `next`; `8.435` `strong`)
+## 2. Validation — chọn mô hình Tầng 1 và OOF Tầng 2 (`75.975` `next`; `7.488` `strong`)
 
 | Bài toán | Mô hình / Cấu hình | HR@20 | MRR@20 | NDCG@20 |
 | --- | --- | ---: | ---: | ---: |
-| `next` | Popularity (`uniform`) | 0,0132 | 0,0026 | 0,0049 |
-| `next` | Popularity (`pop_v1_c10_b10`) | 0,0160 | 0,0036 | 0,0061 |
-| `next` | SKNN (`uniform`) | 0,4452 | 0,2678 | 0,3085 |
-| `next` | STAN (`uniform`) | 0,4493 | 0,2872 | 0,3244 |
-| `next` | VSTAN (`uniform`) / VSTAN (`beh`) | 0,4491 / — | 0,2879 / — | **0,3249** / 0,3237 |
-| `next` | GRU4Rec gốc (`Log-Q CE`) | 0,4125 | 0,2612 | 0,2955 |
-| `next` | GRU4Rec gốc (`BPR-max`) | 0,4504 | 0,2904 | **0,3269** |
-| `next` | GRU4Rec đa hành vi (`BPR-max`) | 0,4475 | 0,2898 | 0,3257 |
-| `next` | Reranker LightGBM `no_behavior` (OOF, 13 ĐT) | 0,4938 | 0,3142 | 0,3554 |
-| `next` | **Reranker LightGBM `behavior_features` (OOF, 29 ĐT)** | **0,4937** | **0,3160** | **0,3567** |
-| `strong` | Reranker LightGBM `no_behavior` (OOF, 13 ĐT) | 0,7896 | 0,7085 | 0,7263 |
-| `strong` | **Reranker LightGBM `behavior_features` (OOF, 29 ĐT)** | **0,7910** | **0,7196** | **0,7348** |
+| `next` | Popularity (`uniform`) | 0,0130 | 0,0025 | 0,0047 |
+| `next` | Popularity (`pop_v1_c2_b1`) | 0,0136 | 0,0037 | 0,0057 |
+| `next` | SKNN (`uniform`) | 0,6136 | 0,3740 | 0,4292 |
+| `next` | STAN (`uniform`) | 0,6130 | 0,4001 | 0,4493 |
+| `next` | VSTAN (`uniform`) / VSTAN (trọng số hành vi tốt nhất) | 0,6123 / 0,6120 | 0,4007 / 0,4004 | **0,4496** / 0,4493 |
+| `next` | GRU4Rec gốc (`BPR-max`, ep 3) | **0,6274** | 0,4073 | **0,4574** |
+| `next` | GRU4Rec đa hành vi (`BPR-max`, ep 3) | 0,6258 | **0,4074** | 0,4571 |
+| `next` | Reranker LightGBM `no_behavior` (OOF, 13 ĐT) | 0,6712 | 0,4396 | 0,4927 |
+| `next` | **Reranker LightGBM `behavior_features` (OOF, 29 ĐT)** | **0,6735** | **0,4422** | **0,4952** |
+| `strong` | Reranker LightGBM `no_behavior` (OOF, 13 ĐT) | 0,8961 | 0,8072 | 0,8269 |
+| `strong` | **Reranker LightGBM `behavior_features` (OOF, 29 ĐT)** | **0,8970** | **0,8203** | **0,8370** |
 
-### 2.2. Tập Test — Tổng hợp sau refit `train + validation` (`92.468` `next`; `7.827` `strong`)
-
-| Bài toán | Mô hình / Hệ thống | HR@20 | Recall@20 | MRR@20 | NDCG@20 |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `next` | Popularity (`pop_v1_c10_b10`) | 0,0139 | 0,0138 | 0,0041 | 0,0061 |
-| `next` | VSTAN (`uniform`) | 0,4238 | 0,4235 | 0,2648 | 0,3013 |
-| `next` | GRU4Rec gốc (`gru4rec_item`, BPR-max) | 0,4227 | 0,4224 | 0,2668 | 0,3024 |
-| `next` | GRU4Rec đa hành vi (`gru4rec`, BPR-max) | 0,4208 | 0,4205 | 0,2663 | 0,3015 |
-| `next` | Reranker `no_behavior` (13 ĐT) | 0,4685 | 0,4683 | 0,2906 | 0,3314 |
-| `next` | **Reranker `behavior_features` (29 ĐT)** | **0,4687** | **0,4686** | **0,2933** | **0,3334** |
-| `strong` | Luật mốc "món đang trong giỏ" | 0,2486 | 0,2463 | 0,2273 | 0,2306 |
-| `strong` | Mốc Tầng 1: GRU4Rec gốc | 0,7299 | 0,7271 | 0,6335 | 0,6544 |
-| `strong` | Mốc Tầng 1: VSTAN (`uniform`) | 0,7472 | 0,7442 | 0,6639 | 0,6820 |
-| `strong` | Reranker `no_behavior` (13 ĐT) | 0,7827 | 0,7806 | 0,7000 | 0,7181 |
-| `strong` | **Reranker `behavior_features` (29 ĐT)** | **0,7845** | **0,7828** | **0,7121** | **0,7275** |
-
-- **Bù trừ độ phủ Tầng 1:** `VSTAN` phải dự phòng (fallback) ở `26,48%` truy vấn Test (`10,24%` full fallback), trong khi `GRU4Rec gốc` chỉ `0,22%` (`0,02%` full). Nhờ kết hợp hai nguồn bổ trợ, Reranker nâng `NDCG@20` `next` thêm `+0,0321` (`+10,7%`) và `MRR@20` thêm `+10,7%` so với VSTAN.
+- Họ Session-KNN: STAN tăng `NDCG@20` từ `0,4292` lên `0,4493` chủ yếu nhờ `MRR@20` (`0,3740 → 0,4001`); VSTAN `0,4496` cao nhất họ KNN và được chọn với trọng số hành vi đều.
+- GRU4Rec gốc học bằng `BPR-max` (theo bản cài đặt chuẩn của tác giả) đạt `0,4574`, cao nhất Tầng 1; thêm embedding hành vi (`0,4571`) không tăng.
 
 ---
 
-## 3. Kiểm định giả thuyết RQ1, RQ2 và phân tích sâu
+## 3. Bài toán 1 — sản phẩm tương tác kế tiếp (`next`), Test (`70.270` truy vấn)
 
-### 3.1. Paired Bootstrap 95% CI trên tập Test (`1.000` lần lặp)
+Tầng 1 được học lại trên `train + validation` trước khi chấm Test.
 
-| Câu hỏi | Phép so sánh & lát cắt | $\Delta$NDCG@20 | 95% CI | $\text{mde}_{80}$ | Kết luận |
-| --- | --- | ---: | --- | ---: | --- |
-| RQ1 (Tầng 1) | `gru4rec − gru4rec_item` (`all`) | `−0,0008` | `[−0,0016; −0,0001]` | `0,0010` | Giảm nhẹ (CI < 0) |
-| RQ1 (Tầng 1) | `gru4rec − gru4rec_item` (`other`) | `+0,0021` | `[+0,0012; +0,0029]` | `0,0012` | Tăng nhẹ khi không lặp cuối |
-| RQ1 (Tầng 1) | `gru4rec − gru4rec_item` (`strong`) | `−0,0079` | `[−0,0107; −0,0048]` | `0,0041` | Giảm rõ vượt $\text{mde}_{80}$ |
-| RQ1 (Tầng 2) | Reranker `beh − no_beh` (`next \| all`) | **`+0,0021`** | `[+0,0017; +0,0025]` | `0,0006` | Dương vượt xa $\text{mde}_{80}$ |
-| RQ1 (Tầng 2) | Reranker `beh − no_beh` (`strong \| all`) | **`+0,0094`** | `[+0,0079; +0,0110]` | `0,0023` | Dương mạnh vượt $\text{mde}_{80}$ |
-| RQ1 (Tầng 2) | Reranker `beh − no_beh` (`not_in_cart`) | **`+0,0022`** | `[+0,0012; +0,0034]` | `0,0016` | Dương cả ngoài giỏ hàng |
-| RQ2 (Thứ tự) | `ordered − shuffled` (`all`, GRU gốc) | **`+0,0211`** | `[+0,0200; +0,0221]` | — | Thứ tự có vai trò rõ rệt |
-| RQ2 (Thứ tự) | `ordered − shuffled_keep_last` (`all`) | **`+0,0027`** | `[+0,0022; +0,0032]` | — | `85–88%` tập trung ở nhóm cuối |
+| Mô hình / Hệ thống | HR@20 | Recall@20 | MRR@20 | NDCG@20 |
+| --- | ---: | ---: | ---: | ---: |
+| Popularity (`pop_v1_c2_b1`) | 0,0132 | 0,0132 | 0,0033 | 0,0054 |
+| VSTAN (`uniform`) | 0,6046 | 0,6043 | 0,3853 | 0,4360 |
+| GRU4Rec gốc (`gru4rec_item`, BPR-max) | 0,6199 | 0,6196 | 0,3941 | 0,4456 |
+| GRU4Rec đa hành vi (`gru4rec`, BPR-max) | 0,6191 | 0,6189 | 0,3935 | 0,4450 |
+| Reranker `no_behavior` (13 ĐT) | 0,6628 | 0,6627 | 0,4253 | 0,4798 |
+| **Reranker `behavior_features` (29 ĐT)** | **0,6643** | **0,6641** | **0,4283** | **0,4824** |
 
-### 3.2. Phân tích tác vụ `strong`, độ dài tiền tố và Feature Gain
-- **Lặp lại vs Item mới (`strong` Test):** `behavior_features` đạt `0,8607` (`HR 0,8957`) trên đích lặp nhưng chỉ `0,1131` (`HR 0,2702`) trên đích mới chưa xuất hiện trong tiền tố (vẫn tăng `+0,0071` so với `no_behavior` `0,1059`).
-- **Độ lợi hành vi tăng theo độ dài phiên (`strong`):** Phiên 1 nhóm gần như ngang nhau (`0,7801` vs `0,7796`), phiên `2–4` nhóm tăng `+0,0042`, phiên `5–9` nhóm tăng `+0,0185` (`0,7069` vs `0,6884`) và phiên `10+` nhóm tăng **`+0,0242`** (`0,6336` vs `0,6094`).
-- **Feature Gain (Validation OOF):** Ở `next`: `repeat` `61,2%`, `base` `29,0%`, `category` `3,8%`, `behavior` `3,2%`, `context` `2,2%`, `popularity` `0,6%`. Ở `strong`: `repeat` `85,7%`, `base` `6,9%`, `behavior` tăng gần gấp đôi lên **`5,6%`**.
+- **Bù trừ độ phủ Tầng 1:** `VSTAN` phải bù bằng Popularity ở `15,49%` truy vấn Test (`2,33%` bù hoàn toàn), trong khi `GRU4Rec gốc` chấm toàn bộ danh mục (`0,00%`). Kết hợp hai nguồn qua Reranker nâng `NDCG@20` thêm `+0,0464` (`+10,6%`) và `MRR@20` thêm `+11,2%` so với VSTAN.
 
----
+### 3.1. Tín hiệu hành vi đặt ở đâu
 
-## 4. Đối chiếu với 5 công bố benchmark trên RetailRocket theo 4 mức ưu tiên (`@20`)
+| So sánh (chỉ khác ở hành vi) | NDCG@20 | Chênh lệch |
+| --- | ---: | ---: |
+| Tầng 1: GRU4Rec gốc → GRU4Rec đa hành vi | 0,4456 → 0,4450 | `−0,0006` |
+| Tầng 1, truy vấn có đích khác bước cuối (`48.373`) | 0,2298 → 0,2323 | `+0,0025` |
+| Tầng 2: Reranker `no_behavior` → `behavior_features` | 0,4798 → 0,4824 | **`+0,0026`** |
 
-> **Nguyên tắc đối chiếu:** Cả 5 công bố đều lọc item hiếm (`< 5` lần), loại OOV ở Test và không lọc `available = 0`, trong khi dự án giữ nguyên `22,92%` (Val) / `27,42%` (Test trước refit) mục tiêu không hợp lệ trong mẫu số. Do đó chỉ **đối chiếu xu hướng phương pháp**, không so ngang điểm tuyệt đối.
-
-| Mức ưu tiên & Công bố | Vai trò đối chiếu với dự án | Mô hình tiêu biểu | HR / Recall@20 | MRR@20 |
-| --- | --- | --- | ---: | ---: |
-| **Dự án — `next` (Test)** | Giữ hiếm & OOV; lọc `available=0`; phiên 30'; Test 15,4 ngày | **Reranker `beh_feat`** (VSTAN / GRU gốc) | **0,4687** (0,4238 / 0,4227) | **0,2933** (0,2648 / 0,2668) |
-| **Dự án — `strong` (Test)** | Đích `addtocart`/`transaction`; giữ OOV & `avail=0` | **Reranker `beh_feat`** (VSTAN / GRU gốc) | **0,7845** (0,7472 / 0,7299) | **0,7121** (0,6639 / 0,6335) |
-| **Ưu tiên 1 (Cốt lõi)** — Ludewig et al. (2021) | Trùng ngưỡng phiên 30', giữ repeated items, đủ `SKNN/STAN/VSTAN/GRU4Rec` | STAN (VSTAN / SKNN / GRU4Rec) | 0,5938 (0,5932 / 0,5788 / 0,5669) | 0,3638 (0,3636 / 0,3370 / 0,3237) |
-| **Ưu tiên 2 (GRU4Rec)** — Hidasi & Czapp (2023) | Chứng minh chất lượng cài đặt chuẩn (`Constrained Emb`, `BPR-max`, `n_neg=2048`) vượt CE & bản bên thứ ba | GRU4Rec chuẩn BPR-max (CE / bên thứ 3) | 0,5187 (0,4953 / 0,4639) | 0,2131 (0,2012 / 0,1773) |
-| **Ưu tiên 3 (Re-rank & Repeat)** — Latifi et al. (2021) | Cơ sở Tầng 2: đẩy điểm item lặp (`BOOST/REMIND`) tăng mạnh HR & MRR trên RetailRocket | VSTAN_EBR (STAN / VSTAN / GRU) | 0,7062 (0,6747 / 0,6745 / 0,6172) | 0,4432 (0,4411 / 0,4397 / 0,4196) |
-| **Ưu tiên 4 (Bổ trợ)** — Ludewig & Jannach (2018) | Công thức gốc `SKNN` và mốc kinh điển (`view`-only, 5 lát × 2 ngày) | S-SKNN (S-KNN / GRU4Rec cũ) | 0,591 (0,583 / 0,480) | 0,345 (0,337 / 0,243) |
-| **Ưu tiên 4 (Bổ trợ)** — Choi et al. (2021) | Củng cố lý do không xóa repeated items (`SLIST / SLIS / STAN` trên bộ 5 lát) | SLIST (SLIS / STAN) | 0,6020 (0,5983 / 0,5938) | 0,3512 (0,3583 / 0,3638) |
+- Đưa hành vi thẳng vào chuỗi của GRU4Rec gần như không đổi điểm; tách hành vi thành đặc trưng ở Tầng 2 thì tăng điểm.
+- **Feature Gain (Validation OOF, `next`):** `base` `77,0%`, `repeat` `13,7%`, `category` `3,8%`, `behavior` `3,2%`, `context` `1,9%`, `popularity` `0,5%` → ở `next`, Reranker dựa chủ yếu vào điểm Tầng 1.
 
 ---
 
-## 5. Khó khăn – Cách giải quyết và giới hạn
+## 4. Bài toán 2 — thêm giỏ / mua (`strong`), Test (`6.314` truy vấn)
+
+| Mô hình / Hệ thống | HR@20 | Recall@20 | MRR@20 | NDCG@20 |
+| --- | ---: | ---: | ---: | ---: |
+| Luật "gợi ý lại món đang trong giỏ" | 0,2797 | 0,2778 | 0,2583 | 0,2618 |
+| GRU4Rec gốc | 0,8480 | 0,8448 | 0,7154 | 0,7445 |
+| VSTAN (`uniform`) | 0,8649 | 0,8627 | 0,7649 | 0,7877 |
+| Reranker `no_behavior` (13 ĐT) | 0,8871 | 0,8857 | 0,7979 | 0,8178 |
+| **Reranker `behavior_features` (29 ĐT)** | **0,8882** | **0,8871** | **0,8091** | **0,8264** |
+
+- **Tín hiệu hành vi:** ở Tầng 2, đặc trưng hành vi tăng `NDCG@20` `+0,0086` (`0,8178 → 0,8264`), gấp hơn ba lần mức tăng ở `next`. Với các đích chưa có trong giỏ (`4.664` truy vấn), mức tăng vẫn là `+0,0015`, nên lợi ích không chỉ đến từ việc lặp lại giỏ hàng. Ngược lại, đưa hành vi thẳng vào GRU4Rec ở Tầng 1 làm giảm `0,0068` trên toàn bộ `6.314` truy vấn strong (`0,7445 → 0,7377`).
+- **Độ lợi hành vi tăng theo độ dài phiên:** phiên 1 nhóm ngang nhau (`0,8656` vs `0,8660`), `2–4` nhóm `+0,0049` (`0,8429` vs `0,8380`), `5–9` nhóm `+0,0192` (`0,7879` vs `0,7688`), `10+` nhóm **`+0,0245`** (`0,7507` vs `0,7261`).
+- **Lặp lại vs item mới:** `behavior_features` đạt `0,9634` (`HR 0,9991`) trên đích lặp và `0,1205` (`HR 0,3131`) trên đích mới chưa xuất hiện trong tiền tố (`+0,0071` so với `no_behavior` `0,1134`).
+- **Feature Gain (Validation OOF, `strong`):** `repeat` `85,2%`, `base` `7,5%`, `behavior` `5,8%`, `context` `0,7%`, `popularity` `0,5%`, `category` `0,3%` → ở `strong`, Reranker dựa chủ yếu vào việc khách quay lại sản phẩm đã tương tác.
+- **Không có mốc công bố:** các công bố trên RetailRocket chỉ đo dự đoán item kế tiếp, nên bài toán `strong` chỉ so sánh nội bộ với luật giỏ hàng và mô hình Tầng 1.
+
+---
+
+## 5. Đối chiếu với 4 công bố benchmark trên RetailRocket — bài toán `next` (`@20`)
+
+> **Phạm vi:** các công bố chỉ đo dự đoán item kế tiếp nên chỉ đối chiếu được **bài toán `next`**; bài toán `strong` không có mốc công bố tương ứng.
+>
+> **Nguyên tắc đối chiếu:** Cả 4 công bố và dự án đều lọc item hiếm (`< 5` lần), loại OOV (`0%` OOV) và không lọc `available = 0`. Khác biệt còn lại là cách chia tập và độ dài Test (dự án chia nguyên phiên `80/10/10`, Test `15,4` ngày; các bài dùng `5` lát `× 2` ngày hoặc Test `7` ngày), dự án dùng cả ba hành vi, và Latifi et al. (2021) dùng thêm lịch sử nhiều phiên của người dùng. Vì vậy trị tuyệt đối chỉ để tham khảo; bằng chứng chính là thứ bậc giữa các mô hình.
+>
+> **Kết luận đối chiếu:** hai quy luật được tái hiện: STAN/VSTAN > SKNN theo MRR@20 dù HR@20 ngang nhau; xếp hạng lại cùng đặc trưng item lặp tăng điểm so với VSTAN (HR `+9,9%`, MRR `+11,2%`, so với `+4,7%` / `+0,8%` của BOOST/REMIND). Điểm khác: GRU4Rec gốc nhỉnh hơn VSTAN, ngược với Ludewig (2018, 2021), do dùng bản cài đặt chuẩn. Dự án cao hơn mốc đơn tầng của Ludewig et al. (2021) nhưng còn thấp hơn Latifi et al. (2021) (`0,7062` / `0,4432`).
+
+### Phương pháp của các công bố
+
+| Mức ưu tiên & Công bố | Phương pháp nghiên cứu | Mô hình chạy trên RetailRocket | Kết luận chính của bài |
+| --- | --- | --- | --- |
+| **ƯT1** — Ludewig et al. (2021), UMUAI 31 | So sánh thực nghiệm quy mô lớn các thuật toán gợi ý theo phiên: họ láng giềng gần (KNN theo phiên) và mạng nơ-ron, trên nhiều bộ dữ liệu | STAN, VSTAN, SKNN, GRU4Rec | KNN có trọng số thời gian (STAN, VSTAN) ngang hoặc vượt mạng nơ-ron |
+| **ƯT2** — Hidasi & Czapp (2023), ACM RecSys | Kiểm tra ảnh hưởng của bản cài đặt bên thứ ba: so GRU4Rec chính thức (BPR-max, `2.048` mẫu âm, constrained embedding) với các bản cài đặt lại | GRU4Rec chính thức, GRU4Rec bên thứ ba | Bản cài đặt lại cho điểm thấp hơn, làm GRU4Rec bị đánh giá thấp |
+| **ƯT3** — Latifi et al. (2021), Information Sciences 573 | Gợi ý nhận biết người dùng (session-aware): dùng thêm các phiên trước của cùng người dùng qua ba cơ chế Extend, Boost, Remind (EBR) gắn vào KNN theo phiên | VSTAN_EBR, STAN, VSTAN, GRU4Rec | KNN + EBR đơn giản đạt điểm cao nhất, nhờ nhắc lại sản phẩm đã gặp |
+| **ƯT4** — Ludewig & Jannach (2018), UMUAI 28 | Đánh giá có hệ thống các thuật toán theo phiên: luật kết hợp, chuỗi Markov, KNN theo phiên (có biến thể S-SKNN trọng số theo vị trí) và GRU4Rec | S-SKNN, S-KNN, GRU4Rec | Phương pháp KNN đơn giản vượt GRU4Rec bản đầu |
+
+### Kết quả thực nghiệm của các công bố trên RetailRocket (`HR@20` / `MRR@20`)
+
+Số liệu công bố lấy từ bài báo; dự án đo trên Test (`70.270` truy vấn `next`).
+
+| Công bố | Mô hình tốt nhất | Các mô hình khác trong bài |
+| --- | --- | --- |
+| Ludewig et al. (2021) | STAN `0,5938 / 0,3638` | VSTAN `0,5932 / 0,3636` · SKNN `0,5788 / 0,3370` · GRU4Rec `0,5669 / 0,3237` |
+| Hidasi & Czapp (2023) | GRU4Rec chính thức (BPR-max) `0,5187 / 0,2131` | GRU4Rec bên thứ ba `0,4639 / 0,1773` |
+| Latifi et al. (2021) | VSTAN_EBR `0,7062 / 0,4432` | STAN `0,6747 / 0,4411` · VSTAN `0,6745 / 0,4397` · GRU4Rec `0,6172 / 0,4196` |
+| Ludewig & Jannach (2018) | S-SKNN `0,591 / 0,345` | S-KNN `0,583 / 0,337` · GRU4Rec (bản đầu) `0,480 / 0,243` |
+| **Dự án — `next` (Test)** | **Reranker `behavior_features` `0,6643 / 0,4283`** | GRU4Rec gốc `0,6199 / 0,3941` · VSTAN `0,6046 / 0,3853` |
+
+Ba quy luật của công bố cũng xuất hiện ở dự án:
+
+| Quy luật trong công bố | Ở dự án |
+| --- | --- |
+| STAN/VSTAN xếp hạng tốt hơn SKNN, chủ yếu ở MRR (Ludewig 2021: `0,3638 / 0,3636` so với `0,3370`) | Validation: MRR `0,4001 / 0,4007` so với `0,3740`, HR ngang ≈ `0,613` |
+| Nhắc lại sản phẩm đã gặp tăng điểm (Latifi 2021, VSTAN → EBR: HR `+4,7%`, MRR `+0,8%`) | VSTAN → Reranker: HR `+9,9%`, MRR `+11,2%` |
+| GRU4Rec cài đặt chuẩn mạnh hơn bản cài đặt lại (Hidasi & Czapp 2023: `0,5187 > 0,4639` HR) | GRU4Rec gốc `0,6199` HR, vượt VSTAN `0,6046` |
+
+### Độ lệch so với công bố và nguyên nhân (tư liệu phản biện)
+
+Slide chỉ trình bày phương pháp và kết quả của các công bố; phần dưới đây dùng khi hội đồng hỏi vì sao trị tuyệt đối khác nhau.
+
+| Độ lệch | Số liệu (`@20`) | Nguyên nhân chính | Bằng chứng trong dự án |
+| --- | --- | --- | --- |
+| Mô hình đơn tầng cao hơn Ludewig et al. (2021) | HR: VSTAN `+0,0114` (gần ngang), GRU4Rec `+0,0530` | VSTAN gần ngang nên tiền xử lý tương đương; phần dư có thể do Train là `80%` số phiên thay vì từng lát nhỏ | Bài toán `next`: thêm hành vi vào Tầng 1 không tăng (`0,4456 → 0,4450`) |
+| GRU4Rec nhỉnh hơn VSTAN, ngược Ludewig (2018, 2021) | Test HR `0,6199` so với `0,6046` | Bản GRU4Rec chuẩn: BPR-max, `2048` mẫu âm, constrained embedding | Hidasi & Czapp (2023): bản bên thứ ba thấp hơn bản chuẩn (`0,4639 < 0,5187` HR) |
+| Thấp hơn Latifi et al. (2021) | Reranker: HR `−0,0419`, MRR `−0,0149` | Latifi chỉ giữ người dùng có từ `3` phiên và dùng lịch sử nhiều phiên; dự án chỉ dùng phiên hiện tại (`71,16%` visitor chỉ có `1` sự kiện) | VSTAN của Latifi đã cao hơn VSTAN của dự án `0,0699` HR, nên khoảng cách nằm ở dữ liệu |
+| Xếp hạng lại tăng nhiều hơn BOOST/REMIND | So với VSTAN: HR `+9,9%`, MRR `+11,2%` (Latifi: `+4,7%`, `+0,8%`) | LambdaRank học trọng số cho `29` đặc trưng trên ứng viên hai nguồn; BOOST/REMIND cộng điểm cố định | Nhóm `repeat` chiếm `13,7%` gain ở `next`; điểm Tầng 1 chiếm `77,0%` |
+
+Các nguyên nhân trên suy ra từ khác biệt thiết lập; dự án không chạy lại theo giao thức từng công bố nên chưa tách riêng ảnh hưởng của từng yếu tố.
+
+### 5.1. Cách đọc các độ lệch: yếu tố nào đẩy điểm lên, yếu tố nào kéo điểm xuống
+
+Hai con số `HR@20` của hai bài báo chỉ so được trực tiếp khi dữ liệu, cách chia tập và cách cài đặt giống hệt nhau. Bảng dưới liệt kê các yếu tố thiết lập khác nhau và hướng tác động dự kiến lên điểm của dự án. Nhờ đó có thể biết độ lệch nào do phương pháp, độ lệch nào do thiết lập.
+
+| Yếu tố thiết lập | Dự án | Công bố | Tác động dự kiến lên điểm của dự án | Độ lớn |
+| --- | --- | --- | --- | --- |
+| Giữ hay gộp lượt lặp | Giữ: `42,61%` đích Test là item đã có trong tiền tố | Ludewig (2018, 2021), Latifi giữ; Hidasi & Czapp gộp lặp | **Tăng** so với Hidasi & Czapp: item lặp rất dễ đoán (ở bài toán `strong`, NDCG@20 của đích lặp `0,9634` so với đích mới `0,1205`) | Lớn, chỉ khi so với Hidasi & Czapp |
+| Lượng dữ liệu huấn luyện | `80%` số phiên theo thời gian | 5 lát nhỏ, mỗi lát Test ~2 ngày; hoặc Test 7 ngày | **Tăng**: nhiều phiên láng giềng và nhiều mẫu học hơn | Vừa |
+| Độ dài Test | `15,4` ngày | ~2 ngày hoặc 7 ngày | **Giảm**: Test càng xa thời điểm huấn luyện thì xu hướng càng lệch; một phần đã được giảm bớt vì item ngoài từ vựng bị lọc | Nhỏ đến vừa |
+| Ba loại hành vi | Dùng `view`/`addtocart`/`transaction` | Ludewig (2018) chỉ dùng `view` | **Gần như không** ở Tầng 1 (`−0,0006` NDCG@20 `next`); **tăng nhỏ** ở Tầng 2 (`+0,0026` NDCG@20 `next`) | Nhỏ |
+| Lịch sử nhiều phiên của người dùng | Không, chỉ phiên hiện tại | Latifi dùng, và bỏ người dùng có `< 3` phiên | **Giảm** so với Latifi: dự án thiếu thông tin mà Latifi có | Lớn, chỉ khi so với Latifi |
+| Bản cài đặt GRU4Rec | Bản chuẩn: BPR-max, `2048` mẫu âm, constrained embedding | Ludewig (2018, 2021) dùng bản và cấu hình cũ hơn; Hidasi & Czapp dùng bản chuẩn | **Tăng** riêng cho GRU4Rec so với Ludewig | Lớn với GRU4Rec |
+
+Ý nghĩa: khi tất cả yếu tố của một cặp so sánh cùng chiều, phần chênh lệch không thể quy hết cho phương pháp. Khi một mô hình đơn giản (VSTAN) gần ngang công bố, có thể tin rằng tiền xử lý tương đương, và phần chênh lệch còn lại của các mô hình khác mới đáng xét.
+
+### 5.2. Giải thích chi tiết theo từng công bố và đánh giá tốt hay xấu
+
+**(1) So với Ludewig et al. (2021) — mốc đối chiếu chính.**
+
+| Mô hình | Dự án (Test) HR / MRR | Công bố HR / MRR | Chênh lệch HR | Chênh lệch MRR |
+| --- | --- | --- | --- | --- |
+| VSTAN | 0,6046 / 0,3853 | 0,5932 / 0,3636 | `+0,0114` (`+1,9%`) | `+0,0217` (`+6,0%`) |
+| GRU4Rec | 0,6199 / 0,3941 | 0,5669 / 0,3237 | `+0,0530` (`+9,3%`) | `+0,0704` (`+21,7%`) |
+| Tốt nhất (Reranker / STAN) | 0,6643 / 0,4283 | 0,5938 / 0,3638 | `+0,0705` (`+11,9%`) | `+0,0645` (`+17,7%`) |
+
+- *Tại sao VSTAN gần ngang:* cùng phiên 30 phút, cùng giữ lượt lặp, cùng bỏ item `< 5`; VSTAN không dùng hành vi. Lệch `1,9%` HR là trong phạm vi do khác lát dữ liệu. **Đánh giá: tốt.** Đây là bước kiểm tra tính đúng: bản VSTAN tự cài đặt của dự án tái hiện gần đúng con số công bố, nên phần tiền xử lý và thước đo đáng tin.
+- *Tại sao GRU4Rec cao hơn nhiều:* VSTAN chỉ lệch `1,9%` mà GRU4Rec lệch `9,3%`, nên phần chênh thêm đến từ bản cài đặt chứ không đến từ dữ liệu. Dự án dùng bản chuẩn có BPR-max, `2048` mẫu âm và constrained embedding. Hidasi & Czapp (2023) cũng chỉ ra các bản cài đặt bên thứ ba cho điểm thấp hơn (`0,4639` so với `0,5187` HR). **Đánh giá: tốt** cho dự án, nhưng chỉ chứng tỏ "cài đặt đúng", không phải GRU4Rec là mô hình mới tốt hơn.
+- *Tại sao Reranker cao hơn mốc tốt nhất:* một phần nhờ tầng xếp hạng lại (cùng dữ liệu, so với VSTAN của chính dự án: HR `+9,9%`), một phần nhờ Train lớn hơn. **Đánh giá: tốt có điều kiện.** Có thể nói "cao hơn mốc đơn tầng trong thiết lập tương đương", không nói "vượt trạng thái nghệ thuật".
+
+**(2) So với Hidasi & Czapp (2023) — kiểm tra bản cài đặt GRU4Rec.**
+
+| | Dự án | Công bố |
+| --- | --- | --- |
+| GRU4Rec BPR-max HR / MRR | 0,6199 / 0,3941 (Test) | 0,5187 / 0,2131 |
+| Bản chuẩn so với mốc khác | GRU4Rec `0,6199` > VSTAN `0,6046` HR (Test) | Bản chuẩn `0,5187` > bản bên thứ ba `0,4639` HR |
+
+- *Tại sao điểm tuyệt đối cao hơn rất nhiều (HR `+0,1012`, MRR `+0,1810`):* Hidasi & Czapp gộp lượt lặp, nên các đích "dễ" (xem lại sản phẩm vừa xem) bị loại khỏi Test. Dự án giữ lặp: `42,61%` đích Test đã có trong tiền tố. Chênh lệch MRR (`+85%`) lớn hơn hẳn HR (`+19,5%`), và điều này khớp với giải thích: đích lặp thường được xếp ngay hạng 1–2 nên MRR tăng mạnh nhất. **Đánh giá: trung tính.** Không thể kết luận GRU4Rec của dự án tốt hơn của tác giả, vì hai bài toán khác độ khó.
+- *Điều so sánh được:* chiều của kết luận "bản cài đặt chuẩn làm GRU4Rec mạnh". Ở công bố, bản chuẩn hơn bản bên thứ ba; ở dự án, GRU4Rec chuẩn vượt VSTAN. **Đánh giá: tốt.** Kết luận của công bố nhất quán với dự án.
+
+**(3) So với Latifi et al. (2021) — mốc cao nhất, có lịch sử người dùng.**
+
+| Mức so sánh | HR: dự án − công bố | MRR: dự án − công bố |
+| --- | --- | --- |
+| VSTAN (chưa xếp hạng lại) | `0,6046 − 0,6745 = −0,0699` (`−10,4%`) | `0,3853 − 0,4397 = −0,0544` (`−12,4%`) |
+| Sau xếp hạng lại (Reranker so với VSTAN_EBR) | `0,6643 − 0,7062 = −0,0419` (`−5,9%`) | `0,4283 − 0,4432 = −0,0149` (`−3,4%`) |
+| Mức tăng do xếp hạng lại | Dự án `+9,9%`; Latifi `+4,7%` | Dự án `+11,2%`; Latifi `+0,8%` |
+
+- *Tại sao thấp hơn:* Latifi chỉ giữ người dùng có từ 3 phiên và dùng lịch sử các phiên trước. Dự án chỉ có phiên hiện tại, và trong RetailRocket `71,16%` visitor chỉ có 1 sự kiện. Ngay ở VSTAN, cùng thuật toán, Latifi đã cao hơn `0,0699` HR, nên khoảng cách nằm ở dữ liệu đầu vào. **Đánh giá: xấu về trị tuyệt đối, nhưng có nguyên nhân rõ và không phải lỗi phương pháp.**
+- *Điểm tích cực:* tầng xếp hạng lại thu hẹp khoảng cách HR từ `0,0699` xuống `0,0419` (`~40%`), và khoảng cách MRR từ `0,0544` xuống `0,0149` (`~73%`). Lý do: LambdaRank học trọng số cho `29` đặc trưng, còn BOOST/REMIND chỉ cộng một lượng điểm cố định cho item lặp. **Đánh giá: tốt.**
+- *Hướng khắc phục:* thêm đặc trưng lịch sử nhiều phiên của visitor vào Tầng 2 (đã ghi trong hướng phát triển).
+
+**(4) So với Ludewig & Jannach (2018) — mốc gốc, bổ trợ.**
+
+- S-SKNN `0,591 / 0,345`, S-KNN `0,583 / 0,337`; SKNN của dự án trên Validation `0,6136 / 0,3740`. Mức chênh khoảng `+0,03` cũng giống khi so với Ludewig (2021) và do cùng nguyên nhân (Train lớn hơn). **Đánh giá: trung tính.**
+- GRU4Rec năm 2018 chỉ đạt `0,480 / 0,243`, thấp hơn rất xa bản của dự án (`0,6199 / 0,3941`). Bài này dùng dữ liệu chỉ có `view` và bản GRU4Rec của thời điểm đó. **Đánh giá: tốt**, củng cố kết luận rằng chất lượng cài đặt GRU4Rec quyết định thứ bậc GRU4Rec – KNN.
+
+### 5.3. Tổng hợp: độ lệch nào tốt, độ lệch nào xấu
+
+| Độ lệch | Đánh giá | Lý do ngắn gọn |
+| --- | --- | --- |
+| VSTAN gần ngang Ludewig (2021), `+1,9%` HR | Tốt | Chứng tỏ tiền xử lý và thước đo tương đương, cài đặt VSTAN đúng |
+| GRU4Rec cao hơn Ludewig (2018, 2021) và vượt VSTAN | Tốt | Nhờ bản cài đặt chuẩn; khớp cảnh báo của Hidasi & Czapp |
+| Xếp hạng lại tăng nhiều hơn BOOST/REMIND | Tốt | LambdaRank học từ 29 đặc trưng thay vì cộng điểm cố định |
+| Điểm tuyệt đối cao hơn Hidasi & Czapp rất nhiều | Trung tính | Do giữ lượt lặp, bài toán dễ hơn; không phải bằng chứng phương pháp tốt hơn |
+| Thấp hơn Latifi (2021) `−5,9%` HR | Xấu nhưng giải thích được | Thiếu lịch sử nhiều phiên; tầng xếp hạng lại đã thu hẹp `~40%` khoảng cách HR |
+| Bài toán `strong` | Không so sánh được | Không công bố nào có bài toán tương ứng |
+
+**Câu chốt khi trình bày:** "Trị tuyệt đối chỉ so sánh tương đối vì khác cách chia tập. Bằng chứng chính là: (i) VSTAN tái hiện gần đúng công bố nên thiết lập tương đương; (ii) hai quy luật của công bố được lặp lại; (iii) điểm khác duy nhất (GRU4Rec > VSTAN) có nguyên nhân rõ là bản cài đặt chuẩn."
+
+---
+
+## 6. Khó khăn – Cách giải quyết và giới hạn
 
 | Khó khăn gặp phải | Cách giải quyết đã triển khai |
 | --- | --- |
 | Rò rỉ thời gian qua biên phiên, sự kiện đồng thời và thuộc tính tương lai | Chia nguyên phiên `80/10/10` bỏ `47` phiên biên; gộp `2.143` nhóm đồng thời; tra cứu *as-of* `≤ t` |
 | Mất cân bằng cực đoan (`96,68%` `view` vs `0,81%` `transaction`) | Không ép trọng số vào Tầng 1; tách 2 bài toán `next` & `strong` và đưa `16` ĐT hành vi + `CoCartGraph` vào Tầng 2 |
-| `VSTAN` fallback cao (`26,48%` Test) còn `GRU4Rec` yếu hơn ở `strong` | Hợp nhất ứng viên đa nguồn `Top-100 VSTAN ∪ Top-100 GRU gốc ∪ Prefix` để bù trừ độ phủ |
+| `VSTAN` thiếu ứng viên ở `15,49%` truy vấn Test còn `GRU4Rec` yếu hơn ở `strong` | Hợp nhất ứng viên đa nguồn `Top-100 VSTAN ∪ Top-100 GRU gốc ∪ Prefix` để bù trừ độ phủ (`GRU` `0,00%` fallback) |
 | Tránh rò rỉ khi huấn luyện Tầng 2 trên Validation | Huấn luyện `2-fold OOF` theo nguyên phiên trên Validation, refit `100%` Val và khóa `13/13` tệp bằng SHA-256 |
 
-**Giới hạn cần lưu ý:** (1) Kết quả Test mang tính *post-hoc* và mới đánh giá ngoại tuyến trên 1 bộ dữ liệu công khai (`seed = 2026`), chưa A/B trực tuyến; (2) thuộc tính `available` cập nhật theo tuần nên chưa phản ánh tồn kho tức thời; (3) hiệu năng sản phẩm mới ở tác vụ `strong` còn thấp (`0,1131`), là hướng mở ưu tiên kết hợp thêm đặc trưng danh mục/nội dung.
+**Giới hạn cần lưu ý:** (1) Kết quả Test mang tính *post-hoc* và mới đánh giá ngoại tuyến trên 1 bộ dữ liệu công khai (`seed = 2026`), chưa A/B trực tuyến; (2) quy trình tiền xử lý lọc bỏ item `< 5` trên Train và OOV nên chưa đo riêng tác động cold-start sản phẩm mới; (3) hiệu năng sản phẩm mới ở bài toán `strong` còn thấp (`0,1205`), là hướng mở ưu tiên kết hợp thêm đặc trưng danh mục/nội dung.
 
 ---
 
-## 6. Tài liệu tham khảo đối chiếu (4 mức ưu tiên — 5 công bố trên RetailRocket)
+## 7. Tài liệu tham khảo đối chiếu (4 công bố trên RetailRocket)
 
 1. **[Ưu tiên 1]** Ludewig, M., Mauro, N., Latifi, S., & Jannach, D. (2021). *Empirical analysis of session-based recommendation algorithms*. UMUAI, 31, 149–181.
 2. **[Ưu tiên 2]** Hidasi, B., & Czapp, Á. T. (2023). *The Effect of Third Party Implementations on Reproducibility*. ACM RecSys 2023.
 3. **[Ưu tiên 3]** Latifi, S., Mauro, N., & Jannach, D. (2021). *Session-aware recommendation: A surprising quest for the state-of-the-art*. Information Sciences, 573, 291–315.
 4. **[Ưu tiên 4]** Ludewig, M., & Jannach, D. (2018). *Evaluation of Session-based Recommendation Algorithms*. UMUAI, 28(4–5), 331–390.
-5. **[Ưu tiên 4]** Choi, M., Kim, J., Lee, J., Shim, H., & Lee, J. (2021). *Session-aware Linear Item-Item Models for Session-based Recommendation*. WWW 2021.

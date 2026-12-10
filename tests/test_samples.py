@@ -1,7 +1,7 @@
 import pandas as pd
 
 from rr.data.samples import (UNK_IDX, asof_property, build_queries, build_targets, build_vocab, encode,
-                        get_prefix, prefix_events)
+                        filter_events_by_vocab, get_prefix, prefix_events)
 
 
 def toy():
@@ -53,6 +53,31 @@ def test_vocab_and_encode():
     vocab = build_vocab(pd.DataFrame({"itemid": [30, 10, 10, 20]}))
     assert vocab["itemid"].tolist() == [10, 20, 30] and vocab["item_idx"].tolist() == [2, 3, 4]
     assert encode([20, 99], vocab).tolist() == [3, UNK_IDX]
+    vocab2 = build_vocab(pd.DataFrame({"itemid": [30, 10, 10, 20]}), min_support=2)
+    assert vocab2["itemid"].tolist() == [10] and vocab2["item_idx"].tolist() == [2]
+
+
+def test_filter_events_by_vocab_rebuilds_groups_and_zero_oov():
+    events = pd.DataFrame({
+        "event_id": [0, 1, 2, 3, 4, 5, 6],
+        "session_id": [1, 1, 1, 1, 2, 2, 3],
+        "visitorid": [7, 7, 7, 7, 8, 8, 9],
+        "group_id": [10, 11, 12, 13, 14, 15, 16],
+        "group_index": [1, 2, 3, 4, 1, 2, 1],
+        "timestamp": [100, 200, 300, 400, 100, 200, 100],
+        "itemid": [10, 999, 20, 10, 10, 999, 888],
+        "event": ["view", "view", "addtocart", "view", "view", "view", "view"],
+        "split": ["validation"] * 7,
+    })
+    vocab = build_vocab(pd.DataFrame({"itemid": [10, 10, 20, 20]}), min_support=2)
+    ev_f, grp_f = filter_events_by_vocab(events, vocab)
+    # session 1: groups at t=100, 300, 400 -> group_index 1, 2, 3; session 2 collapses to 1 group; session 3 dropped.
+    assert set(ev_f["session_id"]) == {1, 2}
+    assert ev_f[ev_f["session_id"] == 1]["group_index"].tolist() == [1, 2, 3]
+    q = build_queries(grp_f, "validation")
+    t = build_targets(q, ev_f)
+    assert len(q) == 2  # session 2 collapsed to 1 group -> 0 queries
+    assert (encode(t["itemid"], vocab) != UNK_IDX).all()
 
 
 def test_asof_never_uses_future():

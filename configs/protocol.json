@@ -1,7 +1,7 @@
 {
-  "version": "1.5.0",
-  "decided_at": "2026-11-30",
-  "decided_by": "Người dùng chốt giao thức: quyết định D1–D6; phiên 30 phút; lọc ứng viên theo vocabulary, known_at và available; mốc Popularity, SKNN, STAN, VSTAN; GRU4Rec gốc và GRU4Rec đa hành vi (tune riêng, đơn seed 2026); reranker LightGBM với ablation có / không đặc trưng hành vi trên hai bài toán next và strong. Tập test đã được xem trong quá trình phát triển, trước khi chốt một số thiết kế, nên kết quả test là phân tích sau kiểm định (post-hoc).",
+  "version": "2.0.0",
+  "decided_at": "2026-12-08",
+  "decided_by": "Người dùng nâng cấp giao thức v2.0.0: giữ nguyên chia phiên 30 phút và 80/10/10 theo thời gian, nhưng lọc bỏ item hiếm (< 5 lượt xuất hiện trên train), lọc bỏ mọi sự kiện OOV trên validation/test (0% OOV) và tắt lọc available (use_availability = false) để đối chiếu trực tiếp với các công bố benchmark trên RetailRocket; các thành phần khác giữ nguyên (mốc Popularity, SKNN, STAN, VSTAN; GRU4Rec gốc vs đa hành vi; Reranker LightGBM với ablation có/không đặc trưng hành vi trên next và strong, seed 2026).",
   "seed": 2026,
   "raw_files": {
     "data/raw/events.csv": {
@@ -41,23 +41,27 @@
     "boundary_drop_usage": "never used as history, candidate source or label"
   },
   "samples": {
+    "min_item_support": 5,
+    "drop_oov": true,
+    "filtered_events": "data/processed/events_filtered.parquet",
     "min_groups_per_session": 2,
-    "query": "prefix = groups 1..t of a session (t >= 1); one query per t < n_groups",
+    "query": "prefix = groups 1..t of a session (t >= 1) after filtering to vocab items; one query per t < n_groups",
     "query_time_ms": "timestamp of group t (last prefix group)",
-    "target": "set of distinct itemid in group t+1, all behaviors; original IDs kept even when out of vocabulary",
-    "prefix_storage": "not materialised; read events_sessionized by session_id and group_index <= prefix_len_groups",
+    "target": "set of distinct itemid in group t+1, all behaviors; rare items (<5 in train) and OOV items dropped before rebuilding groups (0% OOV)",
+    "prefix_storage": "not materialised; read events_filtered by session_id and group_index <= prefix_len_groups",
     "query_flags": {
       "target_equals_last_group": "target item set is exactly the item set of the last prefix group; reported as same_as_last_group vs other_queries"
     }
   },
   "vocabulary": {
     "decision": "D5",
-    "source": "every itemid in train events, including single-group sessions",
+    "min_item_support": 5,
+    "source": "every itemid appearing >= 5 times in train events, including single-group sessions (zero leakage)",
     "pad_idx": 0,
     "unk_idx": 1,
     "first_item_idx": 2,
     "order": "itemid ascending",
-    "trainval_variant": "same rule on train + validation events, used only for the D2 refit before test"
+    "trainval_variant": "identical to train vocabulary (validation events are already filtered to train vocab under drop_oov=true)"
   },
   "metadata": {
     "properties": [
@@ -69,12 +73,12 @@
   },
   "candidates": {
     "rules": [
-      "itemid in the vocabulary of the fitting data",
-      "known_at_ms <= t",
-      "latest available value with timestamp <= t is not 0 (unknown kept), when use_availability is true"
+      "itemid in the vocabulary of the fitting data (min_item_support=5 on train; 0% OOV across splits)",
+      "known_at_ms <= t (always satisfied since all vocab items originate from train <= cut80)",
+      "available filtering disabled (use_availability = false)"
     ],
-    "use_availability": true,
-    "use_availability_note": "one rule for every evaluation, built with CandidateFilter.from_protocol; targets with available = 0 at t stay in the denominator and count as misses (27.4% of test target occurrences fail the rule vs 9.3% without it, notebook 04)",
+    "use_availability": false,
+    "use_availability_note": "available filtering disabled in v2.0.0 to align evaluation protocol with RetailRocket literature benchmarks (100% eligible target ceiling across validation and test).",
     "known_at": {
       "train": "known_at_train_ms = min(first train event, first property record of any property)",
       "train_validation": "known_at_trainval_ms = min(first train/validation event, first property record)"
@@ -164,7 +168,7 @@
       "ndcg"
     ],
     "gain": "binary; log2 discount; IDCG over min(|G|, K) positions",
-    "denominator": "every query with non-empty target, including out-of-vocabulary targets (score 0)",
+    "denominator": "every query with non-empty target after filtering rare items (<5 on train) and OOV items (0% OOV, use_availability=false, 100% eligible target ceiling)",
     "breakdowns": [
       "all / new / repeat targets",
       "addtocart-or-transaction / view-only targets",

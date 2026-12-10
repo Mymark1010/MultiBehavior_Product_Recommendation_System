@@ -12,7 +12,7 @@ from rr.data.io import environment, fingerprint, read_json, rel, require, utc_no
 from rr.eval.metrics import paired_bootstrap, per_query_metrics
 from rr.data.samples import carted_not_bought, flag_same_as_last
 
-PROTOCOL_VERSION = "1.5.0"
+PROTOCOL_VERSION = "2.0.0"
 EVENT_COLUMNS = ["event_id", "session_id", "group_index", "itemid", "event", "timestamp", "split"]
 
 
@@ -24,24 +24,23 @@ def load_protocol(root: Path) -> dict:
 
 
 def verify_data(root: Path, splits=("train", "validation")) -> dict:
-    """Check the processed data against the hashes recorded by notebooks 02-04; return path -> fingerprint.
+    """Check the processed data against the hashes recorded by notebooks 03-04; return path -> fingerprint.
 
     Notebooks 05-09 call it first, so they never run on processed data other than the one notebooks 01-04 wrote.
     """
     root = Path(root)
     reports = {n: read_json(root / f"reports/{n}/metrics.json")["artifacts"]
-               for n in ["02_session_split", "03_metadata", "04_samples"]}
-    wanted = {"02_session_split": ["events_sessionized.parquet"],
-              "03_metadata": ["item_property_history.parquet", "item_catalog.parquet", "category_tree.parquet"],
-              "04_samples": ["item_vocab.parquet"] + [f"samples/{s}_{k}.parquet" for s in splits
-                                                      for k in ["queries", "targets"]]}
+               for n in ["03_metadata", "04_samples"]}
+    wanted = {"03_metadata": ["item_property_history.parquet", "item_catalog.parquet", "category_tree.parquet"],
+              "04_samples": ["events_filtered.parquet", "item_vocab.parquet"] + [
+                  f"samples/{s}_{k}.parquet" for s in splits for k in ["queries", "targets"]]}
     expected = {f"data/processed/{f}": reports[step][f"data/processed/{f}"] for step, files in wanted.items()
                 for f in files}
     return verify_inputs(root, {p: {"bytes": v["bytes"], "sha256": v["sha256"]} for p, v in expected.items()})
 
 
 def load_events(root: Path) -> pd.DataFrame:
-    events = pd.read_parquet(Path(root) / "data/processed/events_sessionized.parquet", columns=EVENT_COLUMNS)
+    events = pd.read_parquet(Path(root) / "data/processed/events_filtered.parquet", columns=EVENT_COLUMNS)
     events["split"] = events["split"].astype(str)
     return events
 

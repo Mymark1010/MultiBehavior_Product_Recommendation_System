@@ -2,56 +2,56 @@
   "split": "test",
   "files": {
     "configs/protocol.json": {
-      "bytes": 14230,
-      "sha256": "5fb4c412405abecd8e55f6cd21e9020481fcceca81bbe03a7872da1f16569259"
+      "bytes": 14657,
+      "sha256": "6744434c60aac2dec26d7c4b973cdf888f41393874a985f7bed5be521e1ee3be"
     },
     "reports/05_popularity/metrics.json": {
-      "bytes": 47869,
-      "sha256": "d1adea07b54d0a01458f357cc39dc0740fa543d7ffcd5daca39e7c4132a686b3"
+      "bytes": 47881,
+      "sha256": "232671ca0eaf7376a617d1a9236c300a6c4af73ab9499bf526c92cf1aaa2dd46"
     },
     "reports/06_knn/metrics.json": {
-      "bytes": 123269,
-      "sha256": "f6e89889728d69be1e147930fb489951eeda56a2088b36bfa8a5ecb7d087803e"
+      "bytes": 123030,
+      "sha256": "8e0a27167e57bf3be86dd6d1195741f6d6f90e31c2c0283c9354538ba5016ee0"
     },
     "reports/07_gru4rec/metrics.json": {
-      "bytes": 47641,
-      "sha256": "16255d3fd837902ab28d2a9772dc94a7cbd0a2595258635c7e3c61fc11193caf"
+      "bytes": 47341,
+      "sha256": "a032fcd11107da852b7dfb846218c87f9e8258fe85749019d3d6a16a43b1b90e"
     },
     "reports/08_reranker/metrics.json": {
-      "bytes": 30066,
-      "sha256": "6d4821f750cfab235c80724998ddbb990b0471650469ecd4db92a654dd90cc1c"
+      "bytes": 29938,
+      "sha256": "500617a262eba4c912f8a4f6b5cfaabe703e2d53f14890dc6c7a7835f7a0d876"
     },
     "models/reranker/next_no_behavior.txt": {
-      "bytes": 569047,
-      "sha256": "6fbee51564ba7f50f9ac94dc6b8d65083543959e0d01db4b0674eb06d9cfa136"
+      "bytes": 1225675,
+      "sha256": "f9c78779c563cf63aed5762ab6a12d43f771f7f19108a5c1d392d0023c3c1fb3"
     },
     "models/reranker/next_behavior_features.txt": {
-      "bytes": 1546155,
-      "sha256": "570ce5289cb62cfd83ca535ac86ab055f9ca961f42ae23b0c886587bc12a86a4"
+      "bytes": 1095578,
+      "sha256": "c3799d6139aa20a839e129b7a1e59f1d9b8104c9c369125f220f7893d5482859"
     },
     "models/reranker/strong_no_behavior.txt": {
-      "bytes": 446695,
-      "sha256": "4ffaab021fda95e79408d6fc87823ce25007b905bff4b5c0a08c4fd806e4d431"
+      "bytes": 752071,
+      "sha256": "fdffcffd31d3c5ba56bbdae4ca044fa62e97625ceba2296ecb51916c892d372a"
     },
     "models/reranker/strong_behavior_features.txt": {
-      "bytes": 534649,
-      "sha256": "b760ae1a27d15ce3aa4efc7158ba848423e7b77558a56db533563ea317b9bb4d"
+      "bytes": 554848,
+      "sha256": "d26879773dcac8f9e87a7412eaeca7f12960f31874eaa05b70422d82137ff394"
     },
     "models/gru4rec_item/model.pt": {
-      "bytes": 192837781,
-      "sha256": "720a17f44bdb2c9905fe571120ed25785cf01339a79e5628cf28a84ab2054757"
+      "bytes": 71513301,
+      "sha256": "1b54831185b33c48cd7ea655d0992335b9c551e5dd9b662df144fe3f0aed3fa3"
     },
     "models/gru4rec_item/config.json": {
-      "bytes": 377,
-      "sha256": "8b484a59bb8b29610ec74ddb64edeb89190425d07bbbff1994067217d094a0ff"
+      "bytes": 376,
+      "sha256": "5955d567e3737313458a4d7933bb3b7e4dfa6bacfdfcc04750dcf28453c2991d"
     },
     "models/gru4rec/model.pt": {
-      "bytes": 192840657,
-      "sha256": "d03ff848383423705c91eb31d84690222f27a35e36d03b9765c35a9131d7eb48"
+      "bytes": 71516177,
+      "sha256": "c8d6ef7954172fbd929668b1d8cfe91747e13d379b161130691fe243d3f978ef"
     },
     "models/gru4rec/config.json": {
-      "bytes": 376,
-      "sha256": "845042dc9205f61da79005ddd0fddfa09969fdfd2f30fcc929a60bd90da54575"
+      "bytes": 375,
+      "sha256": "b790a8c659d869ece89936335b6521e98d5040cb6cee4d256bcfa0177069d402"
     }
   }
 }
