@@ -1,0 +1,78 @@
+{
+  "generated_at_utc": "2026-12-11T12:27:36.256661+00:00",
+  "split": "test",
+  "fit_splits": [
+    "train",
+    "validation"
+  ],
+  "torch_version": "2.15.0+cpu",
+  "lightgbm_version": "4.7.0",
+  "note": "demo reproduction of notebook 09 on Test; not a new evaluation (reports/09_final stays the reference)",
+  "frozen_files_unchanged": true,
+  "base_models": {
+    "popularity": {
+      "ndcg@20": 0.0053927492102201,
+      "reported": 0.0053927492102201,
+      "reported_metrics_json": 0.0053927492102201,
+      "queries": 70270,
+      "queries_differing": 0,
+      "max_abs_diff": 0.0
+    },
+    "vstan": {
+      "ndcg@20": 0.4360044553777466,
+      "reported": 0.4360044553777466,
+      "reported_metrics_json": 0.4360044553777466,
+      "queries": 70270,
+      "queries_differing": 0,
+      "max_abs_diff": 0.0
+    },
+    "gru4rec_item": {
+      "ndcg@20": 0.4456019842981633,
+      "reported": 0.4456019842981633,
+      "reported_metrics_json": 0.4456019842981633,
+      "queries": 70270,
+      "queries_differing": 0,
+      "max_abs_diff": 0.0
+    },
+    "gru4rec": {
+      "ndcg@20": 0.4449599036797127,
+      "reported": 0.4449599036797127,
+      "reported_metrics_json": 0.4449599036797127,
+      "queries": 70270,
+      "queries_differing": 0,
+      "max_abs_diff": 0.0
+    }
+  },
+  "reranker": {
+    "next": {
+      "no_behavior": {
+        "ndcg@20": 0.47980336236133,
+        "reported": 0.47980336236133,
+        "abs_diff": 0.0
+      },
+      "behavior_features": {
+        "ndcg@20": 0.48237351604061834,
+        "reported": 0.48237351604061834,
+        "abs_diff": 0.0
+      }
+    },
+    "strong": {
+      "no_behavior": {
+        "ndcg@20": 0.8178032196551125,
+        "reported": 0.8178032196551125,
+        "abs_diff": 0.0
+      },
+      "behavior_features": {
+        "ndcg@20": 0.826447092104301,
+        "reported": 0.826447092104301,
+        "abs_diff": 0.0
+      },
+      "rule: cart items": {
+        "ndcg@20": 0.2618055760326454,
+        "reported": 0.2618055760326454,
+        "abs_diff": 0.0
+      }
+    }
+  },
+  "seconds": 1512.9
+}

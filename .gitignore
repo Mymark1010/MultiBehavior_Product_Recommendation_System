@@ -28,3 +28,14 @@ models/**/*.pt
 models/**/reranker/*.txt
 reports/**/progress.log
 
+
+# Demo: refit models and batch lists (rebuilt by python -m demo.prepare.refit_and_verify)
+demo/artifacts/*.pt
+demo/artifacts/*.npz
+demo/artifacts/*.log
+demo/artifacts/*.out
+# Demo: downloaded photos (rebuilt by python -m demo.prepare.images; credits.json stays)
+demo/artifacts/images/*.jpg
+demo/artifacts/image_candidates/
+demo/artifacts/image_pool/
+demo/artifacts/images_more.log

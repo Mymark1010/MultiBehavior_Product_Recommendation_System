@@ -1,0 +1,69 @@
+{
+  "n_queries": 663,
+  "load_seconds": 9.7,
+  "lists": {
+    "popularity": {
+      "queries": 663,
+      "identical": 663,
+      "same_set": 663,
+      "examples": [],
+      "identical_rate": 1.0
+    },
+    "vstan": {
+      "queries": 663,
+      "identical": 663,
+      "same_set": 663,
+      "examples": [],
+      "identical_rate": 1.0
+    },
+    "gru4rec_item": {
+      "queries": 663,
+      "identical": 663,
+      "same_set": 663,
+      "examples": [],
+      "identical_rate": 1.0
+    },
+    "gru4rec": {
+      "queries": 663,
+      "identical": 663,
+      "same_set": 663,
+      "examples": [],
+      "identical_rate": 1.0
+    },
+    "next/no_behavior": {
+      "queries": 663,
+      "identical": 663,
+      "same_set": 663,
+      "examples": [],
+      "identical_rate": 1.0
+    },
+    "next/behavior_features": {
+      "queries": 663,
+      "identical": 663,
+      "same_set": 663,
+      "examples": [],
+      "identical_rate": 1.0
+    },
+    "strong/no_behavior": {
+      "queries": 104,
+      "identical": 104,
+      "same_set": 104,
+      "examples": [],
+      "identical_rate": 1.0
+    },
+    "strong/behavior_features": {
+      "queries": 104,
+      "identical": 104,
+      "same_set": 104,
+      "examples": [],
+      "identical_rate": 1.0
+    },
+    "strong/rule_cart": {
+      "queries": 104,
+      "identical": 104,
+      "same_set": 104,
+      "examples": [],
+      "identical_rate": 1.0
+    }
+  }
+}

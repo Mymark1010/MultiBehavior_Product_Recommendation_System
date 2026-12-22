@@ -1,0 +1,402 @@
+[
+  {
+    "session_id": 537417,
+    "category": "Phiên ngắn (2–3 bước), chỉ xem",
+    "n_groups": 2,
+    "n_items": 2,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 19.9,
+    "next_ndcg_mean": 0.0
+  },
+  {
+    "session_id": 892200,
+    "category": "Phiên ngắn (2–3 bước), chỉ xem",
+    "n_groups": 2,
+    "n_items": 1,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 0.6,
+    "next_ndcg_mean": 1.0
+  },
+  {
+    "session_id": 1090849,
+    "category": "Phiên ngắn (2–3 bước), chỉ xem",
+    "n_groups": 2,
+    "n_items": 1,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 10.9,
+    "next_ndcg_mean": 1.0
+  },
+  {
+    "session_id": 876716,
+    "category": "Phiên ngắn (2–3 bước), chỉ xem",
+    "n_groups": 3,
+    "n_items": 2,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 14.4,
+    "next_ndcg_mean": 0.5
+  },
+  {
+    "session_id": 906504,
+    "category": "Phiên ngắn (2–3 bước), chỉ xem",
+    "n_groups": 3,
+    "n_items": 1,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 8.6,
+    "next_ndcg_mean": 1.0
+  },
+  {
+    "session_id": 241098,
+    "category": "Phiên vừa (4–9 bước), chỉ xem",
+    "n_groups": 4,
+    "n_items": 2,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 12.2,
+    "next_ndcg_mean": 0.877
+  },
+  {
+    "session_id": 290915,
+    "category": "Phiên vừa (4–9 bước), chỉ xem",
+    "n_groups": 4,
+    "n_items": 3,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 2.4,
+    "next_ndcg_mean": 0.611
+  },
+  {
+    "session_id": 946537,
+    "category": "Phiên vừa (4–9 bước), chỉ xem",
+    "n_groups": 4,
+    "n_items": 2,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 17.4,
+    "next_ndcg_mean": 0.796
+  },
+  {
+    "session_id": 1757326,
+    "category": "Phiên vừa (4–9 bước), chỉ xem",
+    "n_groups": 4,
+    "n_items": 3,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 29.9,
+    "next_ndcg_mean": 0.473
+  },
+  {
+    "session_id": 219821,
+    "category": "Phiên vừa (4–9 bước), chỉ xem",
+    "n_groups": 5,
+    "n_items": 4,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 11.2,
+    "next_ndcg_mean": 0.531
+  },
+  {
+    "session_id": 809574,
+    "category": "Phiên vừa (4–9 bước), chỉ xem",
+    "n_groups": 7,
+    "n_items": 4,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 11.9,
+    "next_ndcg_mean": 0.411
+  },
+  {
+    "session_id": 1121541,
+    "category": "Phiên dài (10–30 bước)",
+    "n_groups": 10,
+    "n_items": 7,
+    "n_cart": 1,
+    "n_buy": 1,
+    "minutes": 65.2,
+    "next_ndcg_mean": 0.333
+  },
+  {
+    "session_id": 1485698,
+    "category": "Phiên dài (10–30 bước)",
+    "n_groups": 11,
+    "n_items": 4,
+    "n_cart": 4,
+    "n_buy": 0,
+    "minutes": 5.6,
+    "next_ndcg_mean": 0.684
+  },
+  {
+    "session_id": 1567693,
+    "category": "Phiên dài (10–30 bước)",
+    "n_groups": 12,
+    "n_items": 6,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 15.3,
+    "next_ndcg_mean": 0.668
+  },
+  {
+    "session_id": 964600,
+    "category": "Phiên dài (10–30 bước)",
+    "n_groups": 13,
+    "n_items": 7,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 61.8,
+    "next_ndcg_mean": 0.5
+  },
+  {
+    "session_id": 770303,
+    "category": "Phiên dài (10–30 bước)",
+    "n_groups": 15,
+    "n_items": 14,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 31.6,
+    "next_ndcg_mean": 0.097
+  },
+  {
+    "session_id": 191744,
+    "category": "Phiên dài (10–30 bước)",
+    "n_groups": 19,
+    "n_items": 7,
+    "n_cart": 3,
+    "n_buy": 4,
+    "minutes": 70.4,
+    "next_ndcg_mean": 0.599
+  },
+  {
+    "session_id": 75004,
+    "category": "Có thêm giỏ, chưa mua",
+    "n_groups": 3,
+    "n_items": 1,
+    "n_cart": 1,
+    "n_buy": 0,
+    "minutes": 3.3,
+    "next_ndcg_mean": 1.0
+  },
+  {
+    "session_id": 633566,
+    "category": "Có thêm giỏ, chưa mua",
+    "n_groups": 4,
+    "n_items": 1,
+    "n_cart": 1,
+    "n_buy": 0,
+    "minutes": 16.3,
+    "next_ndcg_mean": 1.0
+  },
+  {
+    "session_id": 641476,
+    "category": "Có thêm giỏ, chưa mua",
+    "n_groups": 5,
+    "n_items": 3,
+    "n_cart": 2,
+    "n_buy": 0,
+    "minutes": 3.7,
+    "next_ndcg_mean": 0.6
+  },
+  {
+    "session_id": 1097865,
+    "category": "Có thêm giỏ, chưa mua",
+    "n_groups": 5,
+    "n_items": 2,
+    "n_cart": 3,
+    "n_buy": 0,
+    "minutes": 6.1,
+    "next_ndcg_mean": 0.814
+  },
+  {
+    "session_id": 1560625,
+    "category": "Có thêm giỏ, chưa mua",
+    "n_groups": 5,
+    "n_items": 2,
+    "n_cart": 1,
+    "n_buy": 0,
+    "minutes": 2.9,
+    "next_ndcg_mean": 0.631
+  },
+  {
+    "session_id": 648723,
+    "category": "Có thêm giỏ, chưa mua",
+    "n_groups": 7,
+    "n_items": 2,
+    "n_cart": 2,
+    "n_buy": 0,
+    "minutes": 35.2,
+    "next_ndcg_mean": 0.772
+  },
+  {
+    "session_id": 129014,
+    "category": "Có thêm giỏ và mua",
+    "n_groups": 3,
+    "n_items": 1,
+    "n_cart": 1,
+    "n_buy": 1,
+    "minutes": 13.1,
+    "next_ndcg_mean": 1.0
+  },
+  {
+    "session_id": 183496,
+    "category": "Có thêm giỏ và mua",
+    "n_groups": 4,
+    "n_items": 2,
+    "n_cart": 1,
+    "n_buy": 1,
+    "minutes": 2.9,
+    "next_ndcg_mean": 0.627
+  },
+  {
+    "session_id": 694152,
+    "category": "Có thêm giỏ và mua",
+    "n_groups": 4,
+    "n_items": 2,
+    "n_cart": 1,
+    "n_buy": 2,
+    "minutes": 18.2,
+    "next_ndcg_mean": 0.796
+  },
+  {
+    "session_id": 368073,
+    "category": "Có thêm giỏ và mua",
+    "n_groups": 5,
+    "n_items": 3,
+    "n_cart": 1,
+    "n_buy": 1,
+    "minutes": 24.8,
+    "next_ndcg_mean": 0.5
+  },
+  {
+    "session_id": 963152,
+    "category": "Có thêm giỏ và mua",
+    "n_groups": 5,
+    "n_items": 2,
+    "n_cart": 1,
+    "n_buy": 1,
+    "minutes": 30.6,
+    "next_ndcg_mean": 0.658
+  },
+  {
+    "session_id": 936136,
+    "category": "Có thêm giỏ và mua",
+    "n_groups": 11,
+    "n_items": 9,
+    "n_cart": 1,
+    "n_buy": 1,
+    "minutes": 62.6,
+    "next_ndcg_mean": 0.2
+  },
+  {
+    "session_id": 1363421,
+    "category": "Hành vi giúp xếp đúng (strong)",
+    "n_groups": 10,
+    "n_items": 7,
+    "n_cart": 8,
+    "n_buy": 0,
+    "minutes": 7.3,
+    "next_ndcg_mean": 0.317
+  },
+  {
+    "session_id": 1674976,
+    "category": "Hành vi giúp xếp đúng (strong)",
+    "n_groups": 11,
+    "n_items": 5,
+    "n_cart": 1,
+    "n_buy": 2,
+    "minutes": 37.8,
+    "next_ndcg_mean": 0.542
+  },
+  {
+    "session_id": 488077,
+    "category": "Hành vi giúp xếp đúng (strong)",
+    "n_groups": 12,
+    "n_items": 3,
+    "n_cart": 2,
+    "n_buy": 2,
+    "minutes": 18.9,
+    "next_ndcg_mean": 0.697
+  },
+  {
+    "session_id": 855536,
+    "category": "Hành vi giúp xếp đúng (strong)",
+    "n_groups": 19,
+    "n_items": 5,
+    "n_cart": 0,
+    "n_buy": 5,
+    "minutes": 26.3,
+    "next_ndcg_mean": 0.495
+  },
+  {
+    "session_id": 1270439,
+    "category": "Hành vi giúp xếp đúng (strong)",
+    "n_groups": 25,
+    "n_items": 10,
+    "n_cart": 1,
+    "n_buy": 1,
+    "minutes": 75.6,
+    "next_ndcg_mean": 0.452
+  },
+  {
+    "session_id": 911867,
+    "category": "Hành vi giúp xếp đúng (strong)",
+    "n_groups": 28,
+    "n_items": 20,
+    "n_cart": 5,
+    "n_buy": 4,
+    "minutes": 118.3,
+    "next_ndcg_mean": 0.215
+  },
+  {
+    "session_id": 367733,
+    "category": "Reranker next trượt ở mọi bước",
+    "n_groups": 3,
+    "n_items": 3,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 1.3,
+    "next_ndcg_mean": 0.0
+  },
+  {
+    "session_id": 471564,
+    "category": "Reranker next trượt ở mọi bước",
+    "n_groups": 3,
+    "n_items": 3,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 2.6,
+    "next_ndcg_mean": 0.0
+  },
+  {
+    "session_id": 936206,
+    "category": "Reranker next trượt ở mọi bước",
+    "n_groups": 3,
+    "n_items": 3,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 1.7,
+    "next_ndcg_mean": 0.0
+  },
+  {
+    "session_id": 1455333,
+    "category": "Reranker next trượt ở mọi bước",
+    "n_groups": 4,
+    "n_items": 4,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 2.5,
+    "next_ndcg_mean": 0.0
+  },
+  {
+    "session_id": 1562305,
+    "category": "Reranker next trượt ở mọi bước",
+    "n_groups": 4,
+    "n_items": 4,
+    "n_cart": 0,
+    "n_buy": 0,
+    "minutes": 5.8,
+    "next_ndcg_mean": 0.0
+  }
+]

@@ -1,0 +1,209 @@
+[
+  {
+    "id": 0,
+    "name": "Điện tử & Âm thanh",
+    "color": "#2563eb",
+    "emoji": "🎧",
+    "root_categoryid": 140,
+    "n_items": 17211,
+    "n_leaf_categories": 192
+  },
+  {
+    "id": 1,
+    "name": "Thời trang",
+    "color": "#db2777",
+    "emoji": "👕",
+    "root_categoryid": 1532,
+    "n_items": 10199,
+    "n_leaf_categories": 95
+  },
+  {
+    "id": 2,
+    "name": "Nhà cửa & Đời sống",
+    "color": "#ea580c",
+    "emoji": "🛋️",
+    "root_categoryid": 1482,
+    "n_items": 9052,
+    "n_leaf_categories": 88
+  },
+  {
+    "id": 3,
+    "name": "Máy tính & Văn phòng",
+    "color": "#0891b2",
+    "emoji": "💻",
+    "root_categoryid": 1600,
+    "n_items": 7755,
+    "n_leaf_categories": 108
+  },
+  {
+    "id": 4,
+    "name": "Điện gia dụng",
+    "color": "#16a34a",
+    "emoji": "🍚",
+    "root_categoryid": 395,
+    "n_items": 6021,
+    "n_leaf_categories": 50
+  },
+  {
+    "id": 5,
+    "name": "Sức khỏe & Làm đẹp",
+    "color": "#c026d3",
+    "emoji": "💄",
+    "root_categoryid": 653,
+    "n_items": 5274,
+    "n_leaf_categories": 116
+  },
+  {
+    "id": 6,
+    "name": "Thể thao & Dã ngoại",
+    "color": "#65a30d",
+    "emoji": "🚲",
+    "root_categoryid": 1224,
+    "n_items": 3355,
+    "n_leaf_categories": 47
+  },
+  {
+    "id": 7,
+    "name": "Mẹ & Bé",
+    "color": "#f59e0b",
+    "emoji": "🚼",
+    "root_categoryid": 1490,
+    "n_items": 2390,
+    "n_leaf_categories": 26
+  },
+  {
+    "id": 8,
+    "name": "Ô tô & Xe máy",
+    "color": "#475569",
+    "emoji": "⛑️",
+    "root_categoryid": 679,
+    "n_items": 2243,
+    "n_leaf_categories": 30
+  },
+  {
+    "id": 9,
+    "name": "Thực phẩm & Đồ uống",
+    "color": "#b45309",
+    "emoji": "☕",
+    "root_categoryid": 791,
+    "n_items": 1426,
+    "n_leaf_categories": 32
+  },
+  {
+    "id": 10,
+    "name": "Nhà bếp",
+    "color": "#dc2626",
+    "emoji": "🍳",
+    "root_categoryid": 378,
+    "n_items": 1416,
+    "n_leaf_categories": 18
+  },
+  {
+    "id": 11,
+    "name": "Sách & Văn phòng phẩm",
+    "color": "#7c3aed",
+    "emoji": "📘",
+    "root_categoryid": 1698,
+    "n_items": 547,
+    "n_leaf_categories": 22
+  },
+  {
+    "id": 12,
+    "name": "Thú cưng",
+    "color": "#a16207",
+    "emoji": "🦴",
+    "root_categoryid": 431,
+    "n_items": 486,
+    "n_leaf_categories": 44
+  },
+  {
+    "id": 13,
+    "name": "Dụng cụ & Sửa chữa",
+    "color": "#525252",
+    "emoji": "🛠️",
+    "root_categoryid": 250,
+    "n_items": 320,
+    "n_leaf_categories": 27
+  },
+  {
+    "id": 14,
+    "name": "Vườn & Ngoài trời",
+    "color": "#15803d",
+    "emoji": "🌱",
+    "root_categoryid": 859,
+    "n_items": 320,
+    "n_leaf_categories": 3
+  },
+  {
+    "id": 15,
+    "name": "Nhạc cụ",
+    "color": "#9333ea",
+    "emoji": "🎸",
+    "root_categoryid": 1579,
+    "n_items": 298,
+    "n_leaf_categories": 41
+  },
+  {
+    "id": 16,
+    "name": "Đồng hồ & Trang sức",
+    "color": "#ca8a04",
+    "emoji": "⌚",
+    "root_categoryid": 1394,
+    "n_items": 259,
+    "n_leaf_categories": 8
+  },
+  {
+    "id": 17,
+    "name": "Quà tặng & Lưu niệm",
+    "color": "#e11d48",
+    "emoji": "🎁",
+    "root_categoryid": 1452,
+    "n_items": 62,
+    "n_leaf_categories": 3
+  },
+  {
+    "id": 18,
+    "name": "Du lịch & Hành lý",
+    "color": "#0d9488",
+    "emoji": "🧳",
+    "root_categoryid": 755,
+    "n_items": 36,
+    "n_leaf_categories": 6
+  },
+  {
+    "id": 19,
+    "name": "Điện thoại & Phụ kiện",
+    "color": "#1d4ed8",
+    "emoji": "📱",
+    "root_categoryid": 803,
+    "n_items": 5,
+    "n_leaf_categories": 3
+  },
+  {
+    "id": 20,
+    "name": "Văn hóa & Giải trí",
+    "color": "#be123c",
+    "emoji": "💿",
+    "root_categoryid": 659,
+    "n_items": 1,
+    "n_leaf_categories": 1
+  },
+  {
+    "id": 21,
+    "name": "Nghệ thuật & Thủ công",
+    "color": "#0e7490",
+    "emoji": "🎨",
+    "root_categoryid": 1692,
+    "n_items": 1,
+    "n_leaf_categories": 1
+  },
+  {
+    "id": 25,
+    "name": "Hàng tổng hợp",
+    "color": "#64748b",
+    "emoji": "📦",
+    "root_categoryid": null,
+    "n_items": 9433,
+    "n_leaf_categories": 1
+  }
+]
