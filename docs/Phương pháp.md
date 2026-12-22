@@ -45,7 +45,7 @@ Tìm $k = 200$ phiên láng giềng trong cửa sổ $500$ phiên gần nhất c
 
 **Hàm mất mát & siêu tham số chốt (`models/gru4rec*/config.json`):**
 - `hidden = 224`, `batch_size = 80`, `n_neg = 2048` (`sample_alpha = 0,5`), `dropout_embed = 0,5`, `dropout = 0,05`, `lr = 0,002`, `epochs = 3`, `seed = 2026`.
-- Hàm mất mát **BPR-max** (`bpreg = 1,0`, `elu = 0,5`; Hidasi & Karatzoglou 2018, theo bản cài đặt chuẩn của Hidasi & Czapp 2023) tập trung phạt các mẫu âm có điểm cao theo trọng số softmax $s_j$; GRU4Rec gốc đạt `NDCG@20 = 0,4574` trên Validation, cao nhất Tầng 1.
+- Hàm mất mát **BPR-max** (`bpreg = 1,0`, `elu = 0,5`; Hidasi & Karatzoglou 2018; dự án cài lại bằng PyTorch theo các tính năng của bản chính thức mà Hidasi & Czapp 2023 khuyến nghị, bộ tối ưu và một số siêu tham số khác bản chính thức) tập trung phạt các mẫu âm có điểm cao theo trọng số softmax $s_j$; GRU4Rec gốc đạt `NDCG@20 = 0,4574` trên Validation, cao nhất Tầng 1.
 
 **Thí nghiệm có kiểm soát trên GRU4Rec:**
 - **Hành vi ở Tầng 1 (`gru4rec_item` vs `gru4rec`):** `gru4rec_item` chỉ dùng chỉ số sản phẩm; `gru4rec` cộng thêm vector embedding loại hành vi (`view`, `addtocart`, `transaction`) vào $x_t$ trước lớp GRU.
@@ -198,7 +198,7 @@ Hệ thống phải đưa ra Top-20 cho nhóm kế tiếp $g_4$. Giả sử th�
 | Mốc cơ sở | Popularity trọng số `1:2:1` | Popularity đếm đều | Validation `0,0057` so với `0,0047`; mốc chuẩn trong các công bố, dùng làm lớp bù |
 | Họ láng giềng | **VSTAN** | SKNN, STAN; ItemKNN | Validation SKNN `0,4292` < STAN `0,4493` < VSTAN `0,4496`. STAN/VSTAN thêm trọng số vị trí, ưu tiên sản phẩm gần bước cuối của tiền tố. ItemKNN chỉ nhìn từng cặp sản phẩm, không nhìn cả phiên, nên bị loại sau giữa kỳ |
 | Trọng số hành vi cho VSTAN | Trọng số đều | `1:2:5` trở lên | Validation giảm còn `0,4472–0,4493`: lượt thêm giỏ hiếm (`2,50%`) làm phép so khớp láng giềng kém ổn định |
-| Mô hình nơ-ron | **GRU4Rec** bản cài đặt chuẩn | NARM, SR-GNN, Transformer (SASRec…) | Chưa thử các mạng khác. Chọn GRU4Rec vì là mốc nơ-ron được dùng trong các công bố đối chiếu trên RetailRocket, có bản cài đặt chuẩn đã được kiểm chứng tái lập (Hidasi & Czapp 2023), và Ludewig et al. (2021) cho thấy các mạng phức tạp hơn không vượt rõ ràng nhóm KNN trên dữ liệu phiên |
+| Mô hình nơ-ron | **GRU4Rec** cài lại theo đủ tính năng chính thức | NARM, SR-GNN, Transformer (SASRec…) | Chưa thử các mạng khác. Chọn GRU4Rec vì là mốc nơ-ron được dùng trong các công bố đối chiếu trên RetailRocket, có bản chính thức của tác giả và danh sách tính năng cần có để cài lại đúng (Hidasi & Czapp 2023), và Ludewig et al. (2021) cho thấy các mạng phức tạp hơn không vượt rõ ràng nhóm KNN trên dữ liệu phiên |
 | Hàm mất mát GRU4Rec | **BPR-max**, `2.048` mẫu âm | Hàm mất mát cặp đơn giản, không lấy mẫu âm khó | Danh mục `78.110` sản phẩm, đa số mẫu âm quá dễ; BPR-max dồn tín hiệu học vào mẫu âm khó, đúng cấu hình tác giả khuyến nghị. Validation `0,4574`, cao nhất Tầng 1 |
 | Kiến trúc | **Hai tầng** | Chỉ dùng một mô hình Tầng 1 | Một mô hình đơn không kết hợp được điểm mạnh của KNN, GRU4Rec và món lặp. Tính `29` đặc trưng cho cả `78.110` sản phẩm mỗi truy vấn thì quá tốn; Tầng 1 rút xuống `~150` ứng viên. Kết quả: `+0,0342` (`next`), `+0,0301` (`strong`) |
 | Nguồn ứng viên | VSTAN ∪ GRU4Rec ∪ tiền tố | Chỉ một nguồn | Hai nguồn bù nhau: VSTAN fallback `15,49%`, GRU4Rec `0,00%`; VSTAN mạnh ở `strong` và phiên dài, GRU4Rec mạnh ở phiên ngắn. Tiền tố bắt `42,61%` đích lặp. Hợp lại phủ `78,46%` đích `next`, `92,69%` đích `strong` (Validation) |

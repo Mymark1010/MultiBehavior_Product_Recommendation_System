@@ -20,7 +20,7 @@ Kết quả được trình bày theo **hai bài toán**:
 - **Bài toán 1 — sản phẩm tương tác kế tiếp (`next`)**
 - **Bài toán 2 — sản phẩm thêm giỏ / mua (`strong`)**
 
-**Mục lục:** [1. Kết quả](#1-kết-quả-chính-thức-test-70270-truy-vấn--seed--2026) · [2. Yêu cầu hệ thống](#2-yêu-cầu-hệ-thống) · [3. Gói phần mềm](#3-các-gói-phần-mềm-sử-dụng) · [4. Cài đặt](#4-cài-đặt) · [5. Dữ liệu gốc](#5-chuẩn-bị-dữ-liệu-gốc) · [6. Chạy chương trình](#6-chạy-chương-trình) · [7. Kiểm thử](#7-kiểm-thử) · [8. Biên dịch báo cáo LaTeX](#8-biên-dịch-báo-cáo-latex) · [9. Cấu trúc thư mục](#9-cấu-trúc-thư-mục--tài-liệu) · [10. Phân công](#10-phân-công-công-việc--đánh-giá-thành-viên)
+**Mục lục:** [1. Kết quả](#1-kết-quả-chính-thức-test-70270-truy-vấn--seed--2026) · [2. Yêu cầu hệ thống](#2-yêu-cầu-hệ-thống) · [3. Gói phần mềm](#3-các-gói-phần-mềm-sử-dụng) · [4. Cài đặt](#4-cài-đặt) · [5. Dữ liệu gốc](#5-chuẩn-bị-dữ-liệu-gốc) · [6. Chạy chương trình](#6-chạy-chương-trình) · [7. Kiểm thử](#7-kiểm-thử) · [8. Chạy ứng dụng demo](#8-chạy-ứng-dụng-demo) · [9. Biên dịch báo cáo LaTeX](#9-biên-dịch-báo-cáo-latex) · [10. Cấu trúc thư mục](#10-cấu-trúc-thư-mục--tài-liệu) · [11. Phân công](#11-phân-công-công-việc--đánh-giá-thành-viên)
 
 ---
 
@@ -73,7 +73,7 @@ Kết quả được trình bày theo **hai bài toán**:
 | CPU / RAM | `>= 4` nhân, RAM `>= 16 GB` | Không cần GPU; PyTorch dùng bản CPU |
 | Ổ đĩa | Trống `~5 GB` | Gồm ~`1 GB` CSV gốc, các tệp Parquet trung gian, trọng số mô hình |
 | Git | Bất kỳ bản mới | Để tải mã nguồn |
-| TeX (tùy chọn) | MiKTeX hoặc TeX Live có `pdflatex` + `bibtex` | Chỉ cần khi biên dịch báo cáo ở mục 8 |
+| TeX (tùy chọn) | MiKTeX hoặc TeX Live có `pdflatex` + `bibtex` | Chỉ cần khi biên dịch báo cáo ở mục 9 |
 
 ---
 
@@ -104,7 +104,7 @@ Ngoài ra, gói nội bộ **`rr`** (thư mục `src/rr/`) được cài ở ch�
 
 | Phần mềm | Dùng để |
 | --- | --- |
-| MiKTeX / TeX Live (`pdflatex`, `bibtex`) | Biên dịch báo cáo LaTeX trong `docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip` (mục 8) |
+| MiKTeX / TeX Live (`pdflatex`, `bibtex`) | Biên dịch báo cáo LaTeX trong `docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip` (mục 9) |
 | Microsoft PowerPoint (hoặc LibreOffice Impress) | Mở slide bảo vệ `docs/Báo cáo hệ gợi ý.pptx` |
 | VS Code / JupyterLab | Soạn thảo, chạy notebook tương tác (không bắt buộc) |
 
@@ -281,11 +281,46 @@ Bộ kiểm thử gồm `66` ca trong `tests/`:
 | `test_rerank.py` | Bảng ứng viên, `score_gap`, CoCartGraph, đặc trưng hành vi và cấu hình `no_behavior` |
 | `test_tasks_rerank.py` | Hai bài toán: luật giỏ hàng, `carted_not_bought`, lát cắt đánh giá |
 
-Không cần dữ liệu thật để chạy kiểm thử.
+Không cần dữ liệu thật để chạy kiểm thử. Ngoài ra có thêm `tests/test_demo.py` (`8` kiểm thử) cho ứng dụng demo.
 
 ---
 
-## 8. Biên dịch báo cáo LaTeX
+## 8. Chạy ứng dụng demo
+
+Ứng dụng demo mô phỏng một sàn thương mại điện tử trực tuyến (giao diện web cục bộ, chạy trực tiếp trên đường ống hai tầng `VSTAN + GRU4Rec → LightGBM Reranker`, có sẵn nút **↻ Phiên mới** để tách phiên ngay và ngăn kéo **🕒 Lịch sử phiên**).
+
+### 8.1. Bật nhanh (khi đã có sẵn `demo/artifacts/`)
+
+**Windows (PowerShell):**
+
+```powershell
+.\.venv\Scripts\python.exe -m demo.server
+```
+
+**macOS / Linux (bash):**
+
+```bash
+.venv/bin/python -m demo.server
+```
+
+Sau khi chạy lệnh, chờ khoảng `10–30 giây` để máy chủ nạp dữ liệu, dựng VSTAN và nạp các trọng số mô hình, rồi mở trình duyệt tại **http://localhost:8765** (nhấn `Ctrl + C` trong terminal để tắt; có thể đổi cổng bằng `--port 8766`).
+
+### 8.2. Chuẩn bị lại hiện vật demo từ đầu (nếu chưa có `demo/artifacts/`)
+
+Chạy theo thứ tự sau khi đã chạy các notebook `01–04` và `08`:
+
+```powershell
+.\.venv\Scripts\python.exe -m demo.prepare.catalog            # tạo catalog 78.110 sản phẩm (vài giây)
+.\.venv\Scripts\python.exe -m demo.prepare.images             # tải 1.060 ảnh minh họa (tùy chọn; thiếu ảnh sẽ dùng SVG)
+.\.venv\Scripts\python.exe -m demo.prepare.refit_and_verify   # refit Tầng 1 (Train+Val) & đối chiếu toàn bộ Test
+.\.venv\Scripts\python.exe -m demo.prepare.check_engine       # kiểm tra suy luận từng phiên khớp chạy lô
+```
+
+Chi tiết cách ánh xạ từ mã ID ẩn danh thành tên/hình ảnh, kiến trúc và cơ chế hoạt động của demo xem tại [docs/Demo.md](docs/Demo.md).
+
+---
+
+## 9. Biên dịch báo cáo LaTeX
 
 Mã nguồn báo cáo nằm trong `docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip` (thư mục `Bao_cao_He_goi_y_RetailRocket/`):
 
@@ -325,7 +360,7 @@ MiKTeX tự cài gói còn thiếu ở lần biên dịch đầu. Với TeX Live
 
 ---
 
-## 9. Cấu trúc thư mục & tài liệu
+## 10. Cấu trúc thư mục & tài liệu
 
 ```text
 Project/
@@ -333,18 +368,21 @@ Project/
 ├── data/
 │   ├── raw/                           # 4 tệp CSV gốc RetailRocket (tự tải, không có trong kho)
 │   └── processed/                     # Parquet trung gian do notebook 01–09 tạo ra
+├── demo/                              # Ứng dụng web demo cục bộ (server.py, engine.py, web/, prepare/)
 ├── docs/
 │   ├── Data.md                        # Dữ liệu, EDA, tiền xử lý chống rò rỉ, từ dữ liệu đến phương pháp
 │   ├── Phương pháp.md                 # Cơ sở lý thuyết, kiến trúc hai tầng, lý do lựa chọn
 │   ├── Đánh giá.md                    # Kết quả theo 2 bài toán next/strong & đối chiếu 4 công bố
+│   ├── Demo.md                        # Kiến trúc demo, ánh xạ ID ẩn danh -> ảnh & cơ chế hoạt động
 │   ├── Kịch bản thuyết trình và phản biện.md # Lời nói 15 phút theo slide & câu hỏi phản biện
+│   ├── Báo cáo hệ gợi ý nhóm 7.pdf        # Báo cáo cuối kỳ (bản PDF, 34 trang)
 │   ├── Báo cáo hệ gợi ý.pptx              # Slide bảo vệ 24 trang chuẩn HUST
-│   └── Bao_cao_He_goi_y_RetailRocket_Prism.zip # Mã nguồn LaTeX của báo cáo (mục 8)
+│   └── Bao_cao_He_goi_y_RetailRocket_Prism.zip # Mã nguồn LaTeX của báo cáo (mục 9)
 ├── models/                            # Trọng số GRU4Rec (.pt) và booster LightGBM (.txt) do notebook 07–08 tạo
 ├── notebooks/                         # 10 notebook (đã gỡ output)
 ├── reports/                           # Kết quả JSON chính thức (01..09) & frozen.json
 ├── src/rr/                            # Gói Python: data/, models/, eval/
-├── tests/                             # 66 kiểm thử đơn vị & bất biến chống rò rỉ
+├── tests/                             # 66 kiểm thử đơn vị + 8 kiểm thử demo (test_demo.py)
 ├── pyproject.toml                     # Khai báo gói rr và cấu hình pytest
 └── requirements.txt                   # Danh sách gói Python cố định phiên bản
 ```
@@ -352,13 +390,15 @@ Project/
 - Chi tiết dữ liệu & chống rò rỉ: [docs/Data.md](docs/Data.md)
 - Chi tiết thuật toán & kiến trúc 2 tầng: [docs/Phương pháp.md](docs/Phương%20pháp.md)
 - Chi tiết thực nghiệm & đối chiếu công bố: [docs/Đánh giá.md](docs/Đánh%20giá.md)
+- Chi tiết ứng dụng demo & ánh xạ ảnh từ ID ẩn danh: [docs/Demo.md](docs/Demo.md)
 - Báo cáo LaTeX: [docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip](docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip), tệp chính `main.tex`
+- Báo cáo PDF: [docs/Báo cáo hệ gợi ý nhóm 7.pdf](<docs/Báo cáo hệ gợi ý nhóm 7.pdf>)
 - Slide bảo vệ: [docs/Báo cáo hệ gợi ý.pptx](<docs/Báo cáo hệ gợi ý.pptx>)
 - Kịch bản thuyết trình & câu hỏi phản biện: [docs/Kịch bản thuyết trình và phản biện.md](docs/Kịch%20bản%20thuyết%20trình%20và%20phản%20biện.md)
 
 ---
 
-## 10. Phân công công việc & Đánh giá thành viên
+## 11. Phân công công việc & Đánh giá thành viên
 
 | Thành viên & MSSV | Vai trò | Nhiệm vụ chính & Hiện vật phụ trách | Hoàn thành | Tỷ trọng |
 | :--- | :--- | :--- | :---: | :---: |
