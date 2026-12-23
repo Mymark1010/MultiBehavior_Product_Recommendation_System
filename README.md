@@ -1,11 +1,5 @@
 # Hệ thống Gợi ý Theo Phiên Đa Hành vi trên Dữ liệu RetailRocket
 
-- **Học phần:** Hệ gợi ý
-- **Giảng viên hướng dẫn:** PGS. TS. Nguyễn Thị Kim Anh
-- **Nhóm thực hiện (3 thành viên):**
-  - Vũ Hải Minh — MSSV `20235166` *(Nhóm trưởng — 50%)*
-  - Đỗ Thị Thu Hà — MSSV `20235069` *(25%)*
-  - Lê Thành Vinh — MSSV `20235249` *(25%)*
 - **Kho lưu trữ:** `Mymark1010/MultiBehavior_Product_Recommendation_System`
 - **Giao thức tái lập:** `configs/protocol.json` (đơn hạt giống `seed = 2026`, khóa `13/13` tệp bằng SHA-256 tại `reports/09_final/frozen.json`)
 
