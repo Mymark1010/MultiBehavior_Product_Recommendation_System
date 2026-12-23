@@ -39,3 +39,9 @@ demo/artifacts/images/*.jpg
 demo/artifacts/image_candidates/
 demo/artifacts/image_pool/
 demo/artifacts/images_more.log
+
+# Local reports & slides (keep only technical markdown docs in repo)
+docs/*.pdf
+docs/*.pptx
+docs/*.docx
+docs/*.zip
