@@ -15,7 +15,7 @@ Kết quả được trình bày theo **hai bài toán**:
 - **Bài toán 1 — sản phẩm tương tác kế tiếp (`next`)**
 - **Bài toán 2 — sản phẩm thêm giỏ / mua (`strong`)**
 
-**Mục lục:** [1. Kết quả](#1-kết-quả-chính-thức-test-70270-truy-vấn--seed--2026) · [2. Yêu cầu hệ thống](#2-yêu-cầu-hệ-thống) · [3. Gói phần mềm](#3-các-gói-phần-mềm-sử-dụng) · [4. Cài đặt](#4-cài-đặt) · [5. Dữ liệu gốc](#5-chuẩn-bị-dữ-liệu-gốc) · [6. Chạy chương trình](#6-chạy-chương-trình) · [7. Kiểm thử](#7-kiểm-thử) · [8. Chạy ứng dụng demo](#8-chạy-ứng-dụng-demo) · [9. Biên dịch báo cáo LaTeX](#9-biên-dịch-báo-cáo-latex) · [10. Cấu trúc thư mục](#10-cấu-trúc-thư-mục--tài-liệu) · [11. Phân công](#11-phân-công-công-việc--đánh-giá-thành-viên)
+**Mục lục:** [1. Kết quả](#1-kết-quả-chính-thức-test-70270-truy-vấn--seed--2026) · [2. Yêu cầu hệ thống](#2-yêu-cầu-hệ-thống) · [3. Gói phần mềm](#3-các-gói-phần-mềm-sử-dụng) · [4. Cài đặt](#4-cài-đặt) · [5. Dữ liệu gốc](#5-chuẩn-bị-dữ-liệu-gốc) · [6. Chạy chương trình](#6-chạy-chương-trình) · [7. Kiểm thử](#7-kiểm-thử) · [8. Chạy ứng dụng demo](#8-chạy-ứng-dụng-demo) · [9. Biên dịch báo cáo LaTeX](#9-biên-dịch-báo-cáo-latex) · [10. Cấu trúc thư mục](#10-cấu-trúc-thư-mục--tài-liệu)
 
 ---
 
@@ -372,7 +372,6 @@ Project/
 │   ├── Đánh giá.md                    # Kết quả theo 2 bài toán next/strong & đối chiếu 4 công bố
 │   ├── Demo.md                        # Kiến trúc demo, ánh xạ ID ẩn danh -> ảnh & cơ chế hoạt động
 │   ├── Kịch bản thuyết trình và phản biện.md # Lời nói 15 phút theo slide & câu hỏi phản biện
-│   ├── Báo cáo hệ gợi ý nhóm 7.pdf        # Báo cáo cuối kỳ (bản PDF, 34 trang)
 │   ├── Báo cáo hệ gợi ý.pptx              # Slide bảo vệ 24 trang chuẩn HUST
 │   └── Bao_cao_He_goi_y_RetailRocket_Prism.zip # Mã nguồn LaTeX của báo cáo (mục 9)
 ├── models/                            # Trọng số GRU4Rec (.pt) và booster LightGBM (.txt) do notebook 07–08 tạo
@@ -389,16 +388,5 @@ Project/
 - Chi tiết thực nghiệm & đối chiếu công bố: [docs/Đánh giá.md](docs/Đánh%20giá.md)
 - Chi tiết ứng dụng demo & ánh xạ ảnh từ ID ẩn danh: [docs/Demo.md](docs/Demo.md)
 - Báo cáo LaTeX: [docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip](docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip), tệp chính `main.tex`
-- Báo cáo PDF: [docs/Báo cáo hệ gợi ý nhóm 7.pdf](<docs/Báo cáo hệ gợi ý nhóm 7.pdf>)
 - Slide bảo vệ: [docs/Báo cáo hệ gợi ý.pptx](<docs/Báo cáo hệ gợi ý.pptx>)
 - Kịch bản thuyết trình & câu hỏi phản biện: [docs/Kịch bản thuyết trình và phản biện.md](docs/Kịch%20bản%20thuyết%20trình%20và%20phản%20biện.md)
-
----
-
-## 11. Phân công công việc & Đánh giá thành viên
-
-| Thành viên & MSSV | Vai trò | Nhiệm vụ chính & Hiện vật phụ trách | Hoàn thành | Tỷ trọng |
-| :--- | :--- | :--- | :---: | :---: |
-| **Vũ Hải Minh** (`20235166`) | Nhóm trưởng; Kiến trúc, Mô hình chính, Báo cáo & Thuyết trình | Thiết kế kiến trúc 2 tầng & quy trình chống rò rỉ; cài đặt GRU4Rec (`BPR-max`, bản đa hành vi) & LightGBM Reranker (`29` ĐT + `CoCartGraph`, `2-fold OOF`); chốt Test (`13/13` SHA-256); chủ biên viết báo cáo LaTeX, thiết kế slide & thuyết trình bảo vệ | **100%** | **50%** |
-| **Đỗ Thị Thu Hà** (`20235069`) | Dữ liệu & Mô hình Tầng 1 phi neural | EDA RetailRocket (`NB01–NB03`); xây dựng pipeline tiền xử lý chống rò rỉ (`rr.data`, `36/36 PASS`); cài đặt & tinh chỉnh Popularity và Session-KNN (`SKNN → STAN → VSTAN` dạng CSR) | **100%** | **25%** |
-| **Lê Thành Vinh** (`20235249`) | Đánh giá, Kiểm thử & Đối chiếu văn liệu | Xây dựng khung đánh giá `@20` & phân tích theo lát cắt (`rr.eval`); viết bộ kiểm thử đơn vị (`66/66 pytest PASS`); đối chiếu `4` công bố benchmark trên RetailRocket & trực quan hóa biểu đồ (`fig1–fig6`) | **100%** | **25%** |
