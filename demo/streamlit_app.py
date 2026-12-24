@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:  # streamlit only adds the folder of this file
     sys.path.insert(0, str(ROOT))
 
+from demo.reload import refresh
+
+VERSION = refresh(st.cache_resource.clear)  # before the other demo modules: an update can leave old ones in memory
+
 from demo.paths import ARTIFACTS
 from demo.shop import (COMPARE_SIZE, HISTORY_SIZE, MAX_STEPS, boxes, cart_items, compare, prefix_state, replay_step,
                        rotate_photos, session_items, swap_last, visible_departments)
@@ -49,7 +53,7 @@ st.html("""<style>
 
 
 @st.cache_resource(show_spinner="Đang nạp mô hình và dữ liệu (khoảng 30 giây ở lần đầu)…")
-def load_demo():
+def load_demo(version: str):
     from demo.fetch import ensure_assets
     ensure_assets()  # does nothing on a machine that has the project data
     from demo.server import Demo
@@ -59,7 +63,7 @@ def load_demo():
 
 
 try:
-    D, HOME, REPLAY = load_demo()
+    D, HOME, REPLAY = load_demo(VERSION)
 except OSError as exc:  # missing file, or the bundle could not be downloaded
     st.error(f"Thiếu dữ liệu hoặc mô hình, hoặc không tải được gói dữ liệu: {exc}. Xem demo/README.md.")
     st.stop()

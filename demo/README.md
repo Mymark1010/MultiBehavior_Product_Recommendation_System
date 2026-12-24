@@ -122,7 +122,7 @@ Máy chủ không có `data/processed` và `models/`, nên ở lần mở đầu
 - `demo/artifacts/verification.json`: so NDCG@20 từng truy vấn Test của Popularity, VSTAN và hai GRU4Rec với `data/processed/results/test_per_query.parquet`, và NDCG của 4 Reranker cùng luật giỏ hàng với `reports/09_final/metrics.json`.
 - `demo/artifacts/engine_check.json`: so danh sách của bộ máy suy luận từng truy vấn (dùng trong giao diện) với danh sách chạy lô.
 - `tests/test_demo.py` (8 kiểm thử): công thức NDCG khớp `rr.eval.metrics`, cách dựng tiền tố, độ nhất quán của catalog, mọi loại sản phẩm đều có ảnh với giấy phép tự do, danh sách ảnh loại chỉ gồm ảnh đã tải và mỗi loại vẫn còn ảnh sau khi loại, demo chỉ ghi vào `demo/artifacts`.
-- `tests/test_shop.py` (16 kiểm thử): giỏ hàng, các khối gợi ý và lý do trên thẻ, giới hạn 3 món cùng loại, đổi bước cuối, phát lại phiên, xoay ảnh. `tests/test_fetch.py` (2 kiểm thử): tải và kiểm tra gói dữ liệu.
+- `tests/test_shop.py` (16 kiểm thử): giỏ hàng, các khối gợi ý và lý do trên thẻ, giới hạn 3 món cùng loại, đổi bước cuối, phát lại phiên, xoay ảnh. `tests/test_fetch.py` (2 kiểm thử): tải và kiểm tra gói dữ liệu. `tests/test_reload.py` (1 kiểm thử): nạp lại code khi app đang chạy được cập nhật.
 
 ## Kịch bản trình diễn khoảng 5 phút
 
