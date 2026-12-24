@@ -15,7 +15,7 @@ Kết quả được trình bày theo **hai bài toán**:
 - **Bài toán 1 — sản phẩm tương tác kế tiếp (`next`)**
 - **Bài toán 2 — sản phẩm thêm giỏ / mua (`strong`)**
 
-**Mục lục:** [1. Kết quả](#1-kết-quả-chính-thức-test-70270-truy-vấn--seed--2026) · [2. Yêu cầu hệ thống](#2-yêu-cầu-hệ-thống) · [3. Gói phần mềm](#3-các-gói-phần-mềm-sử-dụng) · [4. Cài đặt](#4-cài-đặt) · [5. Dữ liệu gốc](#5-chuẩn-bị-dữ-liệu-gốc) · [6. Chạy chương trình](#6-chạy-chương-trình) · [7. Kiểm thử](#7-kiểm-thử) · [8. Chạy ứng dụng demo](#8-chạy-ứng-dụng-demo) · [9. Biên dịch báo cáo LaTeX](#9-biên-dịch-báo-cáo-latex) · [10. Cấu trúc thư mục](#10-cấu-trúc-thư-mục--tài-liệu)
+**Mục lục:** [1. Kết quả](#1-kết-quả-chính-thức-test-70270-truy-vấn--seed--2026) · [2. Yêu cầu hệ thống](#2-yêu-cầu-hệ-thống) · [3. Gói phần mềm](#3-các-gói-phần-mềm-sử-dụng) · [4. Cài đặt](#4-cài-đặt) · [5. Dữ liệu gốc](#5-chuẩn-bị-dữ-liệu-gốc) · [6. Chạy chương trình](#6-chạy-chương-trình) · [7. Kiểm thử](#7-kiểm-thử) · [8. Chạy ứng dụng demo](#8-chạy-ứng-dụng-demo) · [9. Cấu trúc thư mục](#9-cấu-trúc-thư-mục--tài-liệu)
 
 ---
 
@@ -68,7 +68,6 @@ Kết quả được trình bày theo **hai bài toán**:
 | CPU / RAM | `>= 4` nhân, RAM `>= 16 GB` | Không cần GPU; PyTorch dùng bản CPU |
 | Ổ đĩa | Trống `~5 GB` | Gồm ~`1 GB` CSV gốc, các tệp Parquet trung gian, trọng số mô hình |
 | Git | Bất kỳ bản mới | Để tải mã nguồn |
-| TeX (tùy chọn) | MiKTeX hoặc TeX Live có `pdflatex` + `bibtex` | Chỉ cần khi biên dịch báo cáo ở mục 9 |
 
 ---
 
@@ -99,8 +98,6 @@ Ngoài ra, gói nội bộ **`rr`** (thư mục `src/rr/`) được cài ở ch�
 
 | Phần mềm | Dùng để |
 | --- | --- |
-| MiKTeX / TeX Live (`pdflatex`, `bibtex`) | Biên dịch báo cáo LaTeX trong `docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip` (mục 9) |
-| Microsoft PowerPoint (hoặc LibreOffice Impress) | Mở slide bảo vệ `docs/Báo cáo hệ gợi ý.pptx` |
 | VS Code / JupyterLab | Soạn thảo, chạy notebook tương tác (không bắt buộc) |
 
 ---
@@ -317,47 +314,7 @@ Chi tiết cách ánh xạ từ mã ID ẩn danh thành tên/hình ảnh, kiến
 
 ---
 
-## 9. Biên dịch báo cáo LaTeX
-
-Mã nguồn báo cáo nằm trong `docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip` (thư mục `Bao_cao_He_goi_y_RetailRocket/`):
-
-| Tệp | Nội dung |
-| --- | --- |
-| `main.tex` | Tệp chính: bìa, mục lục, gọi các chương |
-| `1_Gioi_thieu_bai_toan.tex` … `5_Ket_luan.tex` | Năm chương của báo cáo |
-| `Phan_cong_thanh_vien.tex` | Bảng phân công |
-| `facts.tex` | Macro số liệu (`\NdcgRerankNextBehTest{}`…) lấy từ `reports/` |
-| `citations.bib`, `IEEEtraN.bst` | Tài liệu tham khảo (natbib, kiểu IEEE) |
-| `Images/`, `Logos/` | Hình kết quả và logo HUST |
-
-**Cách 1 — biên dịch trên máy (MiKTeX hoặc TeX Live):**
-
-```powershell
-Expand-Archive docs\Bao_cao_He_goi_y_RetailRocket_Prism.zip -DestinationPath build_report
-cd build_report\Bao_cao_He_goi_y_RetailRocket
-pdflatex main
-bibtex main
-pdflatex main
-pdflatex main          # chạy lần 3 để cập nhật mục lục và tham chiếu chéo -> main.pdf
-```
-
-Có thể thay 4 lệnh cuối bằng `latexmk -pdf main`. Trình biên dịch dùng `pdfLaTeX` (không dùng XeLaTeX), mã hóa `utf8` qua gói `vietnam`. Các gói LaTeX chính:
-- `vietnam` (vntex), `geometry`, `fancyhdr`;
-- `amsmath`, `amssymb`, `bm`;
-- `graphicx`, `float`, `caption`, `subcaption`;
-- `booktabs`, `tabularx`, `longtable`, `multirow`, `colortbl`, `diagbox`;
-- `tikz`, `mdframed`;
-- `algorithm`, `algpseudocode`;
-- `natbib`, `hyperref`, `cleveref`;
-- `enumitem`, `fontawesome`, `pifont`.
-
-MiKTeX tự cài gói còn thiếu ở lần biên dịch đầu. Với TeX Live, dùng bản `scheme-full` hoặc cài thêm `vntex`.
-
-**Cách 2 — biên dịch trực tuyến:** tải nguyên tệp zip lên Prism hoặc Overleaf (*New Project → Upload Project*), chọn trình biên dịch **pdfLaTeX** và tệp chính `main.tex`.
-
----
-
-## 10. Cấu trúc thư mục & tài liệu
+## 9. Cấu trúc thư mục & tài liệu
 
 ```text
 Project/
@@ -370,10 +327,7 @@ Project/
 │   ├── Data.md                        # Dữ liệu, EDA, tiền xử lý chống rò rỉ, từ dữ liệu đến phương pháp
 │   ├── Phương pháp.md                 # Cơ sở lý thuyết, kiến trúc hai tầng, lý do lựa chọn
 │   ├── Đánh giá.md                    # Kết quả theo 2 bài toán next/strong & đối chiếu 4 công bố
-│   ├── Demo.md                        # Kiến trúc demo, ánh xạ ID ẩn danh -> ảnh & cơ chế hoạt động
-│   ├── Kịch bản thuyết trình và phản biện.md # Lời nói 15 phút theo slide & câu hỏi phản biện
-│   ├── Báo cáo hệ gợi ý.pptx              # Slide bảo vệ 24 trang chuẩn HUST
-│   └── Bao_cao_He_goi_y_RetailRocket_Prism.zip # Mã nguồn LaTeX của báo cáo (mục 9)
+│   └── Demo.md                        # Kiến trúc demo, ánh xạ ID ẩn danh -> ảnh & cơ chế hoạt động
 ├── models/                            # Trọng số GRU4Rec (.pt) và booster LightGBM (.txt) do notebook 07–08 tạo
 ├── notebooks/                         # 10 notebook (đã gỡ output)
 ├── reports/                           # Kết quả JSON chính thức (01..09) & frozen.json
@@ -387,6 +341,3 @@ Project/
 - Chi tiết thuật toán & kiến trúc 2 tầng: [docs/Phương pháp.md](docs/Phương%20pháp.md)
 - Chi tiết thực nghiệm & đối chiếu công bố: [docs/Đánh giá.md](docs/Đánh%20giá.md)
 - Chi tiết ứng dụng demo & ánh xạ ảnh từ ID ẩn danh: [docs/Demo.md](docs/Demo.md)
-- Báo cáo LaTeX: [docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip](docs/Bao_cao_He_goi_y_RetailRocket_Prism.zip), tệp chính `main.tex`
-- Slide bảo vệ: [docs/Báo cáo hệ gợi ý.pptx](<docs/Báo cáo hệ gợi ý.pptx>)
-- Kịch bản thuyết trình & câu hỏi phản biện: [docs/Kịch bản thuyết trình và phản biện.md](docs/Kịch%20bản%20thuyết%20trình%20và%20phản%20biện.md)
