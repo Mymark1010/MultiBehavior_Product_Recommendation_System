@@ -1,6 +1,7 @@
 # Hệ thống Gợi ý Theo Phiên Đa Hành vi trên Dữ liệu RetailRocket
 
 - **Kho lưu trữ:** `Mymark1010/MultiBehavior_Product_Recommendation_System`
+- **Demo trực tuyến:** [Phiên Chợ Số trên Streamlit](https://multibehaviorappuctrecommendationsystem-dx946ejrvsgqvgbnrvap7z.streamlit.app/)
 - **Giao thức tái lập:** `configs/protocol.json` (đơn hạt giống `seed = 2026`, khóa `13/13` tệp bằng SHA-256 tại `reports/09_final/frozen.json`)
 
 Đồ án xây dựng đường ống gợi ý sản phẩm theo phiên hai tầng trên dữ liệu **RetailRocket** (`2.755.641` sự kiện sạch: `96,68%` `view`, `2,50%` `addtocart`, `0,81%` `transaction` trên `1.761.675` phiên 30 phút):
@@ -280,6 +281,8 @@ Không cần dữ liệu thật để chạy kiểm thử. Ngoài ra có thêm `
 ---
 
 ## 8. Chạy ứng dụng demo
+
+**Dùng ngay trên trình duyệt:** [mở demo trực tuyến](https://multibehaviorappuctrecommendationsystem-dx946ejrvsgqvgbnrvap7z.streamlit.app/) (bản Streamlit, không cần cài đặt). Ứng dụng tự ngủ sau 12 giờ không có truy cập; khi đó bấm nút đánh thức và chờ nạp mô hình. Cách chạy bản này trên máy và triển khai: [demo/README.md](demo/README.md#bản-streamlit).
 
 Ứng dụng demo mô phỏng một sàn thương mại điện tử trực tuyến (giao diện web cục bộ, chạy trực tiếp trên đường ống hai tầng `VSTAN + GRU4Rec → LightGBM Reranker`, có sẵn nút **↻ Phiên mới** để tách phiên ngay và ngăn kéo **🕒 Lịch sử phiên**).
 
