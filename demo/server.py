@@ -25,8 +25,9 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 import pandas as pd
 
-from demo.engine import MODEL_LABELS, Engine, Prefix
+from demo.engine import MODEL_LABELS, POOL, Engine, Prefix
 from demo.paths import ARTIFACTS, DEMO as DEMO_DIR, PROCESSED, WEB
+from demo.shop import cart_items
 from demo.taxonomy import BEHAVIOR_LABEL, DISCLAIMER, STORE_NAME, STORE_TAGLINE
 
 from rr.data.io import read_json
@@ -199,10 +200,12 @@ class Demo:
                 t = base_t
                 pop = self.engine.popularity_list(t)
                 res = {"t_ms": t, "prefix_len": 0, "empty": True, "explain": {}, "candidates": None,
-                       "layer1": {}, "lists": {k: pop for k in ["popularity", "next/behavior_features",
+                       "layer1": {}, "pool": {"popularity": self.engine.popularity_list(t, POOL)},
+                       "lists": {k: pop for k in ["popularity", "next/behavior_features",
                                                                 "strong/behavior_features"]}}
             else:
                 res = self.engine.recommend(Prefix(groups, times))
+                res["cocart"] = self.engine.cocart(cart_items(groups), res["t_ms"])
         return self._pack(res, [i for g in groups for i, _ in g])
 
     # ------------------------------------------------------------ shop pages

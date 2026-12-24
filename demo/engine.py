@@ -35,6 +35,7 @@ from rr.models.rerank import (ABLATIONS, FEATURE_GROUPS, FeatureBuilder, cart_ru
 
 K = 20
 WIDTH = 200
+POOL = 200  # length of the ranked lists the shop rules choose from (their first K items are the official Top-20)
 FIT_SPLITS = ["train", "validation"]
 KNOWN_AT = "known_at_trainval_ms"
 GRU_VARIANTS = ["gru4rec_item", "gru4rec"]
@@ -119,17 +120,28 @@ class Engine:
         log(f"sẵn sàng sau {self.load_seconds}s")
 
     # ------------------------------------------------------------------ helpers
-    def _finalize(self, items, scores, t_ms, fallback=None):
+    def _finalize(self, items, scores, t_ms, fallback=None, k: int = K):
         fb_items, fb_scores = fallback or (self.fb_items, self.fb_scores)
         topk, sc, is_fb = finalize_topk(np.asarray(items, dtype=np.int64).reshape(1, -1), np.array([t_ms]), self.flt,
-                                        fb_items, K, None if scores is None else np.asarray(scores).reshape(1, -1),
+                                        fb_items, k, None if scores is None else np.asarray(scores).reshape(1, -1),
                                         fb_scores)
         keep = topk[0] != -1
         return [{"itemid": int(i), "score": None if np.isnan(s) else float(s), "fallback": bool(f)}
                 for i, s, f in zip(topk[0][keep], sc[0][keep], is_fb[0][keep])]
 
-    def popularity_list(self, t_ms: int):
-        return self._finalize(np.empty(0), None, t_ms, (self.pop_items, self.pop_scores))
+    def popularity_list(self, t_ms: int, k: int = K):
+        return self._finalize(np.empty(0), None, t_ms, (self.pop_items, self.pop_scores), k)
+
+    def cocart(self, cart: list, t_ms: int, n: int = POOL) -> list:
+        """Eligible items added to the cart or bought in the same sessions as the items of ``cart``, best first
+        (same score as the feature ``cocart_from_strong``: sum of log1p of the co-occurrence counts)."""
+        graph = self.builder.graph
+        pos = graph.index.pos(cart) if len(graph.index) else np.empty(0, dtype=np.int64)
+        score = np.asarray(graph.matrix[pos[pos >= 0]].sum(axis=0)).ravel() if (pos >= 0).any() else np.empty(0)
+        order = np.argsort(-score, kind="stable")
+        items = graph.index.items[order[score[order] > 0]]
+        items = items[self.flt.eligible(items, t_ms) & ~np.isin(items, cart)]
+        return [int(i) for i in items[:n]]
 
     # ------------------------------------------------------------------ main entry
     def recommend(self, prefix: Prefix, t_ms: int | None = None, explain: bool = True) -> dict:
@@ -143,7 +155,7 @@ class Engine:
                           "query_time_ms": [t_ms]})
         prefix_full = prefix_events(q, ev, ("itemid", "event"))
         pref = prefix_full[prefix_full["distance"] < self.max_groups]
-        timing, lists, raw = {}, {}, {}
+        timing, lists, raw, pool = {}, {}, {}, {}
 
         t0 = time.perf_counter()
         raw["vstan"] = self.vstan.recommend(pref, np.array([0]), np.array([t_ms]), WIDTH)
@@ -171,8 +183,11 @@ class Engine:
                 part = table.loc[mask, ["query_id", "itemid"]]
                 items, scores = ranked_lists(part["query_id"], part["itemid"], score, np.array([0]))
                 lists[f"{task}/{a}"] = self._finalize(items[0], scores[0], t_ms)
+                if a == "behavior_features":
+                    pool[task] = self._finalize(items[0], scores[0], t_ms, k=POOL)
                 if candidates is None:
                     candidates = self._candidates(table, mask)
+                    n_unavailable = count_unavailable(self.flt, part["itemid"].to_numpy(), t_ms)
                 if explain:
                     explain_out[f"{task}/{a}"] = self._explain(booster, X, part["itemid"].to_numpy(),
                                                       [r["itemid"] for r in lists[f"{task}/{a}"]])
@@ -181,6 +196,8 @@ class Engine:
         lists["strong/rule_cart"] = self._finalize(items[0], scores[0], t_ms)
         timing["rerank"] = time.perf_counter() - t0
         return {"t_ms": t_ms, "prefix_len": n, "lists": lists, "candidates": candidates, "explain": explain_out,
+                "pool": pool, "n_unavailable": n_unavailable,
+                "same_category": table.loc[table["same_category_as_last"] == 1, "itemid"].astype(int).tolist(),
                 "layer1": {s: [int(i) for i in raw[s][0][0][:10] if i != -1] for s in SOURCES},
                 "timing_ms": {k: round(v * 1000) for k, v in timing.items()}}
 
@@ -220,6 +237,11 @@ class Engine:
             groups.append(list(zip(g["itemid"].astype(int), g["event"].astype(str))))
             times.append(int(g["timestamp"].iloc[0]))
         return Prefix(groups, times)
+
+
+def count_unavailable(flt, itemids, t_ms: int) -> int:
+    """Candidates removed by the ``available`` rule of the filter; 0 when the protocol turns the rule off."""
+    return int((flt.availability(itemids, t_ms) == 0).sum()) if flt.use_availability else 0
 
 
 def group_of(column: str) -> str:

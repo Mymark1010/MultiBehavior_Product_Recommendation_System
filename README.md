@@ -148,7 +148,7 @@ Hai lưu ý:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "import rr, torch, lightgbm, scipy, pandas; print('torch', torch.__version__, '| lightgbm', lightgbm.__version__)"
-.\.venv\Scripts\python.exe -B -m pytest tests -p no:cacheprovider      # kỳ vọng: 66 passed
+.\.venv\Scripts\python.exe -B -m pytest tests -p no:cacheprovider      # kỳ vọng: 92 passed (thiếu dữ liệu demo thì một số ca được bỏ qua)
 ```
 
 ---
@@ -256,11 +256,11 @@ Một số điểm cần biết khi chạy:
 ## 7. Kiểm thử
 
 ```powershell
-.\.venv\Scripts\python.exe -B -m pytest tests -p no:cacheprovider          # 66 passed
+.\.venv\Scripts\python.exe -B -m pytest tests -p no:cacheprovider          # 92 passed
 .\.venv\Scripts\python.exe -B -m pytest tests/test_metrics.py -v           # chạy riêng một nhóm
 ```
 
-Bộ kiểm thử gồm `66` ca trong `tests/`:
+Phần lõi `rr` có `66` ca trong `tests/`:
 
 | Tệp | Nội dung |
 | --- | --- |
@@ -273,7 +273,7 @@ Bộ kiểm thử gồm `66` ca trong `tests/`:
 | `test_rerank.py` | Bảng ứng viên, `score_gap`, CoCartGraph, đặc trưng hành vi và cấu hình `no_behavior` |
 | `test_tasks_rerank.py` | Hai bài toán: luật giỏ hàng, `carted_not_bought`, lát cắt đánh giá |
 
-Không cần dữ liệu thật để chạy kiểm thử. Ngoài ra có thêm `tests/test_demo.py` (`8` kiểm thử) cho ứng dụng demo.
+Không cần dữ liệu thật để chạy kiểm thử. Ngoài ra có `26` kiểm thử cho ứng dụng demo: `test_demo.py` (`8`), `test_shop.py` (`16`) và `test_fetch.py` (`2`).
 
 ---
 
@@ -332,7 +332,7 @@ Project/
 ├── notebooks/                         # 10 notebook (đã gỡ output)
 ├── reports/                           # Kết quả JSON chính thức (01..09) & frozen.json
 ├── src/rr/                            # Gói Python: data/, models/, eval/
-├── tests/                             # 66 kiểm thử đơn vị + 8 kiểm thử demo (test_demo.py)
+├── tests/                             # 66 kiểm thử đơn vị + 26 kiểm thử demo
 ├── pyproject.toml                     # Khai báo gói rr và cấu hình pytest
 └── requirements.txt                   # Danh sách gói Python cố định phiên bản
 ```
