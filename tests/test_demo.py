@@ -61,7 +61,10 @@ def test_demo_never_writes_outside_artifacts():
             if isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", "")) in {
                     "write_json", "to_parquet", "save", "savez_compressed", "write_text", "write_bytes"}:
                 name = getattr(node.func, "attr", getattr(node.func, "id", ""))
-                dest = node.args[1] if name == "save" and len(node.args) > 1 else node.args[0]  # torch.save(obj, path)
+                if name in {"write_text", "write_bytes"}:  # path.write_text(content): the path is the receiver
+                    dest = node.func.value
+                else:
+                    dest = node.args[1] if name == "save" and len(node.args) > 1 else node.args[0]  # torch.save(obj, path)
                 target = ast.unparse(dest)
                 assert uses(dest), (path, target)
                 assert not any(p in target for p in protected), (path, target)

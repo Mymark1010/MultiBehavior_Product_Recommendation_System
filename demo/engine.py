@@ -17,7 +17,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from demo.paths import ARTIFACTS, PROCESSED, ROOT
+from demo.paths import ARTIFACTS, DATA_ROOT, PROCESSED, ROOT
 
 import lightgbm as lgb
 import torch
@@ -85,7 +85,7 @@ class Engine:
         self.top_n = self.protocol["reranker"]["top_n"]
         catalog = pd.read_parquet(PROCESSED / "item_catalog.parquet")
         history = pd.read_parquet(PROCESSED / "item_property_history.parquet")
-        events = load_events(ROOT)
+        events = load_events(DATA_ROOT)
         fit_events = events[events["split"].isin(FIT_SPLITS)].reset_index(drop=True)
         self.test_events = events[events["split"] == "test"].reset_index(drop=True)
         self.data_end_ms = int(events["timestamp"].max())
@@ -113,7 +113,7 @@ class Engine:
         log("GRU4Rec refit đã nạp")
         self.builder = FastFeatureBuilder(fit_events, history)
         log("đặc trưng Tầng 2 (thống kê, CoCartGraph) đã dựng")
-        self.boosters = {(task, a): lgb.Booster(model_str=(ROOT / MODELS_RUN / "reranker" / f"{task}_{a}.txt")
+        self.boosters = {(task, a): lgb.Booster(model_str=(DATA_ROOT / MODELS_RUN / "reranker" / f"{task}_{a}.txt")
                                                 .read_text(encoding="utf-8")) for task in TASKS for a in ABLATIONS}
         self.load_seconds = round(time.perf_counter() - t0, 1)
         log(f"sẵn sàng sau {self.load_seconds}s")

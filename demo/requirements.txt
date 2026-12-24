@@ -1,0 +1,11 @@
+# Thư viện cho Streamlit Community Cloud (Linux x86_64, chọn Python 3.14 trong Advanced settings).
+# Chạy trên máy cá nhân: dùng requirements.txt ở thư mục gốc.
+streamlit==1.67.0
+pandas==3.0.3
+pyarrow==25.0.1
+numpy==2.5.5
+scipy==1.18.1
+narwhals==2.29.0
+lightgbm==4.7.0
+# Bản CPU; bản mặc định trên PyPI cho Linux kèm CUDA, quá lớn. Tệp wheel này chỉ dùng cho Python 3.14.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl

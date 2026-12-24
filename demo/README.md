@@ -73,6 +73,25 @@ Có thể mở thẳng một trang bằng tham số URL:
 - `http://localhost:8765/?q=tai nghe`: tìm kiếm (nhập số để tìm theo mã sản phẩm);
 - thêm `&open=cart` hoặc `&open=session` để mở sẵn giỏ hàng hoặc lịch sử phiên.
 
+## Bản Streamlit
+
+```bash
+streamlit run demo/streamlit_app.py       # mở http://localhost:8501
+```
+
+Bản này dùng cùng bộ máy suy luận, cùng tệp dữ liệu và cùng quy tắc hiển thị (`demo/shop.py`) với `demo.server`; chỉ giao diện khác. Mô hình nạp một lần và dùng chung cho mọi người xem, còn phiên của từng người được giữ riêng và mất khi tải lại trang. Trang chủ chỉ hiện hàng sản phẩm của 6 ngành đầu; các ngành còn lại mở từ *Danh mục ngành hàng*. Tham số URL hỗ trợ: `?item=`, `?dept=` và `?q=`.
+
+### Đưa lên Streamlit Community Cloud
+
+Máy chủ không có `data/processed` và `models/`, nên ở lần mở đầu app tải một gói zip (khoảng 220 MB) từ GitHub Releases, kiểm tra SHA-256 rồi giải nén vào `demo/artifacts/`. Trên máy đã có dữ liệu dự án, app không tải gì.
+
+1. Tạo gói: `python -m demo.prepare.bundle`. Lệnh ghi `demo/artifacts/demo_assets.zip` (không commit) và `demo/assets.json` (cần commit). Thêm `--dry-run` để chỉ kiểm tra và đo dung lượng.
+2. Tạo GitHub Release với thẻ `demo-assets-v1` và tải `demo_assets.zip` lên đó. Mỗi lần tạo lại gói phải tải lại đúng tệp mới, vì mã SHA-256 thay đổi.
+3. Commit và push, gồm cả `demo/requirements.txt` và `packages.txt`.
+4. Trên Streamlit Cloud: chọn tệp chính `demo/streamlit_app.py`; trong *Advanced settings* chọn **Python 3.14** (không đổi được sau khi triển khai).
+
+**Giấy phép.** RetailRocket dùng giấy phép [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): được chia lại nếu ghi nguồn, nêu thay đổi, không dùng thương mại và giữ nguyên giấy phép này. Gói zip kèm `bundle/LICENSE.md` ghi các điều đó, và đã bỏ mã khách cùng mã giao dịch. Ảnh theo giấy phép riêng của từng ảnh (`demo/artifacts/images/credits.json`).
+
 ## Kiểm chứng
 
 - `demo/artifacts/verification.json`: so NDCG@20 từng truy vấn Test của Popularity, VSTAN và hai GRU4Rec với `data/processed/results/test_per_query.parquet`, và NDCG của 4 Reranker cùng luật giỏ hàng với `reports/09_final/metrics.json`.
