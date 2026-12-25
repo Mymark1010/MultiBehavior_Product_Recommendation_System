@@ -87,7 +87,6 @@ Mô hình quyết định thứ tự; các quy tắc dưới đây chỉ bỏ b�
 
 | Khối | Nguồn | Bỏ ra |
 | --- | --- | --- |
-| *Trong giỏ / Bạn vừa xem* | Lịch sử phiên, không dùng mô hình | Món đang mở (trừ khi nó ở trong giỏ) |
 | *Có thể bạn sẽ mua* | Reranker **strong** | Món đang mở, món trong giỏ, món đã mua |
 | *Có thể bạn cũng thích* | Reranker **next**, thiếu thì bù Popularity | Món của phiên và món ở khối trên |
 
@@ -114,7 +113,7 @@ Máy chủ không có `data/processed` và `models/`, nên ở lần mở đầu
 - `demo/artifacts/verification.json`: so NDCG@20 từng truy vấn Test của Popularity, VSTAN và hai GRU4Rec với `data/processed/results/test_per_query.parquet`, và NDCG của 4 Reranker cùng luật giỏ hàng với `reports/09_final/metrics.json`.
 - `demo/artifacts/engine_check.json`: so danh sách của bộ máy suy luận từng truy vấn (dùng trong giao diện) với danh sách chạy lô.
 - `tests/test_demo.py` (8 kiểm thử): công thức NDCG khớp `rr.eval.metrics`, cách dựng tiền tố, độ nhất quán của catalog, mọi loại sản phẩm đều có ảnh với giấy phép tự do, danh sách ảnh loại chỉ gồm ảnh đã tải và mỗi loại vẫn còn ảnh sau khi loại, demo chỉ ghi vào `demo/artifacts`.
-- `tests/test_shop.py` (10 kiểm thử): giỏ hàng, các khối gợi ý và lý do trên thẻ, xoay ảnh. `tests/test_fetch.py` (2 kiểm thử): tải và kiểm tra gói dữ liệu. `tests/test_reload.py` (1 kiểm thử): nạp lại code khi app đang chạy được cập nhật.
+- `tests/test_shop.py` (9 kiểm thử): giỏ hàng, các khối gợi ý và lý do trên thẻ, xoay ảnh. `tests/test_fetch.py` (2 kiểm thử): tải và kiểm tra gói dữ liệu. `tests/test_reload.py` (1 kiểm thử): nạp lại code khi app đang chạy được cập nhật.
 
 ## Kịch bản trình diễn khoảng 5 phút
 
@@ -122,7 +121,7 @@ Máy chủ không có `data/processed` và `models/`, nên ở lần mở đầu
 
 1. Trang chủ ở phiên trống: chỉ có *Sản phẩm nổi bật*, mọi thẻ ghi *Đang thịnh hành*.
 2. Tìm "chuột", mở một sản phẩm: các khối gợi ý hiện ra, mỗi thẻ có một lý do.
-3. Bấm **Thêm vào giỏ hàng**: món đó chuyển lên *Trong giỏ / Bạn vừa xem* và không còn trong các khối gợi ý.
+3. Bấm **Thêm vào giỏ hàng**: hai khối gợi ý tính lại và không chứa món trong giỏ.
 4. Bấm **Mua ngay** rồi **Phiên mới**: món đã mua không còn được gợi ý trong phiên, và phiên mới bắt đầu lại từ *Sản phẩm nổi bật*.
 
 ### Bản web cục bộ (`demo.server`)

@@ -37,14 +37,6 @@ def cart_items(groups: list) -> list:
     return [i for i, s in prefix_state(groups).items() if s["cart"]]
 
 
-def session_items(groups: list, current: int | None = None) -> list:
-    """Items of the box "Trong giỏ / Bạn vừa xem": the cart, then the other items, latest first. The item of the open
-    page is listed only when it is in the cart."""
-    cart = cart_items(groups)
-    latest = dict.fromkeys(i for group in reversed(groups) for i, _ in group)
-    return (cart[::-1] + [i for i in latest if i not in cart and i != current])[:BOX_SIZE]
-
-
 # ---------------------------------------------------------------- recommendation boxes
 def pick(ranked, skip, size: int = BOX_SIZE) -> list:
     """First ``size`` items of a ranked list, without ``skip``."""

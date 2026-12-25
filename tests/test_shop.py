@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT))
 
 from demo.engine import count_unavailable  # noqa: E402
 from demo.shop import (BOX_SIZE, FROM_MODEL, SAME_CATEGORY, SEEN, TRENDING, boxes, cart_items, pick,  # noqa: E402
-                       prefix_state, rotate_photos, session_items, visible_departments)
+                       prefix_state, rotate_photos, visible_departments)
 from rr.data.candidates import CandidateFilter  # noqa: E402
 
 
@@ -54,12 +54,6 @@ def test_each_card_has_the_reason_of_its_real_source():
 def test_empty_session_shows_popularity_only():
     r = {"empty": True, "pool": {"popularity": [{"itemid": i, "fallback": True} for i in range(30)]}}
     assert boxes(r, []) == {"popularity": [(i, TRENDING) for i in range(BOX_SIZE)]}
-
-
-def test_session_box_lists_cart_then_latest_views():
-    groups = [[(1, "view")], [(2, "addtocart")], [(3, "view")], [(4, "view")]]
-    assert session_items(groups, current=4) == [2, 3, 1]
-    assert session_items(groups, current=2) == [2, 4, 3, 1]  # the open item stays when it is in the cart
 
 
 def test_neighbours_do_not_share_a_photo():

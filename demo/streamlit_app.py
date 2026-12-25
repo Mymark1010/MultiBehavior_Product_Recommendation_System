@@ -19,8 +19,7 @@ from demo.reload import refresh
 
 VERSION = refresh(st.cache_resource.clear)  # before the other demo modules: an update can leave old ones in memory
 
-from demo.shop import (HISTORY_SIZE, MAX_STEPS, boxes, cart_items, prefix_state, rotate_photos, session_items,
-                       visible_departments)
+from demo.shop import HISTORY_SIZE, MAX_STEPS, boxes, cart_items, prefix_state, rotate_photos, visible_departments
 from demo.taxonomy import BEHAVIOR_LABEL, DISCLAIMER, STORE_NAME, STORE_TAGLINE
 
 HOME_DEPT_ROWS = 6  # departments with a product row on the home page (all of them have a tile)
@@ -207,10 +206,6 @@ LABEL_NOTE = "Tên/ảnh minh họa theo danh mục; mô hình chỉ thấy mã 
 
 
 def recommendation_boxes(current: int | None = None):
-    recent = session_items(S.groups, current)
-    if recent:
-        st.subheader("🕒 Trong giỏ / Bạn vừa xem")
-        cards(recent, "recent")
     result = recommend()
     for name, items in boxes(result, S.groups, current).items():
         if items:
