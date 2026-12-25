@@ -132,17 +132,6 @@ class Engine:
     def popularity_list(self, t_ms: int, k: int = K):
         return self._finalize(np.empty(0), None, t_ms, (self.pop_items, self.pop_scores), k)
 
-    def cocart(self, cart: list, t_ms: int, n: int = POOL) -> list:
-        """Eligible items added to the cart or bought in the same sessions as the items of ``cart``, best first
-        (same score as the feature ``cocart_from_strong``: sum of log1p of the co-occurrence counts)."""
-        graph = self.builder.graph
-        pos = graph.index.pos(cart) if len(graph.index) else np.empty(0, dtype=np.int64)
-        score = np.asarray(graph.matrix[pos[pos >= 0]].sum(axis=0)).ravel() if (pos >= 0).any() else np.empty(0)
-        order = np.argsort(-score, kind="stable")
-        items = graph.index.items[order[score[order] > 0]]
-        items = items[self.flt.eligible(items, t_ms) & ~np.isin(items, cart)]
-        return [int(i) for i in items[:n]]
-
     # ------------------------------------------------------------------ main entry
     def recommend(self, prefix: Prefix, t_ms: int | None = None, explain: bool = True) -> dict:
         """Every list of the demo for one query at the end of ``prefix`` (time = time of its last group)."""

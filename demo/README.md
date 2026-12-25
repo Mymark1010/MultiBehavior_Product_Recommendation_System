@@ -62,7 +62,6 @@ python -m demo.prepare.images             # tải 1.060 ảnh minh họa đã ch
 python -m demo.prepare.refit_and_verify   # refit Tầng 1 + đối chiếu toàn bộ Test (khoảng 30–60 phút CPU, chạy một lần)
 python -m demo.prepare.sessions           # chọn khoảng 40 phiên Test cho API phát lại
 python -m demo.prepare.check_engine       # kiểm tra suy luận từng truy vấn = kết quả chạy lô
-python -m demo.prepare.replay             # phiên Validation cho trang phát lại của bản Streamlit (cần khoảng 3 GB RAM trống)
 python -m demo.server                     # mở http://localhost:8765
 ```
 
@@ -80,31 +79,24 @@ Có thể mở thẳng một trang bằng tham số URL:
 streamlit run demo/streamlit_app.py       # mở http://localhost:8501
 ```
 
-Bản này dùng cùng bộ máy suy luận và cùng tệp dữ liệu với `demo.server`, nhưng có quy tắc hiển thị riêng (`demo/shop.py`) và thêm phần so sánh, phát lại phiên. Mô hình nạp một lần và dùng chung cho mọi người xem, còn phiên của từng người được giữ riêng và mất khi tải lại trang. Trang chủ chỉ hiện hàng sản phẩm của 6 ngành đầu; các ngành còn lại mở từ *Danh mục ngành hàng*. Tham số URL hỗ trợ: `?item=`, `?dept=` và `?q=`.
+Bản này dùng cùng bộ máy suy luận và cùng tệp dữ liệu với `demo.server`, nhưng có quy tắc hiển thị riêng (`demo/shop.py`). Mô hình nạp một lần và dùng chung cho mọi người xem, còn phiên của từng người được giữ riêng và mất khi tải lại trang. Trang chủ chỉ hiện hàng sản phẩm của 6 ngành đầu; các ngành còn lại mở từ *Danh mục ngành hàng*. Tham số URL hỗ trợ: `?item=`, `?dept=` và `?q=`.
 
 ### Quy tắc hiển thị của bản Streamlit
 
-Mô hình quyết định thứ tự; các quy tắc dưới đây chỉ bỏ bớt, giới hạn và giải thích. Chúng áp dụng trên toàn bộ danh sách đã xếp hạng rồi mới cắt còn 10 món, nên mỗi khối vẫn đủ số món.
+Mô hình quyết định thứ tự; các quy tắc dưới đây chỉ bỏ bớt và giải thích. Chúng áp dụng trên toàn bộ danh sách đã xếp hạng rồi mới cắt còn 20 món, nên mỗi khối vẫn đủ số món.
 
 | Khối | Nguồn | Bỏ ra |
 | --- | --- | --- |
 | *Trong giỏ / Bạn vừa xem* | Lịch sử phiên, không dùng mô hình | Món đang mở (trừ khi nó ở trong giỏ) |
 | *Có thể bạn sẽ mua* | Reranker **strong** | Món đang mở, món trong giỏ, món đã mua |
-| *Thường được thêm giỏ cùng* | Đồ thị `CoCartGraph` tính từ các món trong giỏ; ẩn khi giỏ trống hoặc không có cặp nào | Món của phiên và món ở khối trên |
-| *Có thể bạn cũng thích* | Reranker **next**, thiếu thì bù Popularity | Món của phiên và món ở hai khối trên |
+| *Có thể bạn cũng thích* | Reranker **next**, thiếu thì bù Popularity | Món của phiên và món ở khối trên |
 
-- **Giới hạn đa dạng:** tối đa 3 món cùng loại sản phẩm trong một khối (`MAX_PER_TYPE`). Mỗi danh mục lá chỉ có một loại, nên cũng không quá 3 món cùng danh mục lá.
-- **Lý do trên thẻ:** *Đang thịnh hành* (món bù bằng Popularity), *Hay được thêm giỏ cùng món trong giỏ*, *Bạn đã xem trong phiên này*, *Cùng loại với món bạn vừa xem*, còn lại là *Nhiều người xem tiếp sau món này*. Lấy lý do đúng đầu tiên theo thứ tự này.
+- **Lý do trên thẻ:** *Đang thịnh hành* (món bù bằng Popularity), *Bạn đã xem trong phiên này*, *Cùng loại với món bạn vừa xem*, còn lại là *Nhiều người xem tiếp sau món này*. Lấy lý do đúng đầu tiên theo thứ tự này.
 - **Hàng hết:** giao thức v2.0.0 tắt bộ lọc `available`, nên không món nào bị ẩn và dòng *Đã ẩn N sản phẩm hết hàng* không xuất hiện. Dòng này chỉ có khi `use_availability` được bật.
-- **Đổi bước cuối** (thanh bên): so Top-20 của mô hình với hành vi thật và hành vi đổi lại (Xem ↔ Thêm giỏ) của bước cuối. Hai cột có cùng tập ứng viên nên khác biệt chỉ đến từ đặc trưng hành vi. Phiên thật không bị sửa.
-
-### Phát lại phiên thật
-
-Trang này phát 180 phiên **Validation** có 4–12 bước (120 phiên có thêm giỏ, 60 phiên chỉ xem), rút ngẫu nhiên với seed 2026 trước khi xem điểm. Mô hình của cửa hàng đã học cả Validation nên không dùng được ở đây. `demo.prepare.replay` dựng lại thiết lập chấm chéo của notebook 08 (Tầng 1 chỉ học Train, mỗi phiên do Reranker chưa thấy phiên đó xếp hạng), chỉ ghi `demo/artifacts/replay.json` khi khớp số cây và NDCG@20 trong `reports/08_reranker`, và không đọc Test.
 
 ### Trước buổi trình diễn
 
-App trên Streamlit Cloud ngủ khi lâu không có người mở. Hãy mở link trước khoảng 10 phút, bấm nút đánh thức nếu có, chờ trang chủ hiện ra rồi thử một lượt xem và thêm giỏ. Mô hình, dữ liệu và đồ thị chỉ nạp một lần (`st.cache_resource`). Phương án dự phòng là chạy trên máy bằng lệnh ở trên, không cần mạng.
+App trên Streamlit Cloud ngủ khi lâu không có người mở. Hãy mở link trước khoảng 10 phút, bấm nút đánh thức nếu có, chờ trang chủ hiện ra rồi thử một lượt xem và thêm giỏ. Mô hình và dữ liệu chỉ nạp một lần (`st.cache_resource`). Phương án dự phòng là chạy trên máy bằng lệnh ở trên, không cần mạng.
 
 ### Đưa lên Streamlit Community Cloud
 
@@ -122,7 +114,7 @@ Máy chủ không có `data/processed` và `models/`, nên ở lần mở đầu
 - `demo/artifacts/verification.json`: so NDCG@20 từng truy vấn Test của Popularity, VSTAN và hai GRU4Rec với `data/processed/results/test_per_query.parquet`, và NDCG của 4 Reranker cùng luật giỏ hàng với `reports/09_final/metrics.json`.
 - `demo/artifacts/engine_check.json`: so danh sách của bộ máy suy luận từng truy vấn (dùng trong giao diện) với danh sách chạy lô.
 - `tests/test_demo.py` (8 kiểm thử): công thức NDCG khớp `rr.eval.metrics`, cách dựng tiền tố, độ nhất quán của catalog, mọi loại sản phẩm đều có ảnh với giấy phép tự do, danh sách ảnh loại chỉ gồm ảnh đã tải và mỗi loại vẫn còn ảnh sau khi loại, demo chỉ ghi vào `demo/artifacts`.
-- `tests/test_shop.py` (16 kiểm thử): giỏ hàng, các khối gợi ý và lý do trên thẻ, giới hạn 3 món cùng loại, đổi bước cuối, phát lại phiên, xoay ảnh. `tests/test_fetch.py` (2 kiểm thử): tải và kiểm tra gói dữ liệu. `tests/test_reload.py` (1 kiểm thử): nạp lại code khi app đang chạy được cập nhật.
+- `tests/test_shop.py` (10 kiểm thử): giỏ hàng, các khối gợi ý và lý do trên thẻ, xoay ảnh. `tests/test_fetch.py` (2 kiểm thử): tải và kiểm tra gói dữ liệu. `tests/test_reload.py` (1 kiểm thử): nạp lại code khi app đang chạy được cập nhật.
 
 ## Kịch bản trình diễn khoảng 5 phút
 
@@ -130,9 +122,8 @@ Máy chủ không có `data/processed` và `models/`, nên ở lần mở đầu
 
 1. Trang chủ ở phiên trống: chỉ có *Sản phẩm nổi bật*, mọi thẻ ghi *Đang thịnh hành*.
 2. Tìm "chuột", mở một sản phẩm: các khối gợi ý hiện ra, mỗi thẻ có một lý do.
-3. Bấm **Thêm vào giỏ hàng**: món đó chuyển lên *Trong giỏ / Bạn vừa xem* và không còn trong các khối gợi ý; *Thường được thêm giỏ cùng* hiện nếu món đó có cặp.
-4. Bấm **Đổi bước cuối** ở thanh bên: hai cột cho thấy thứ hạng thay đổi (▲/▼) chỉ vì hành vi khác.
-5. Bấm **Phát lại phiên thật**: đoán từng bước của một phiên Validation, rồi đối chiếu với món khách thực sự chọn và HR@10/HR@20 cộng dồn.
+3. Bấm **Thêm vào giỏ hàng**: món đó chuyển lên *Trong giỏ / Bạn vừa xem* và không còn trong các khối gợi ý.
+4. Bấm **Mua ngay** rồi **Phiên mới**: món đã mua không còn được gợi ý trong phiên, và phiên mới bắt đầu lại từ *Sản phẩm nổi bật*.
 
 ### Bản web cục bộ (`demo.server`)
 
