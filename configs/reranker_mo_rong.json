@@ -1,0 +1,24 @@
+{
+  "version": "2.1.0",
+  "extends": "configs/protocol.json",
+  "extends_sha256": "6744434c60aac2dec26d7c4b973cdf888f41393874a985f7bed5be521e1ee3be",
+  "note": "Bổ sung cho giao thức 2.0.0: chỉ thêm tín hiệu cho Reranker; dữ liệu, cách chia tập, mô hình Tầng 1, chỉ số và cấu hình đã đóng băng không đổi. Chọn trên Validation sau khi Test đã được xem, nên kết quả Test là hậu nghiệm.",
+  "seed": 2026,
+  "coview": {
+    "max_lag": 5,
+    "backward": 0.5,
+    "max_groups": 5,
+    "decay": 0.6,
+    "top_n": 100
+  },
+  "visitor": {
+    "top_n": 100,
+    "rule": "chỉ sự kiện của cùng visitor trước khi phiên hiện tại bắt đầu"
+  },
+  "configurations": {
+    "session_signals": "behavior_features + ứng viên GRU4Rec đa hành vi + đồ thị đồng xem + tồn kho và nhịp phiên; chỉ dùng phiên hiện tại",
+    "full_signals": "session_signals + các phiên trước của cùng visitor"
+  },
+  "selected": "full_signals",
+  "selection_rule": "NDCG@20 trên Validation (OOF): tăng ở mọi seed đã thử và không giảm ở bài toán nào so với behavior_features"
+}

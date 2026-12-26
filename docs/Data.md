@@ -61,7 +61,7 @@ Mọi mô hình đều qua chung `finalize_topk()` (`src/rr/data/candidates.py`)
 2. $\text{known\_at\_ms}(i) \le t$ (đạt `100%` trên Validation và Test)
 3. **Tắt lọc `available` (`use_availability = false`)** để đồng nhất chuẩn chấm điểm với các công bố benchmark trên RetailRocket (`100,00%` trần mục tiêu hợp lệ trên cả Validation và Test).
 
-Toàn bộ dữ liệu sau tiền xử lý lưu dưới dạng tệp Parquet trong `data/processed/` (kèm `events_filtered.parquet`) và đạt `36/36 PASS` trong `notebooks/kiem_tra_ket_qua_xu_ly.ipynb` cùng `66/66` kiểm thử `pytest`.
+Toàn bộ dữ liệu sau tiền xử lý lưu dưới dạng tệp Parquet trong `data/processed/` (kèm `events_filtered.parquet`) và đạt `36/36 PASS` trong `notebooks/kiem_tra_ket_qua_xu_ly.ipynb` cùng `72/72` kiểm thử `pytest`.
 
 ---
 
@@ -73,14 +73,14 @@ Toàn bộ dữ liệu sau tiền xử lý lưu dưới dạng tệp Parquet tro
 
 | # | Quan sát từ dữ liệu | Xử lý dữ liệu | Hệ quả cho phương pháp |
 | --- | --- | --- | --- |
-| 1 | `71,16%` visitor chỉ có `1` sự kiện; `79,53%` chỉ chạm `1` sản phẩm | Không dựng hồ sơ người dùng; cắt **phiên 30 phút** theo `visitorid` | Bài toán là **gợi ý theo phiên**: đầu vào chỉ là tiền tố phiên hiện tại. Loại các phương pháp cần lịch sử dài của người dùng (phân rã ma trận user–item, lọc cộng tác theo người dùng) |
+| 1 | `71,16%` visitor chỉ có `1` sự kiện; `79,53%` chỉ chạm `1` sản phẩm | Không dựng hồ sơ người dùng; cắt **phiên 30 phút** theo `visitorid` | Bài toán là **gợi ý theo phiên**: đầu vào chính là tiền tố phiên hiện tại; các phiên trước của cùng `visitorid` (có ở `36,7%` truy vấn Test) chỉ dùng làm tín hiệu phụ ở Tầng 2 của cấu hình cuối. Loại các phương pháp cần lịch sử dài của người dùng (phân rã ma trận user–item, lọc cộng tác theo người dùng) |
 | 2 | `2.143` nhóm sự kiện trùng mili-giây | Gộp thành **nhóm dấu thời gian** $g_t$, một nhóm là một bước | Không tạo thứ tự giả: GRU4Rec đọc theo nhóm, STAN/VSTAN tính khoảng cách vị trí theo nhóm, truy vấn được cắt tại ranh giới nhóm |
-| 3 | Log có thứ tự thời gian, dữ liệu thật dùng để dự đoán tương lai | Chia **80/10/10 theo thời gian**, giữ nguyên phiên, bỏ `47` phiên vắt biên | Mọi mô hình chỉ học quá khứ. Tạo ra ba vai trò: Train học Tầng 1, Validation chọn cấu hình và học Tầng 2, Test chấm một lần |
+| 3 | Log có thứ tự thời gian, dữ liệu thật dùng để dự đoán tương lai | Chia **80/10/10 theo thời gian**, giữ nguyên phiên, bỏ `47` phiên vắt biên | Mọi mô hình chỉ học quá khứ. Tạo ra ba vai trò: Train học Tầng 1, Validation chọn cấu hình và học Tầng 2, Test chỉ dùng để chấm |
 | 4 | `65,8%` sản phẩm có `≤ 5` tương tác (đuôi dài, thưa `≈ 99,99935%`) | Từ vựng = sản phẩm `≥ 5` lần trên **Train** (`78.110`); bỏ sự kiện OOV ở cả ba tập | Mô hình chỉ cạnh tranh trên sản phẩm học được, giống giao thức các công bố benchmark. Độ thưa lớn là lý do dùng **ma trận thưa CSR** cho KNN và **embedding** cho GRU4Rec |
 | 5 | `42–44%` đích là sản phẩm **đã có trong tiền tố** (khách quay lại món đã xem) | **Giữ** sự kiện lặp trong tiền tố, không khử trùng | Đưa sản phẩm trong tiền tố vào tập ứng viên Tầng 2 và tạo nhóm đặc trưng `repeat`; ở `strong` khoảng `84%` đích là lặp nên đây là nhóm đặc trưng quan trọng nhất |
 | 6 | `view` chiếm `96,68%`, `addtocart` `2,50%`, `transaction` `0,81%` | Giữ nhãn hành vi trên từng sự kiện; đánh dấu truy vấn có `addtocart`/`transaction` ở bước kế tiếp | Tách bài toán **`strong`** (`6.314` truy vấn Test) khỏi **`next`**. Hành vi hiếm nên thử hai cách dùng: trộn vào Tầng 1 hoặc tách thành `16` đặc trưng Tầng 2 |
 | 7 | Bảng thuộc tính là ảnh chụp hàng tuần, giá trị thay đổi theo thời gian | Nén thành `2.291.853` bản cập nhật, tra **as-of** (`timestamp ≤ t`) | Đặc trưng danh mục ở Tầng 2 chỉ dùng thông tin có tại mốc $t$, không nhìn trước tương lai |
-| 8 | `available` chỉ chụp hàng tuần, các công bố benchmark không lọc tồn kho | Tắt lọc `available`; giữ lọc từ vựng và `known_at_ms ≤ t` | Mọi đích đều gợi ý được (trần hợp lệ `100%`), điểm so được với công bố |
+| 8 | `available` chỉ chụp hàng tuần, các công bố benchmark không lọc tồn kho | Tắt lọc `available`; giữ lọc từ vựng và `known_at_ms ≤ t`; cấu hình cuối đọc `available` *as-of* như một đặc trưng | Mọi đích đều gợi ý được (trần hợp lệ `100%`), điểm so được với công bố |
 
 ### 5.2. Mỗi mô hình nhận dữ liệu đã xử lý ở dạng nào
 
@@ -89,7 +89,7 @@ Toàn bộ dữ liệu sau tiền xử lý lưu dưới dạng tệp Parquet tro
 | **Popularity** | Số sự kiện mỗi sản phẩm trên tập fit, nhân trọng số hành vi `1:2:1` | 4, 6 |
 | **SKNN / STAN / VSTAN** | Ma trận thưa phiên × sản phẩm (CSR) + chỉ mục ngược sản phẩm → phiên; thời điểm kết thúc mỗi phiên (cho trọng số độ mới $\lambda_2$); vị trí nhóm trong phiên (cho $\lambda_1$, $\lambda_3$) | 1, 2, 4 |
 | **GRU4Rec** | Chuỗi nhóm dấu thời gian của mỗi phiên dưới dạng chỉ số từ vựng (cắt cửa sổ `51` nhóm); bản đa hành vi nhận thêm mã hành vi của từng sự kiện | 1, 2, 4, 6 |
-| **Reranker (Tầng 2)** | Tập ứng viên $\text{Top-100 VSTAN} \cup \text{Top-100 GRU4Rec} \cup \text{sản phẩm trong tiền tố}$; đặc trưng tính từ tiền tố (lặp lại, hành vi, giỏ), danh mục as-of, độ phổ biến và `CoCartGraph` xây trên tập fit; nhãn = sản phẩm ở $g_{t+1}$ (với `strong`: chỉ sản phẩm được thêm giỏ/mua) | 2, 3, 5, 6, 7 |
+| **Reranker (Tầng 2)** | Tập ứng viên $\text{Top-100 VSTAN} \cup \text{Top-100 GRU4Rec} \cup \text{sản phẩm trong tiền tố}$; đặc trưng tính từ tiền tố (lặp lại, hành vi, giỏ), danh mục as-of, độ phổ biến và `CoCartGraph` xây trên tập fit; nhãn = sản phẩm ở $g_{t+1}$ (với `strong`: chỉ sản phẩm được thêm giỏ/mua). Cấu hình cuối thêm ba nguồn: GRU4Rec đa hành vi, đồ thị đồng xem (xây trên tập fit) và sản phẩm trong các phiên trước của cùng `visitorid` (chỉ sự kiện trước khi phiên hiện tại bắt đầu) | 2, 3, 5, 6, 7 |
 | **Bộ lọc chung `finalize_topk`** | Từ vựng `78.110`, `known_at_ms`, danh sách Popularity Top-2000 để bù | 4, 8 |
 
 **Truy vấn chung cho mọi mô hình:** mỗi cặp nhóm liên tiếp $(g_t, g_{t+1})$ trong một phiên tạo một truy vấn: tiền tố $P_q = (g_1, \dots, g_t)$, đích $G_q$ = các sản phẩm ở $g_{t+1}$. Mọi mô hình được chấm trên đúng cùng tập truy vấn (Test: `70.270` cho `next`, `6.314` cho `strong`), nên chênh lệch điểm chỉ đến từ mô hình.

@@ -1,0 +1,121 @@
+{
+  "split": "validation",
+  "test_read": false,
+  "note": "Các lượt thử khi chọn cấu hình; nhiều cấu hình dùng chung một khung huấn luyện nên điểm lệch nhẹ so với metrics.json",
+  "runs": [
+    {
+      "task": "next",
+      "seed": 2026,
+      "configuration": "behavior_features",
+      "ndcg@20": 0.494623
+    },
+    {
+      "task": "next",
+      "seed": 2026,
+      "configuration": "behavior_features + visitor",
+      "ndcg@20": 0.50173
+    },
+    {
+      "task": "next",
+      "seed": 2026,
+      "configuration": "full_signals",
+      "ndcg@20": 0.511362
+    },
+    {
+      "task": "next",
+      "seed": 2027,
+      "configuration": "behavior_features",
+      "ndcg@20": 0.493794
+    },
+    {
+      "task": "next",
+      "seed": 2027,
+      "configuration": "behavior_features + visitor",
+      "ndcg@20": 0.502057
+    },
+    {
+      "task": "next",
+      "seed": 2027,
+      "configuration": "session_signals",
+      "ndcg@20": 0.506048
+    },
+    {
+      "task": "next",
+      "seed": 2027,
+      "configuration": "full_signals",
+      "ndcg@20": 0.511617
+    },
+    {
+      "task": "strong",
+      "seed": 2027,
+      "configuration": "behavior_features",
+      "ndcg@20": 0.838839
+    },
+    {
+      "task": "strong",
+      "seed": 2027,
+      "configuration": "behavior_features + visitor",
+      "ndcg@20": 0.844723
+    },
+    {
+      "task": "strong",
+      "seed": 2027,
+      "configuration": "session_signals",
+      "ndcg@20": 0.841532
+    },
+    {
+      "task": "strong",
+      "seed": 2027,
+      "configuration": "full_signals",
+      "ndcg@20": 0.844776
+    },
+    {
+      "task": "strong",
+      "seed": 2028,
+      "configuration": "behavior_features",
+      "ndcg@20": 0.838258
+    },
+    {
+      "task": "strong",
+      "seed": 2028,
+      "configuration": "behavior_features + visitor",
+      "ndcg@20": 0.845079
+    },
+    {
+      "task": "strong",
+      "seed": 2028,
+      "configuration": "session_signals",
+      "ndcg@20": 0.839832
+    },
+    {
+      "task": "strong",
+      "seed": 2028,
+      "configuration": "full_signals",
+      "ndcg@20": 0.846364
+    },
+    {
+      "task": "strong",
+      "seed": 2029,
+      "configuration": "behavior_features",
+      "ndcg@20": 0.838584
+    },
+    {
+      "task": "strong",
+      "seed": 2029,
+      "configuration": "behavior_features + visitor",
+      "ndcg@20": 0.84411
+    },
+    {
+      "task": "strong",
+      "seed": 2029,
+      "configuration": "session_signals",
+      "ndcg@20": 0.840987
+    },
+    {
+      "task": "strong",
+      "seed": 2029,
+      "configuration": "full_signals",
+      "ndcg@20": 0.845011
+    }
+  ]
+}

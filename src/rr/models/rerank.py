@@ -47,6 +47,12 @@ FEATURE_GROUPS = {
     "category": ["same_category_as_last"],
     "context": ["prefix_len_groups", "prefix_items"],
 }
+# groups built by rr.models.signals.SignalBuilder only (extended reranker, notebooks 10-11)
+SIGNAL_GROUPS = {
+    "visitor": ["hist_count", "hist_cart", "hist_buy", "hist_days"],
+    "stock_pace": ["available_now", "gap_prev_s", "session_age_s"],
+}
+ALL_GROUPS = {**FEATURE_GROUPS, **SIGNAL_GROUPS}
 NO_BEHAVIOR_GROUPS = ["repeat", "popularity", "category", "context"]
 ABLATIONS = {
     "no_behavior": {"sources": ["vstan", "gru4rec_item"], "groups": NO_BEHAVIOR_GROUPS},
@@ -274,13 +280,13 @@ def model_inputs(table: pd.DataFrame, config: dict, top_n: int | None = None):
     X = table.loc[rows, cols].copy()
     X["n_lists"] = listed[rows].sum(axis=1)
     for group in config["groups"]:
-        for c in FEATURE_GROUPS[group]:
+        for c in ALL_GROUPS[group]:
             X[c] = table.loc[rows, c].to_numpy()
     return rows, X.astype(np.float32)  # one dtype: no float64 copy inside LightGBM (counts stay exact)
 
 
 def feature_group_of(column: str) -> str:
-    for group, cols in FEATURE_GROUPS.items():
+    for group, cols in ALL_GROUPS.items():
         if column in cols:
             return group
     return "base"
@@ -301,18 +307,20 @@ def session_folds(queries: pd.DataFrame, n_folds: int = 2, seed: int = 0) -> np.
 
 # ---------------------------------------------------------------- training and prediction
 def training_frame(blocks, queries: pd.DataFrame, targets: pd.DataFrame, folds, neg_per_query: int = 60,
-                   seed: int = 0) -> tuple[pd.DataFrame, dict]:
+                   seed: int = 0, ablations: dict | None = None) -> tuple[pd.DataFrame, dict]:
     """Training rows from :func:`iter_features` blocks.
 
     For each set of sources separately (column :func:`keep_column`): only queries with a positive among the
     candidates of those sources, every such positive and at most ``neg_per_query`` of their negatives (uniform,
     seeded). Adds ``y``, ``fold`` and ``es`` (True for 1/8 of the sessions of every fold, used to early-stop a booster
     that trains on that fold, never the fold it scores). Also returns per-ablation candidate coverage over *all* queries.
+    ``ablations``: configurations to sample for (default ``ABLATIONS``).
     """
+    ablations = ABLATIONS if ablations is None else ablations
     rng = np.random.default_rng(seed)
     ids = queries["query_id"].to_numpy()
     fold_of = pd.Series(np.asarray(folds), index=ids)
-    parts, cover = [], {n: [0, 0] for n in ABLATIONS}
+    parts, cover = [], {n: [0, 0] for n in ablations}
     for _, table in blocks:
         top_n = table.attrs.get("top_n")
         table["y"] = label(table, targets).astype(np.int8)
@@ -320,7 +328,7 @@ def training_frame(blocks, queries: pd.DataFrame, targets: pd.DataFrame, folds, 
         qid = table["query_id"].to_numpy()
         order = rng.random(len(table))
         kept = {}
-        for name, config in ABLATIONS.items():
+        for name, config in ablations.items():
             if not all(f"{s}_rank" in table for s in config["sources"]):
                 continue
             rows = candidate_rows(table, config, top_n)

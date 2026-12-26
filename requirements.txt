@@ -14,5 +14,3 @@ narwhals==2.29.0
 pytest==9.2.0
 # Reranker đa hành vi (notebook 08)
 lightgbm==4.7.0
-# Demo bản Streamlit (demo/streamlit_app.py); bản gọn cho máy chủ: demo/requirements.txt
-streamlit==1.67.0

@@ -30,19 +30,6 @@ Fallback: VSTAN 15.49% truy vấn (2.33% bù hoàn toàn); GRU4Rec gốc 0.00%.
 | Reranker no_behavior | 0.2585 | 0.9042 | 0.1652 | 0.7865 | 0.5300 | 0.4947 | 0.4087 | 0.3131 |
 | Reranker behavior_features | 0.2619 | 0.9081 | 0.1668 | 0.7988 | 0.5304 | 0.4986 | 0.4145 | 0.3163 |
 
-### Thứ tự tương tác (chỉ đổi thứ tự tiền tố khi suy luận)
-
-| Mô hình | Chế độ | NDCG@20 (all) | Δ so với đúng thứ tự | NDCG@20 (không trùng nhóm cuối) | Δ |
-| --- | --- | --- | --- | --- | --- |
-| GRU4Rec gốc | ordered | 0.4456 | — | 0.2298 | — |
-| GRU4Rec gốc | shuffled_keep_last | 0.4437 | -0.0019 | 0.2273 | -0.0026 |
-| GRU4Rec gốc | shuffled | 0.4200 | -0.0256 | 0.2204 | -0.0094 |
-| GRU4Rec đa hành vi | ordered | 0.4450 | — | 0.2323 | — |
-| GRU4Rec đa hành vi | shuffled_keep_last | 0.4431 | -0.0019 | 0.2301 | -0.0022 |
-| GRU4Rec đa hành vi | shuffled | 0.4203 | -0.0247 | 0.2216 | -0.0108 |
-
-Giữ nguyên nhóm cuối lấy lại 92.6% lợi ích của thứ tự (GRU4Rec gốc).
-
 ### Tín hiệu hành vi (chỉ khác ở hành vi)
 
 | So sánh | Nhóm | NDCG@20 | Δ |

@@ -26,23 +26,8 @@ Thumbs.db
 # Model artifacts (large; reproducible via notebooks)
 models/**/*.pt
 models/**/reranker/*.txt
+models/**/reranker_mo_rong/*.txt
 reports/**/progress.log
-
-
-# Demo: refit models and batch lists (rebuilt by python -m demo.prepare.refit_and_verify)
-demo/artifacts/*.pt
-demo/artifacts/*.npz
-demo/artifacts/*.log
-demo/artifacts/*.out
-# Demo: deployment bundle (built by python -m demo.prepare.bundle, downloaded by demo/fetch.py)
-demo/artifacts/*.zip
-demo/artifacts/*.part
-demo/artifacts/bundle/
-# Demo: downloaded photos (rebuilt by python -m demo.prepare.images; credits.json stays)
-demo/artifacts/images/*.jpg
-demo/artifacts/image_candidates/
-demo/artifacts/image_pool/
-demo/artifacts/images_more.log
 
 # Local reports & slides (keep only technical markdown docs in repo)
 docs/*.pdf
