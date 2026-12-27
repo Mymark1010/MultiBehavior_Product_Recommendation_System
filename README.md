@@ -1,7 +1,7 @@
 # Hệ thống Gợi ý Theo Phiên Đa Hành vi trên Dữ liệu RetailRocket
 
 - **Kho lưu trữ:** `Mymark1010/MultiBehavior_Product_Recommendation_System`
-- **Giao thức tái lập:** `configs/protocol.json` và phần bổ sung `configs/reranker_mo_rong.json` (đơn hạt giống `seed = 2026`, chốt cấu hình trước khi chấm Test)
+- **Giao thức thực nghiệm:** `configs/protocol.json` và phần bổ sung `configs/reranker_mo_rong.json` (đơn hạt giống `seed = 2026`, chốt cấu hình trước khi chấm Test)
 
 Đồ án xây dựng đường ống gợi ý sản phẩm theo phiên hai tầng trên dữ liệu **RetailRocket** (`2.755.641` sự kiện sạch: `96,68%` `view`, `2,50%` `addtocart`, `0,81%` `transaction` trên `1.761.675` phiên 30 phút):
 

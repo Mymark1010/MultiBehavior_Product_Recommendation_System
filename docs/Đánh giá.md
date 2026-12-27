@@ -6,7 +6,7 @@ Tài liệu tổng hợp thiết lập đánh giá, kết quả chính thức tr
 
 ## 1. Thiết lập thực nghiệm và thước đo đánh giá (`K = 20`)
 
-- **Môi trường & tái lập:** Python `3.14.5` (CPU), `torch==2.15.0`, `lightgbm==4.7.0`, `scipy==1.18.1`; kiểm thử tự động `72/72 passed` (`pytest`); cấu hình và mô hình được chốt trước khi chấm Test.
+- **Môi trường:** Python `3.14.5` (CPU), `torch==2.15.0`, `lightgbm==4.7.0`, `scipy==1.18.1`; cấu hình và mô hình được chốt trước khi chấm Test.
 - **Hai bài toán:**
   - **`next`:** đích là mọi sản phẩm khách tương tác ở bước kế tiếp $g_{t+1}$ (xem, thêm giỏ hoặc mua); `75.975` truy vấn Validation, `70.270` truy vấn Test.
   - **`strong`:** chỉ xét các bước kế tiếp có thêm giỏ hoặc mua; đích là các sản phẩm đó; `7.488` truy vấn Validation, `6.314` truy vấn Test.
