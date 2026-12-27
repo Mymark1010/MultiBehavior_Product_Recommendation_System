@@ -1,6 +1,6 @@
 # Kết quả Test của Reranker mở rộng
 
-**Phân tích hậu nghiệm (post-hoc):** Test đã được xem ở notebook 09 trước khi có cấu hình này. Cấu hình được chọn trên Validation (`reports/10_reranker_mo_rong/`), khóa bằng SHA-256 (`frozen.json`) rồi chấm Test một lần. Mô hình Tầng 1 fit trên Train + Validation và trùng kết quả notebook 09.
+**Phân tích hậu nghiệm (post-hoc):** Test đã được xem ở notebook 09 trước khi có cấu hình này. Cấu hình được chọn trên Validation (`reports/10_reranker_mo_rong/`), chốt cấu hình rồi chấm Test một lần. Mô hình Tầng 1 fit trên Train + Validation và trùng kết quả notebook 09.
 
 | Bài toán | Cấu hình | HR@20 | Recall@20 | MRR@20 | NDCG@20 | NDCG@20 đích lặp | NDCG@20 đích mới |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |

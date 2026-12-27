@@ -1,7 +1,7 @@
 # Hệ thống Gợi ý Theo Phiên Đa Hành vi trên Dữ liệu RetailRocket
 
 - **Kho lưu trữ:** `Mymark1010/MultiBehavior_Product_Recommendation_System`
-- **Giao thức tái lập:** `configs/protocol.json` và phần bổ sung `configs/reranker_mo_rong.json` (đơn hạt giống `seed = 2026`, khóa tệp bằng SHA-256 tại `reports/09_final/frozen.json` và `reports/11_test_reranker_mo_rong/frozen.json`)
+- **Giao thức tái lập:** `configs/protocol.json` và phần bổ sung `configs/reranker_mo_rong.json` (đơn hạt giống `seed = 2026`, chốt cấu hình trước khi chấm Test)
 
 Đồ án xây dựng đường ống gợi ý sản phẩm theo phiên hai tầng trên dữ liệu **RetailRocket** (`2.755.641` sự kiện sạch: `96,68%` `view`, `2,50%` `addtocart`, `0,81%` `transaction` trên `1.761.675` phiên 30 phút):
 
@@ -161,21 +161,21 @@ Hai lưu ý:
 
 1. Tải bộ **Retailrocket recommender system dataset** trên Kaggle: <https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset>.
 2. Giải nén và đặt đúng 4 tệp CSV vào `data/raw/`. Không đổi tên, không chỉnh sửa nội dung.
-3. Kiểm tra mã băm để chắc chắn dữ liệu đúng bản gốc:
+3. Kiểm tra kích thước từng tệp để chắc chắn dữ liệu tải đủ:
 
-| Tệp trong `data/raw/` | Kích thước (bytes) | SHA-256 gốc |
-| --- | ---: | --- |
-| `events.csv` | `94.237.913` | `3745aa83238b1e6d44d8fda209807899f420084398f94ddf745f3cbcfecbf9e7` |
-| `item_properties_part1.csv` | `484.315.749` | `30aad5aeca58b2dc27dcc73e1708565f5818e45adb3eb57401f91e87355b0b81` |
-| `item_properties_part2.csv` | `408.929.907` | `d5e7d1a91dc40f522aeb596b267e6c87d8aed689a7192d12369cfb165eb987e5` |
-| `category_tree.csv` | `14.454` | `94e865eb0a3d48cbbfe3b79079018dd92509315c88f5fd8d00d0b4b5af434f5b` |
+| Tệp trong `data/raw/` | Kích thước (bytes) |
+| --- | ---: |
+| `events.csv` | `94.237.913` |
+| `item_properties_part1.csv` | `484.315.749` |
+| `item_properties_part2.csv` | `408.929.907` |
+| `category_tree.csv` | `14.454` |
 
 ```powershell
-Get-FileHash data\raw\*.csv -Algorithm SHA256 | Format-Table Hash, Path    # Windows
+Get-ChildItem data\raw\*.csv | Format-Table Name, Length    # Windows
 ```
 
 ```bash
-sha256sum data/raw/*.csv                                                    # macOS: shasum -a 256 data/raw/*.csv
+wc -c data/raw/*.csv                                         # Linux / macOS
 ```
 
 Dữ liệu trung gian (`data/processed/`) và trọng số mô hình (`models/**/*.pt`, `models/reranker*/*.txt`) **không** nằm trong kho vì quá lớn. Chúng được tạo lại khi chạy các notebook ở mục 6.
@@ -186,7 +186,7 @@ Dữ liệu trung gian (`data/processed/`) và trọng số mô hình (`models/*
 
 ### 6.1. Thứ tự notebook và đầu vào / đầu ra
 
-Chạy **đúng thứ tự** dưới đây. Mỗi notebook đọc kết quả của bước trước và ghi mã băm của các tệp đầu vào vào `metrics.json` của bước đó; từ notebook 05 trở đi, nếu tệp đầu vào bị thay đổi trong lúc chạy thì notebook dừng với thông báo lỗi. Tham số dùng chung (ngưỡng phiên `30` phút, tỷ lệ chia, siêu tham số, `seed = 2026`) đọc từ `configs/protocol.json`.
+Chạy **đúng thứ tự** dưới đây. Mỗi notebook đọc kết quả của bước trước và ghi kết quả của mình vào `metrics.json`; từ notebook 05 trở đi, nếu tệp đầu vào bị thay đổi trong lúc chạy thì notebook dừng với thông báo lỗi. Tham số dùng chung (ngưỡng phiên `30` phút, tỷ lệ chia, siêu tham số, `seed = 2026`) đọc từ `configs/protocol.json`.
 
 | Bước | Notebook (`notebooks/`) | Việc thực hiện | Đầu ra chính |
 | :---: | --- | --- | --- |
@@ -199,9 +199,9 @@ Chạy **đúng thứ tự** dưới đây. Mỗi notebook đọc kết quả c�
 | 7 | `06_sessionknn.ipynb` | Lưới SKNN → STAN → VSTAN trên ma trận thưa CSR | `reports/06_knn/` |
 | 8 | `07_gru4rec.ipynb` | GRU4Rec BPR-max (bản gốc và bản đa hành vi), dừng sớm theo NDCG@20 Validation | `models/gru4rec_item/`, `models/gru4rec/`, `reports/07_gru4rec/` |
 | 9 | `08_reranker_da_hanh_vi.ipynb` | 29 đặc trưng + `CoCartGraph`, LightGBM LambdaRank `2-fold OOF` cho `next` và `strong` | `models/reranker/*.txt`, `reports/08_reranker/` |
-| 10 | `09_thuc_nghiem_cuoi_test.ipynb` | Học lại Tầng 1 trên `train + validation`, khóa `13/13` tệp SHA-256, chấm Test một lần | `reports/09_final/metrics.json`, `frozen.json`, `BAO_CAO_KET_QUA.md` |
+| 10 | `09_thuc_nghiem_cuoi_test.ipynb` | Chốt cấu hình, học lại Tầng 1 trên `train + validation`, chấm Test một lần | `reports/09_final/metrics.json`, `BAO_CAO_KET_QUA.md` |
 | 11 | `10_reranker_mo_rong.ipynb` | Thêm đồ thị đồng xem, phiên trước của người dùng, GRU4Rec đa hành vi, tồn kho và nhịp phiên; chọn cấu hình trên Validation | `models/reranker_mo_rong/*.txt`, `reports/10_reranker_mo_rong/` |
-| 12 | `11_test_reranker_mo_rong.ipynb` | Khóa `21` tệp, dựng lại Tầng 1 và kiểm tra trùng notebook 09, chấm Test một lần cho Reranker mở rộng | `reports/11_test_reranker_mo_rong/` |
+| 12 | `11_test_reranker_mo_rong.ipynb` | Chốt cấu hình, dựng lại Tầng 1 và kiểm tra trùng notebook 09, chấm Test một lần cho Reranker mở rộng | `reports/11_test_reranker_mo_rong/` |
 
 Mọi đường dẫn `data/processed/...` ở trên là tương đối so với thư mục gốc dự án. Notebook tự tìm thư mục gốc bằng cách đi ngược lên tới thư mục chứa `src/rr`, nên có thể mở notebook từ bất kỳ thư mục con nào.
 
@@ -247,9 +247,9 @@ Một số điểm cần biết khi chạy:
   ```powershell
   $env:RR_FINAL_SPLIT = "validation"      # PowerShell; bash: export RR_FINAL_SPLIT=validation
   ```
-- **Kết quả chính thức đã được khóa:** `reports/09_final/` được chấm với cấu hình khóa bằng SHA-256 (`frozen.json`). Nếu đã có `reports/09_final/metrics.json`, notebook 09 ở chế độ `test` tự dừng để không ghi đè; nếu chưa có, notebook yêu cầu bản diễn tập ở chế độ `validation` với đúng cấu hình đó. Để kiểm tra quy trình, dùng chế độ `validation` ở trên.
+- **Kết quả chính thức đã được chốt:** `reports/09_final/` được chấm với cấu hình chốt trước khi chấm Test. Nếu đã có `reports/09_final/metrics.json`, notebook 09 ở chế độ `test` tự dừng để không ghi đè; nếu chưa có, notebook yêu cầu bản diễn tập ở chế độ `validation` với đúng cấu hình đó. Để kiểm tra quy trình, dùng chế độ `validation` ở trên.
 - **Reranker mở rộng:** notebook 10 mất khoảng `18` phút và notebook 11 khoảng `8` phút trên CPU. Notebook 11 cần hai GRU4Rec học lại trên Train + Validation ở `models/refit/`; nếu chưa có, notebook tự học lại (thêm khoảng `20` phút). Nếu đã có `reports/11_test_reranker_mo_rong/metrics.json`, notebook 11 tự dừng.
-- Không sửa `configs/protocol.json`: mã băm của tệp này được ghim trong `reports/09_final/frozen.json`.
+- Không sửa `configs/protocol.json`: kết quả chính thức gắn với đúng nội dung tệp này.
 
 ### 6.4. Xem kết quả
 
@@ -259,7 +259,6 @@ Một số điểm cần biết khi chạy:
 | `reports/11_test_reranker_mo_rong/metrics.json` | Kết quả Test của cấu hình cuối `full_signals` và bản đối chứng `session_signals` |
 | `reports/09_final/metrics.json` | Kết quả Test của mô hình Tầng 1 và Reranker 29 đặc trưng, các lát cắt, phiên bản thư viện |
 | `reports/09_final/BAO_CAO_KET_QUA.md` | Bảng tóm tắt kết quả Test dạng Markdown |
-| `reports/09_final/frozen.json` | Mã băm SHA-256 của `13` tệp cấu hình / mô hình dùng để chấm Test |
 
 ---
 
@@ -274,7 +273,7 @@ Phần lõi `rr` có `72` ca trong `tests/`:
 
 | Tệp | Nội dung |
 | --- | --- |
-| `test_io.py` | Mã băm nội dung, ghi Parquet / JSON, đường dẫn báo cáo |
+| `test_io.py` | Kiểm tra nội dung tệp, ghi Parquet / JSON, đường dẫn báo cáo |
 | `test_samples.py` | Tạo truy vấn và đích, tiền tố không chứa nhóm đích, từ vựng và lọc OOV |
 | `test_candidates.py` | Ứng viên hợp lệ tại mốc `t`, tra *as-of*, khử trùng và bù Popularity |
 | `test_metrics.py`, `test_scoring.py` | HR / Recall / MRR / NDCG @20 và chấm điểm các mô hình |
@@ -292,7 +291,7 @@ Không cần dữ liệu thật để chạy kiểm thử.
 
 ```text
 Project/
-├── configs/                           # protocol.json (khóa SHA-256) và reranker_mo_rong.json
+├── configs/                           # protocol.json và reranker_mo_rong.json
 ├── data/
 │   ├── raw/                           # 4 tệp CSV gốc RetailRocket (tự tải, không có trong kho)
 │   └── processed/                     # Parquet trung gian do notebook 01–09 tạo ra
@@ -302,7 +301,7 @@ Project/
 │   └── Đánh giá.md                    # Kết quả theo 2 bài toán next/strong & đối chiếu 4 công bố
 ├── models/                            # Trọng số GRU4Rec (.pt) và booster LightGBM (.txt) do notebook 07–08, 10–11 tạo
 ├── notebooks/                         # 12 notebook (đã gỡ output)
-├── reports/                           # Kết quả JSON chính thức (01..11) & frozen.json
+├── reports/                           # Kết quả JSON chính thức (01..11)
 ├── src/rr/                            # Gói Python: data/, models/, eval/
 ├── tests/                             # 72 kiểm thử đơn vị
 ├── pyproject.toml                     # Khai báo gói rr và cấu hình pytest

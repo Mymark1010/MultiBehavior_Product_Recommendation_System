@@ -6,7 +6,7 @@ Tài liệu tổng hợp thiết lập đánh giá, kết quả chính thức tr
 
 ## 1. Thiết lập thực nghiệm và thước đo đánh giá (`K = 20`)
 
-- **Môi trường & tái lập:** Python `3.14.5` (CPU), `torch==2.15.0`, `lightgbm==4.7.0`, `scipy==1.18.1`; kiểm thử tự động `72/72 passed` (`pytest`); khóa `13/13` tệp giao thức, kết quả Validation và trọng số mô hình bằng SHA-256 tại `reports/09_final/frozen.json`; Reranker mở rộng khóa `21` tệp tại `reports/11_test_reranker_mo_rong/frozen.json`.
+- **Môi trường & tái lập:** Python `3.14.5` (CPU), `torch==2.15.0`, `lightgbm==4.7.0`, `scipy==1.18.1`; kiểm thử tự động `72/72 passed` (`pytest`); cấu hình và mô hình được chốt trước khi chấm Test.
 - **Hai bài toán:**
   - **`next`:** đích là mọi sản phẩm khách tương tác ở bước kế tiếp $g_{t+1}$ (xem, thêm giỏ hoặc mua); `75.975` truy vấn Validation, `70.270` truy vấn Test.
   - **`strong`:** chỉ xét các bước kế tiếp có thêm giỏ hoặc mua; đích là các sản phẩm đó; `7.488` truy vấn Validation, `6.314` truy vấn Test.
@@ -251,7 +251,7 @@ Hai con số `HR@20` của hai bài báo chỉ so được trực tiếp khi d�
 | Rò rỉ thời gian qua biên phiên, sự kiện đồng thời và thuộc tính tương lai | Chia nguyên phiên `80/10/10` bỏ `47` phiên biên; gộp `2.143` nhóm đồng thời; tra cứu *as-of* `≤ t` |
 | Mất cân bằng cực đoan (`96,68%` `view` vs `0,81%` `transaction`) | Không ép trọng số vào Tầng 1; tách 2 bài toán `next` & `strong` và đưa `16` ĐT hành vi + `CoCartGraph` vào Tầng 2 |
 | `VSTAN` thiếu ứng viên ở `15,49%` truy vấn Test còn `GRU4Rec` yếu hơn ở `strong` | Hợp nhất ứng viên đa nguồn `Top-100 VSTAN ∪ Top-100 GRU gốc ∪ Prefix` để bù trừ độ phủ (`GRU` `0,00%` fallback) |
-| Tránh rò rỉ khi huấn luyện Tầng 2 trên Validation | Huấn luyện `2-fold OOF` theo nguyên phiên trên Validation, refit `100%` Val và khóa `13/13` tệp bằng SHA-256 |
+| Tránh rò rỉ khi huấn luyện Tầng 2 trên Validation | Huấn luyện `2-fold OOF` theo nguyên phiên trên Validation, refit `100%` Val và chốt cấu hình trước khi chấm Test |
 
 **Giới hạn cần lưu ý:** (1) Kết quả Test mang tính *post-hoc* và mới đánh giá ngoại tuyến trên 1 bộ dữ liệu công khai (`seed = 2026`), chưa A/B trực tuyến; (2) quy trình tiền xử lý lọc bỏ item `< 5` trên Train và OOV nên chưa đo riêng tác động cold-start sản phẩm mới; (3) hiệu năng sản phẩm mới ở bài toán `strong` còn thấp (`0,1680` ở cấu hình cuối), là hướng mở ưu tiên kết hợp thêm đặc trưng danh mục/nội dung.
 

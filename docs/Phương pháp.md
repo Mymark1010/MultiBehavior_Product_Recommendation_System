@@ -178,7 +178,7 @@ Hệ thống phải đưa ra Top-20 cho nhóm kế tiếp $g_4$. Giả sử th�
 1. Tầng 1 được huấn luyện trên Train, chấm ứng viên cho Validation.
 2. Chia các phiên Validation thành 2 nửa (theo nguyên phiên). Học trên nửa 1, chấm nửa 2, rồi đảo lại. Mỗi truy vấn Validation được chấm bởi một mô hình **chưa từng thấy nó**, nên điểm Validation OOF trung thực.
 3. Huấn luyện lại một booster trên `100%` Validation với số cây bằng trung bình của 2 fold.
-4. Tầng 1 huấn luyện lại trên Train + Validation, sinh ứng viên cho Test; booster chấm Test một lần với cấu hình đã khóa của giao thức v2.0.0 (Test từng được xem ở các phiên bản trước, nên kết quả là **hậu nghiệm**, xem mục 6.2).
+4. Tầng 1 huấn luyện lại trên Train + Validation, sinh ứng viên cho Test; booster chấm Test một lần với cấu hình đã chốt của giao thức v2.0.0 (Test từng được xem ở các phiên bản trước, nên kết quả là **hậu nghiệm**, xem mục 6.2).
 
 *Vì sao không học Tầng 2 trên Train:* điểm Tầng 1 trên chính dữ liệu nó đã học sẽ "đẹp" hơn thực tế, nên Tầng 2 học sai mức tin cậy. Validation là dữ liệu Tầng 1 chưa thấy, giống điều kiện thật trên Test.
 
@@ -245,7 +245,7 @@ Giả sử đích C nằm ở **hạng 3** trong danh sách 20:
 ### 6.2. Cách so sánh mô hình
 
 - **Cùng mẫu số:** mọi mô hình được chấm trên đúng cùng tập truy vấn của từng bài toán (`70.270` truy vấn Test cho `next`, `6.314` cho `strong`), nên chênh lệch NDCG@20 phản ánh khác biệt giữa mô hình chứ không do khác dữ liệu.
-- **Validation để chọn, Test để báo cáo:** siêu tham số, trọng số hành vi và số cây LightGBM được chọn trên Validation; cấu hình được khóa bằng mã băm trước khi chấm Test. Tuy vậy, quy trình lọc dữ liệu và bộ đặc trưng Reranker được chốt sau khi đã quan sát Test ở các phiên bản trước, nên kết quả Test là **phân tích hậu nghiệm (*post-hoc*)**, không phải đánh giá trên tập hoàn toàn chưa thấy.
+- **Validation để chọn, Test để báo cáo:** siêu tham số, trọng số hành vi và số cây LightGBM được chọn trên Validation; cấu hình được chốt trước khi chấm Test. Tuy vậy, quy trình lọc dữ liệu và bộ đặc trưng Reranker được chốt sau khi đã quan sát Test ở các phiên bản trước, nên kết quả Test là **phân tích hậu nghiệm (*post-hoc*)**, không phải đánh giá trên tập hoàn toàn chưa thấy.
 - **Thí nghiệm có kiểm soát:** khi đo tác động của hành vi, mỗi lần chỉ thay đổi một yếu tố và giữ nguyên phần còn lại; báo cáo chênh lệch NDCG@20 giữa hai cấu hình.
 - **NDCG@20 là chỉ số chọn mô hình;** HR@20 và MRR@20 dùng để diễn giải (trúng hay không, trúng ở hạng nào).
 
