@@ -301,8 +301,7 @@ Project/
 │   └── Đánh giá.md                    # Kết quả theo 2 bài toán next/strong & đối chiếu 4 công bố
 ├── models/                            # Trọng số GRU4Rec (.pt) và booster LightGBM (.txt) do notebook 07–08, 10–11 tạo
 ├── notebooks/                         # 12 notebook (đã gỡ output)
-├── reports/                           # Kết quả JSON chính thức (01..11) và hình của báo cáo (figures/)
-├── scripts/                           # ve_hinh_bao_cao.py: vẽ hình báo cáo từ metrics.json (cần thêm gói matplotlib)
+├── reports/                           # Kết quả JSON chính thức (01..11)
 ├── src/rr/                            # Gói Python: data/, models/, eval/
 ├── tests/                             # 72 kiểm thử đơn vị
 ├── pyproject.toml                     # Khai báo gói rr và cấu hình pytest
