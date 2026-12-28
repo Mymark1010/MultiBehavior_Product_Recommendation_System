@@ -112,7 +112,7 @@ Tầng 1 được học lại trên `train + validation` trước khi chấm Tes
 | Latifi et al. (2021) | 30 phút | Không nêu | Giữ | Bỏ phiên 1 sự kiện, **bỏ người dùng `< 3` phiên** | Theo lát, dùng lịch sử nhiều phiên | tr. 23; Bảng 3, tr. 29 |
 | Ludewig & Jannach (2018) | 30 phút | **Chỉ view** | Giữ | Sản phẩm `< 5` | 5 lát, mỗi lát 25 ngày Train + 2 ngày Test | mục 4.1, tr. 14–16; Bảng 3(c), tr. 19 |
 
-Ghi chú: Hidasi & Czapp báo **recall@20**; với bài toán đoán sản phẩm kế tiếp (một đích) chỉ số này trùng HR@20, nên vẫn đặt cùng cột HR@20. Bản GRU4Rec "chính thức" trong bài là bản **Theano** của tác giả (mục 1, tr. 3); con số "bên thứ ba" `0,4639 / 0,1773` là bản Torch-GRU4Rec đã bổ sung cho khớp tính năng (Bảng 4, tr. 11). Dự án cũng là một bản **cài lại bằng PyTorch** bám theo các tính năng của bản chính thức (BPR-max, mẫu âm dùng chung, embedding dùng chung); số `2.048` mẫu âm lấy từ Hidasi & Karatzoglou (2018, Hình 2, tr. 5), không có trong Hidasi & Czapp (2023).
+Ghi chú: Hidasi & Czapp báo **recall@20**; với bài toán đoán sản phẩm kế tiếp (một đích) chỉ số này trùng HR@20, nên vẫn đặt cùng cột HR@20. Bản GRU4Rec "chính thức" trong bài là bản **Theano** của tác giả (mục 1, tr. 3); con số `0,4639 / 0,1773` cũng là bản chính thức nhưng bị rút bớt tính năng cho khớp với Torch-GRU4Rec; bản bên thứ ba Torch-GRU4Rec đạt `0,4201 / 0,1633` (Bảng 4, tr. 11). Dự án cũng là một bản **cài lại bằng PyTorch** bám theo các tính năng của bản chính thức (BPR-max, mẫu âm dùng chung, embedding dùng chung); số `2.048` mẫu âm lấy từ Hidasi & Karatzoglou (2018, Hình 2, tr. 5), không có trong Hidasi & Czapp (2023).
 
 ### Phương pháp của các công bố
 
@@ -130,7 +130,7 @@ Số liệu công bố lấy từ bài báo; dự án đo trên Test (`70.270` t
 | Công bố | Mô hình tốt nhất | Các mô hình khác trong bài |
 | --- | --- | --- |
 | Ludewig et al. (2021) | STAN `0,5938 / 0,3638` | VSTAN `0,5932 / 0,3636` · SKNN `0,5788 / 0,3370` · GRU4Rec `0,5669 / 0,3237` |
-| Hidasi & Czapp (2023) — recall@20 / MRR@20 | GRU4Rec chính thức (BPR-max) `0,5187 / 0,2131` | Torch-GRU4Rec khớp tính năng `0,4639 / 0,1773` |
+| Hidasi & Czapp (2023) — recall@20 / MRR@20 | GRU4Rec chính thức (BPR-max) `0,5187 / 0,2131` | Bản chính thức rút bớt tính năng cho khớp Torch-GRU4Rec `0,4639 / 0,1773` · Torch-GRU4Rec `0,4201 / 0,1633` |
 | Latifi et al. (2021) | VSTAN_EBR `0,7062 / 0,4432` | STAN `0,6747 / 0,4411` · VSTAN `0,6745 / 0,4397` · GRU4Rec `0,6172 / 0,4196` |
 | Ludewig & Jannach (2018) | S-SKNN `0,591 / 0,345` | S-KNN `0,583 / 0,337` · GRU4Rec (bản đầu) `0,480 / 0,243` |
 | **Dự án — `next` (Test)** | **Reranker `full_signals` `0,6963 / 0,4425`** | Reranker `session_signals` `0,6871 / 0,4368` · Reranker `behavior_features` `0,6643 / 0,4283` · GRU4Rec gốc `0,6199 / 0,3941` · VSTAN `0,6046 / 0,3853` |
@@ -141,7 +141,7 @@ Hai quy luật của công bố được lặp lại ở dự án, và một k�
 | --- | --- | --- |
 | STAN/VSTAN xếp hạng tốt hơn SKNN, chủ yếu ở MRR (Ludewig 2021: `0,3638 / 0,3636` so với `0,3370`) | Validation: MRR `0,4001 / 0,4007` so với `0,3740`, HR ngang ≈ `0,613` | Lặp lại trực tiếp |
 | Nhắc lại sản phẩm đã gặp tăng điểm (Latifi 2021, VSTAN → EBR: HR `+4,7%`, MRR `+0,8%`) | VSTAN → Reranker 29 ĐT: HR `+9,9%`, MRR `+11,2%`; → `full_signals`: HR `+15,2%`, MRR `+14,8%` | Lặp lại (cơ chế khác: học xếp hạng thay vì cộng điểm cố định) |
-| GRU4Rec cài đúng các tính năng chính thức mạnh hơn bản cài lại thiếu tính năng (Hidasi & Czapp 2023: `0,5187 > 0,4639` recall@20) | GRU4Rec gốc `0,6199` HR, vượt VSTAN `0,6046`, ngược với Ludewig (2018, 2021) | Gián tiếp: dùng để giải thích, dự án không chạy so sánh bản chính thức trên cùng dữ liệu |
+| GRU4Rec đủ tính năng chính thức mạnh hơn khi bị rút bớt tính năng và mạnh hơn bản cài lại (Hidasi & Czapp 2023: `0,5187 > 0,4639 > 0,4201` recall@20) | GRU4Rec gốc `0,6199` HR, vượt VSTAN `0,6046`, ngược với Ludewig (2018, 2021) | Gián tiếp: ở giao thức cũ v1.3.2 (commit `f90e3cb`) bản PyTorch chính thức đạt NDCG@20 `0,3888` so với `0,3951` của dự án trên Validation; chưa chạy lại ở giao thức v2.0.0 |
 
 ### Độ lệch so với công bố và nguyên nhân (tư liệu phản biện)
 
@@ -150,7 +150,7 @@ Slide chỉ trình bày phương pháp và kết quả của các công bố; ph
 | Độ lệch | Số liệu (`@20`) | Nguyên nhân chính | Bằng chứng trong dự án |
 | --- | --- | --- | --- |
 | Mô hình đơn tầng cao hơn Ludewig et al. (2021) | HR: VSTAN `+0,0114` (gần ngang), GRU4Rec `+0,0530` | VSTAN gần ngang nên tiền xử lý tương đương; phần dư có thể do Train dài hơn (`80%` số sự kiện, khoảng 107 ngày) thay vì từng lát nhỏ | Bài toán `next`: thêm hành vi vào Tầng 1 không tăng (`0,4456 → 0,4450`) |
-| GRU4Rec nhỉnh hơn VSTAN, ngược Ludewig (2018, 2021) | Test HR `0,6199` so với `0,6046` | GRU4Rec cài lại theo đủ tính năng chính thức: BPR-max, `2.048` mẫu âm dùng chung, constrained embedding | Hidasi & Czapp (2023): bản cài lại thấp hơn bản chính thức (`0,4639 < 0,5187` recall@20) |
+| GRU4Rec nhỉnh hơn VSTAN, ngược Ludewig (2018, 2021) | Test HR `0,6199` so với `0,6046` | Có thể do GRU4Rec cài lại theo các tính năng chính của bản chính thức: BPR-max, `2.048` mẫu âm dùng chung, constrained embedding | Hidasi & Czapp (2023): bản cài lại thấp hơn bản chính thức (`0,4201 < 0,5187` recall@20) |
 | Hơi thấp hơn Latifi et al. (2021) | `full_signals`: HR `−0,0099`, MRR `−0,0007` (bản 29 ĐT: `−0,0419`, `−0,0149`) | Cả hai đều dùng các phiên trước, nhưng Latifi chỉ giữ người dùng có từ `3` phiên, còn dự án giữ mọi người dùng (`71,16%` visitor chỉ có `1` sự kiện) | VSTAN của Latifi đã cao hơn VSTAN của dự án `0,0699` HR, nên khoảng cách nằm ở dữ liệu |
 | Xếp hạng lại tăng nhiều hơn BOOST/REMIND | So với VSTAN: HR `+9,9%`, MRR `+11,2%` (Latifi: `+4,7%`, `+0,8%`) | LambdaRank học trọng số cho `29` đặc trưng trên ứng viên hai nguồn; BOOST/REMIND cộng điểm cố định | Nhóm `repeat` chiếm `13,7%` gain ở `next`; điểm Tầng 1 chiếm `77,0%` |
 
@@ -184,7 +184,7 @@ Hai con số `HR@20` của hai bài báo chỉ so được trực tiếp khi d�
 | Tốt nhất (`full_signals` / STAN) | 0,6963 / 0,4425 | 0,5938 / 0,3638 | `+0,1025` (`+17,3%`) | `+0,0787` (`+21,6%`) |
 
 - *Tại sao VSTAN gần ngang:* cùng giữ lượt lặp, cùng bỏ item `< 5` và phiên 1 tương tác (Ludewig 2021 không nêu ngưỡng phiên; mốc 30 phút là của Ludewig & Jannach 2018); VSTAN không dùng hành vi. Lệch `1,9%` HR là trong phạm vi do khác lát dữ liệu. **Đánh giá: tốt.** Đây là bước kiểm tra tính đúng: bản VSTAN tự cài đặt của dự án tái hiện gần đúng con số công bố, nên phần tiền xử lý và thước đo đáng tin.
-- *Tại sao GRU4Rec cao hơn nhiều:* VSTAN chỉ lệch `1,9%` mà GRU4Rec lệch `9,3%`, nên phần chênh thêm đến từ bản cài đặt chứ không đến từ dữ liệu. Dự án cài lại GRU4Rec theo đủ các tính năng của bản chính thức (BPR-max, `2.048` mẫu âm dùng chung, constrained embedding). Hidasi & Czapp (2023) cũng chỉ ra các bản cài lại thiếu tính năng cho điểm thấp hơn (`0,4639` so với `0,5187` recall@20). **Đánh giá: tốt** cho dự án, nhưng chỉ chứng tỏ "cài đặt đúng", không phải GRU4Rec là mô hình mới tốt hơn.
+- *Tại sao GRU4Rec cao hơn nhiều:* VSTAN chỉ lệch `1,9%` mà GRU4Rec lệch `9,3%`, nên phần chênh thêm nhiều khả năng đến từ bản cài đặt hơn là từ dữ liệu. Dự án cài lại GRU4Rec theo các tính năng chính của bản chính thức (BPR-max, `2.048` mẫu âm dùng chung, constrained embedding); bộ tối ưu, `sample_alpha`, `bpreg` và số epoch khác bản chính thức. Hidasi & Czapp (2023) cũng chỉ ra bản cài lại Torch-GRU4Rec cho điểm thấp hơn bản chính thức (`0,4201` so với `0,5187` recall@20). **Đánh giá: tốt** cho dự án, nhưng đây là giải thích hợp lý chứ chưa phải kết luận đã kiểm chứng ở giao thức v2.0.0.
 - *Tại sao Reranker cao hơn mốc tốt nhất:* một phần nhờ tầng xếp hạng lại (cùng dữ liệu, so với VSTAN của chính dự án: HR `+15,2%`), một phần nhờ Train lớn hơn. **Đánh giá: tốt có điều kiện.** Có thể nói "cao hơn mốc đơn tầng trong thiết lập tương đương", không nói "vượt trạng thái nghệ thuật".
 
 **(2) So với Hidasi & Czapp (2023) — kiểm tra bản cài đặt GRU4Rec.**
@@ -192,10 +192,10 @@ Hai con số `HR@20` của hai bài báo chỉ so được trực tiếp khi d�
 | | Dự án | Công bố |
 | --- | --- | --- |
 | GRU4Rec BPR-max HR (recall) / MRR | 0,6199 / 0,3941 (Test) | 0,5187 / 0,2131 |
-| So với mốc khác | GRU4Rec `0,6199` > VSTAN `0,6046` HR (Test) | Bản chính thức `0,5187` > Torch-GRU4Rec `0,4639` recall@20 |
+| So với mốc khác | GRU4Rec `0,6199` > VSTAN `0,6046` HR (Test) | Bản chính thức `0,5187` > Torch-GRU4Rec `0,4201` recall@20 |
 
 - *Tại sao điểm tuyệt đối cao hơn rất nhiều (HR `+0,1012`, MRR `+0,1810`):* Hidasi & Czapp gộp lượt lặp liền nhau và chỉ dùng lượt xem, nên các đích "dễ" (xem lại đúng sản phẩm vừa xem) bị loại khỏi Test; họ còn dùng ngưỡng phiên 1 giờ và Test 7 ngày. Dự án giữ lặp: `42,61%` đích Test đã có trong tiền tố. Chênh lệch MRR (`+85%`) lớn hơn hẳn HR (`+19,5%`), và điều này khớp với giải thích: đích lặp thường được xếp ngay hạng 1–2 nên MRR tăng mạnh nhất. **Đánh giá: trung tính.** Không thể kết luận GRU4Rec của dự án tốt hơn của tác giả, vì hai bài toán khác độ khó.
-- *Điều so sánh được:* chiều của kết luận "cài đủ tính năng chính thức làm GRU4Rec mạnh". Ở công bố, bản chính thức hơn bản cài lại; ở dự án, GRU4Rec cài theo đủ tính năng vượt VSTAN. **Đánh giá: tốt nhưng gián tiếp.** Kết luận của công bố nhất quán với dự án; dự án không chạy bản Theano chính thức để so trực tiếp.
+- *Điều so sánh được:* chiều của kết luận "cài các tính năng chính thức làm GRU4Rec mạnh". Ở công bố, bản chính thức hơn bản cài lại; ở dự án, GRU4Rec cài theo các tính năng chính vượt VSTAN. **Đánh giá: tốt nhưng gián tiếp.** Dự án từng chạy bản PyTorch chính thức ở giao thức cũ v1.3.2 (commit `f90e3cb`, Validation: `0,3888` so với `0,3951`), chưa chạy lại ở giao thức v2.0.0.
 
 **(3) So với Latifi et al. (2021) — mốc cao nhất, có lịch sử người dùng.**
 
@@ -233,14 +233,14 @@ Hai con số `HR@20` của hai bài báo chỉ so được trực tiếp khi d�
 | Độ lệch | Đánh giá | Lý do ngắn gọn |
 | --- | --- | --- |
 | VSTAN gần ngang Ludewig (2021), `+1,9%` HR | Tốt | Chứng tỏ tiền xử lý và thước đo tương đương, cài đặt VSTAN đúng |
-| GRU4Rec cao hơn Ludewig (2018, 2021) và vượt VSTAN | Tốt | Nhờ cài lại theo đủ tính năng chính thức; khớp cảnh báo của Hidasi & Czapp |
+| GRU4Rec cao hơn Ludewig (2018, 2021) và vượt VSTAN | Tốt | Có thể nhờ cài lại theo các tính năng chính của bản chính thức; khớp cảnh báo của Hidasi & Czapp |
 | Xếp hạng lại tăng nhiều hơn BOOST/REMIND | Tốt | LambdaRank học từ 29 đặc trưng thay vì cộng điểm cố định |
 | Điểm tuyệt đối cao hơn Hidasi & Czapp rất nhiều | Trung tính | Do giữ lượt lặp, bài toán dễ hơn; không phải bằng chứng phương pháp tốt hơn |
 | Xấp xỉ Latifi (2021): HR `−1,4%`, MRR `−0,2%` | Tốt có điều kiện | Đã dùng các phiên trước của người dùng; vẫn khác tập người dùng nên không kết luận hơn kém |
 | Cao hơn các mô hình đồ thị 2021–2024 | Trung tính | Bản tiền xử lý khác và dễ hơn; chưa chạy trên cùng cách chia tập |
 | Bài toán `strong` | Không so sánh được | Không công bố nào có bài toán tương ứng |
 
-**Câu chốt khi trình bày:** "Trị tuyệt đối chỉ so sánh tương đối vì khác cách chia tập. Bằng chứng chính là: (i) VSTAN tái hiện gần đúng công bố nên thiết lập tương đương; (ii) hai quy luật của công bố được lặp lại; (iii) điểm khác duy nhất (GRU4Rec > VSTAN) được giải thích bằng việc cài GRU4Rec theo đủ tính năng chính thức, đúng như Hidasi & Czapp (2023) cảnh báo."
+**Câu chốt khi trình bày:** "Trị tuyệt đối chỉ so sánh tương đối vì khác cách chia tập. Bằng chứng chính là: (i) VSTAN tái hiện gần đúng công bố nên thiết lập tương đương; (ii) hai quy luật của công bố được lặp lại; (iii) điểm khác duy nhất (GRU4Rec > VSTAN) có thể giải thích bằng việc cài GRU4Rec theo các tính năng chính của bản chính thức, phù hợp cảnh báo của Hidasi & Czapp (2023)."
 
 ---
 

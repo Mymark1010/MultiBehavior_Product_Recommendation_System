@@ -1,6 +1,6 @@
 # Cơ sở Lý thuyết và Kiến trúc Mô hình Hai tầng
 
-Tài liệu trình bày cơ sở lý thuyết, kiến trúc đường ống hai tầng và cấu hình chốt cuối cùng cho toàn bộ các mô hình trong `src/rr/models/` (`NB05–NB09`, `configs/protocol.json`).
+Tài liệu trình bày cơ sở lý thuyết, kiến trúc đường ống hai tầng và cấu hình chốt cuối cùng cho toàn bộ các mô hình trong `src/rr/models/` (`NB05–NB11`, `configs/protocol.json`, `configs/reranker_mo_rong.json`).
 
 ---
 
@@ -20,7 +20,7 @@ Cho tiền tố phiên 30 phút $P_q = (g_1, \dots, g_t)$ gồm các *nhóm dấ
 | Mốc tối thiểu | **Popularity** (`pop_v1_c2_b1`) | Đếm tương tác có trọng số `1:2:1`; làm mốc cơ sở và lớp dự phòng Top-2000 |
 | Tầng 1 — Thống kê phiên | **Session-KNN** (`SKNN → STAN → VSTAN`) | Truy hồi láng giềng phiên bằng ma trận thưa CSR; chốt **VSTAN trọng số đều** (`1:1:1`) |
 | Tầng 1 — Học sâu tuần tự | **GRU4Rec** (`BPR-max`, `h=224`) | Bản cài đặt chuẩn (BPR-max, *Constrained Embedding*); thí nghiệm hành vi (`gru4rec_item` vs `gru4rec`) |
-| Tầng 2 — Xếp hạng lại | **LightGBM LambdaRank Reranker** | Hợp nhất `Top-100 VSTAN ∪ Top-100 GRU gốc ∪ Prefix`, chấm lại bằng `29` đặc trưng + `CoCartGraph` |
+| Tầng 2 — Xếp hạng lại | **LightGBM LambdaRank Reranker** | Bản nền: hợp nhất `Top-100 VSTAN ∪ Top-100 GRU gốc ∪ Prefix`, chấm lại bằng `29` đặc trưng gồm `CoCartGraph`. **Cấu hình cuối `full_signals`:** thêm GRU4Rec đa hành vi, đồ thị đồng xem và các phiên trước của khách, `42` đặc trưng (mục 3.2) |
 
 *(Ghi chú: `ItemKNN` trong đề xuất giữa kỳ đã được loại bỏ vì `Session-KNN` tổng quát hơn theo ngữ cảnh phiên.)*
 
@@ -32,7 +32,7 @@ Cho tiền tố phiên 30 phút $P_q = (g_1, \dots, g_t)$ gồm các *nhóm dấ
 Điểm phổ biến của sản phẩm $i$ trên tập fit là tổng trọng số sự kiện $\sum w_b$ với $b \in \{\text{view}, \text{addtocart}, \text{transaction}\}$. Cấu hình chọn trên Validation là `pop_v1_c2_b1` (`1:2:1`), đạt `NDCG@20 = 0,0057` (cao hơn bản đều `0,0047`) và cung cấp danh sách dự phòng Top-2000 cho mọi mô hình.
 
 ### 2.2. Họ Session-KNN tối ưu bằng ma trận CSR (`src/rr/models/baselines.py`, `NB06`)
-Tìm $k = 200$ phiên láng giềng trong cửa sổ $500$ phiên gần nhất của tập fit có độ tương đồng cao nhất với tiền tố $P_q$:
+Với mỗi sản phẩm trong tiền tố $P_q$, lấy $500$ phiên gần nhất của tập fit có chứa sản phẩm đó (chỉ xét phiên có từ hai sản phẩm khác nhau), hợp lại rồi giữ $k = 200$ phiên giống tiền tố nhất:
 - **SKNN:** độ tương đồng Cosine trên tập sản phẩm phiên (`NDCG@20 Val = 0,4292`).
 - **STAN:** bổ sung suy giảm vị trí trong tiền tố ($\lambda_1 = 1,0$), suy giảm độ mới phiên láng giềng ($\lambda_2 = 30$ ngày $= 2.592.000.000\text{ ms}$) và khoảng cách trong phiên láng giềng ($\lambda_3 = 0,25$) → tăng lên `0,4493`.
 - **VSTAN:** nhân thêm trọng số độ hiếm nghịch đảo tài liệu ($\lambda_{\text{idf}} = 1,0$) → đạt `0,4496`. Thêm trọng số hành vi (xem:giỏ:mua `1:2:1`, `1:2:5`, `1:5:10`) làm điểm giảm nhẹ còn lần lượt `0,4493`, `0,4483`, `0,4472`, nên hệ thống chốt **VSTAN trọng số đồng nhất (`uniform`)**.
@@ -41,7 +41,7 @@ Tìm $k = 200$ phiên láng giềng trong cửa sổ $500$ phiên gần nhất c
 **Kiến trúc & bản chất Embedding ($e_v$ và $h_t$):**
 - **Bảng embedding sản phẩm $E \in \mathbb{R}^{|V| \times 224}$ (*Constrained Embedding* / chia sẻ trọng số):** Mỗi sản phẩm $v$ ứng với một dòng $e_v \in \mathbb{R}^{224}$ trong bảng $E$. Khác với hướng học trước bằng Word2Vec (vốn cũng chỉ học trên cùng tập log ẩn danh RetailRocket), bảng $E$ được khởi tạo và huấn luyện **trực tiếp cùng toàn bộ mạng (*end-to-end*)** qua lan truyền ngược để tối ưu thẳng mục tiêu dự đoán bước kế tiếp.
 - **Nhóm dấu thời gian & trạng thái ẩn $h_t$:** Tại mỗi nhóm mốc $g_t$, vector đầu vào $x_t$ tổng hợp embedding của các sự kiện trong $g_t$ (tối đa `max_len = 51`), sau đó đi qua **1 lớp GRU có kích thước ẩn $224$** để cập nhật trạng thái ẩn $h_t = \text{GRU}(x_t, h_{t-1}) \in \mathbb{R}^{224}$ (với $h_0 = 0$).
-- **Cùng không gian tính điểm:** Nhờ chia sẻ trọng số đầu vào–đầu ra (*Constrained Embedding*), vector ngữ cảnh dự đoán $h_t$ và vector sản phẩm $e_v$ nằm trong **cùng một không gian $\mathbb{R}^{224}$**; điểm xếp hạng của ứng viên $v$ là tích vô hướng $\hat{r}_v = h_t^\top e_v$ (tương tự cơ chế logit ở mô hình ngôn ngữ).
+- **Cùng không gian tính điểm:** Nhờ chia sẻ trọng số đầu vào–đầu ra (*Constrained Embedding*), vector ngữ cảnh dự đoán $h_t$ và vector sản phẩm $e_v$ nằm trong **cùng một không gian $\mathbb{R}^{224}$**; điểm xếp hạng của ứng viên $v$ là tích vô hướng cộng độ lệch của sản phẩm $\hat{r}_v = h_t^\top e_v + b_v$ (tương tự cơ chế logit ở mô hình ngôn ngữ).
 
 **Hàm mất mát & siêu tham số chốt (`models/gru4rec*/config.json`):**
 - `hidden = 224`, `batch_size = 80`, `n_neg = 2048` (`sample_alpha = 0,5`), `dropout_embed = 0,5`, `dropout = 0,05`, `lr = 0,002`, `epochs = 3`, `seed = 2026`.
@@ -59,9 +59,9 @@ Tìm $k = 200$ phiên láng giềng trong cửa sổ $500$ phiên gần nhất c
 
 $$C_q = \text{Top-100}(\text{VSTAN}) \cup \text{Top-100}(\text{GRU4Rec gốc}) \cup \text{Items}(P_q)$$
 
-Trên Validation, tập hợp ứng viên có kích thước trung bình `148,1` ứng viên/truy vấn ở `next` (độ phủ tập đích `78,46%`) và `156,8` ở `strong` (độ phủ `92,69%`). Mọi danh sách đầu ra đều đi qua bộ lọc `finalize_topk()` (`CandidateFilter.from_protocol`: trong từ vựng `78.110` item, `known_at_ms ≤ t`, `use_availability = false` và bù Popularity nếu thiếu 20 item).
+Trên Validation, tập hợp ứng viên có kích thước trung bình `148,1` ứng viên/truy vấn ở `next` (độ phủ tập đích `78,46%`) và `156,8` ở `strong` (độ phủ `92,69%`). Đó là bản nền; cấu hình cuối thêm ba nguồn (GRU4Rec đa hành vi, đồ thị đồng xem, các phiên trước, xem mục 3.2), trung bình `216,2` ứng viên/truy vấn và phủ `81,54%` đích `next`. Mọi danh sách đầu ra đều đi qua bộ lọc `finalize_topk()` (`CandidateFilter.from_protocol`: trong từ vựng `78.110` item, `known_at_ms ≤ t`, `use_availability = false` và bù Popularity nếu thiếu 20 item).
 
-### 3.2. Trích xuất 29 đặc trưng và đồ thị `CoCartGraph`
+### 3.2. Trích xuất đặc trưng (bản nền 29, cấu hình cuối 42) và đồ thị `CoCartGraph`
 
 | Nhóm | Số ĐT | Cấu hình | Nội dung chính |
 | --- | ---: | --- | --- |
@@ -80,7 +80,7 @@ Trên Validation, tập hợp ứng viên có kích thước trung bình `148,1`
 | Tín hiệu thêm | Ứng viên | Đặc trưng | `session_signals` | `full_signals` |
 | --- | --- | ---: | :---: | :---: |
 | GRU4Rec đa hành vi | Top-100 | `2` (hạng, `score_gap`) | ✓ | ✓ |
-| Đồ thị đồng xem: hai sản phẩm cách nhau tối đa `5` bước trong một phiên của tập fit, trọng số `1/khoảng cách`, chiều ngược tính một nửa | Top-100 | `2` (hạng, `score_gap`) | ✓ | ✓ |
+| Đồ thị đồng xem: hai sản phẩm cách nhau tối đa `5` bước trong một phiên của tập fit, trọng số `1/khoảng cách`, chiều ngược tính một nửa, chia cho căn bậc hai tổng trọng số của sản phẩm nguồn; khi gợi ý dùng `5` bước cuối, giảm dần theo `0,6^khoảng cách` | Top-100 | `2` (hạng, `score_gap`) | ✓ | ✓ |
 | Tồn kho và nhịp phiên: `available` *as-of* $t$, số giây từ bước trước, tuổi phiên | — | `3` | ✓ | ✓ |
 | Các phiên trước của cùng `visitorid`, chỉ sự kiện trước khi phiên hiện tại bắt đầu | tối đa 100, gần nhất trước | `6` (hạng, `score_gap`, số lần, số lần thêm giỏ, số lần mua, số ngày) | — | ✓ |
 | **Tổng số đặc trưng** | | | **`36`** | **`42`** |
@@ -124,7 +124,7 @@ Hệ thống phải đưa ra Top-20 cho nhóm kế tiếp $g_4$. Giả sử th�
 Ý tưởng chung (lọc cộng tác theo phiên): khách đang xem A, B; tìm trong quá khứ các phiên cũng có A hoặc B; sản phẩm nào hay xuất hiện trong các phiên đó thì gợi ý.
 
 - **SKNN:** độ giống giữa phiên hiện tại và một phiên cũ $s$ là cosine trên tập sản phẩm:
-  $\text{sim}(P_q, s) = \dfrac{|I(P_q) \cap I(s)|}{\sqrt{|I(P_q)|\cdot|I(s)|}}$. Lấy $k = 200$ phiên giống nhất (lọc từ `500` phiên gần nhất có chung sản phẩm). Điểm của ứng viên $v$ = tổng độ giống của các phiên láng giềng có chứa $v$. Với phiên mẫu: nếu nhiều phiên cũ có "A, ốp lưng C" thì C được điểm cao. *Hạn chế:* coi A ở đầu phiên và A ở cuối phiên như nhau, và coi phiên cũ từ 4 tháng trước như phiên hôm qua.
+  $\text{sim}(P_q, s) = \dfrac{|I(P_q) \cap I(s)|}{\sqrt{|I(P_q)|\cdot|I(s)|}}$. Lấy $k = 200$ phiên giống nhất (lọc từ hợp của `500` phiên gần nhất ứng với mỗi sản phẩm trong tiền tố). Điểm của ứng viên $v$ = tổng độ giống của các phiên láng giềng có chứa $v$. Với phiên mẫu: nếu nhiều phiên cũ có "A, ốp lưng C" thì C được điểm cao. *Hạn chế:* coi A ở đầu phiên và A ở cuối phiên như nhau, và coi phiên cũ từ 4 tháng trước như phiên hôm qua.
 - **STAN** thêm ba trọng số suy giảm:
   1. *Vị trí trong phiên hiện tại* ($\lambda_1 = 1$): sản phẩm tương tác gần đây nặng hơn, $\exp(-d/\lambda_1)$ với $d$ là khoảng cách tới bước cuối. A ở $g_3$ nặng hơn B ở $g_2$.
   2. *Độ mới của phiên láng giềng* ($\lambda_2 = 30$ ngày): phiên cũ càng xa thời điểm truy vấn thì càng ít ảnh hưởng, vì xu hướng mua sắm thay đổi.
@@ -134,12 +134,12 @@ Hệ thống phải đưa ra Top-20 cho nhóm kế tiếp $g_4$. Giả sử th�
 - **VSTAN** kết hợp STAN với ý tưởng của V-SKNN và thêm trọng số **IDF**: sản phẩm xuất hiện trong quá nhiều phiên (ví dụ một mẫu điện thoại "hot" ai cũng xem) mang ít thông tin, nên giảm trọng số. Validation đạt `0,4496`, cao nhất họ KNN, nên được chọn.
 - **Vì sao không dùng trọng số hành vi cho VSTAN:** cả ba bộ đã thử `1:2:1`, `1:2:5`, `1:5:10` đều thấp hơn trọng số đều (`0,4493`, `0,4483`, `0,4472` so với `0,4496`), trọng số càng lệch thì điểm càng giảm. Lượt thêm giỏ hiếm (`2,50%`), nên tăng trọng số cho nó làm phép so khớp láng giềng kém ổn định.
 - **Điểm yếu — fallback `15,49%` trên Test:** nếu sản phẩm trong tiền tố hiếm (ít phiên cũ chứa nó), VSTAN không tìm đủ 20 ứng viên và phải bù bằng Popularity. Có `2,33%` truy vấn hoàn toàn không có ứng viên nào. Đây là lý do cần thêm GRU4Rec.
-- **Cài đặt:** dùng ma trận thưa CSR và chỉ mục ngược (sản phẩm → các phiên chứa nó) để tính nhanh trên `1,76` triệu phiên.
+- **Cài đặt:** dùng ma trận thưa CSR và chỉ mục ngược (sản phẩm → các phiên chứa nó) để tính nhanh. Kho láng giềng chỉ gồm các phiên của tập fit có từ hai sản phẩm khác nhau, không phải toàn bộ `1,76` triệu phiên.
 
 ### 4.3. GRU4Rec — "đọc phiên như đọc một câu"
 
 - **Trực giác:** mạng hồi quy đọc lần lượt $g_1, g_2, g_3$ giống như đọc từng từ của một câu. Sau mỗi bước, trạng thái ẩn $h_t$ (vector 224 chiều) tóm tắt "khách này đang tìm gì". Sau $g_3$, $h_3$ mang thông tin kiểu "đang so sánh điện thoại, vừa chốt giỏ A".
-- **Chấm điểm:** mỗi sản phẩm $v$ có vector $e_v$; điểm $\hat r_v = h_t^\top e_v$. Sản phẩm có vector "cùng hướng" với ngữ cảnh thì điểm cao. Mô hình chấm **toàn bộ** `78.110` sản phẩm, nên luôn đủ ứng viên (**fallback `0,00%`**), bù đúng điểm yếu của VSTAN.
+- **Chấm điểm:** mỗi sản phẩm $v$ có vector $e_v$; điểm $\hat r_v = h_t^\top e_v + b_v$. Sản phẩm có vector "cùng hướng" với ngữ cảnh thì điểm cao. Mô hình chấm **toàn bộ** `78.110` sản phẩm, nên luôn đủ ứng viên (**fallback `0,00%`**), bù đúng điểm yếu của VSTAN.
 - ***Constrained embedding*:** dùng **cùng một bảng** $E$ cho đầu vào (đọc A) và đầu ra (chấm điểm C). Lợi ích: ít tham số hơn, và sản phẩm hay đi cùng nhau được kéo lại gần nhau trong không gian vector.
 - **Huấn luyện:** ở mỗi bước, mô hình phải cho sản phẩm thật ở bước sau (C) điểm cao hơn các sản phẩm "mẫu âm". Không thể so với cả `78.110` sản phẩm mỗi bước nên lấy `2.048` mẫu âm theo xác suất $\propto \text{độ phổ biến}^{0,5}$; sản phẩm phổ biến hay bị chọn làm mẫu âm hơn, vì đó là các "đối thủ khó".
 - **Hàm mất mát BPR-max:**
@@ -156,7 +156,7 @@ Hệ thống phải đưa ra Top-20 cho nhóm kế tiếp $g_4$. Giả sử th�
 - **Tầng 1 (truy hồi)** phải *nhanh* và *phủ rộng*: rút gọn `78.110` sản phẩm xuống khoảng `150` ứng viên.
 - **Tầng 2 (xếp hạng lại)** phải *chính xác*: xét kỹ từng ứng viên bằng nhiều đặc trưng. Làm việc này trên toàn bộ danh mục thì quá tốn kém.
 - **Hợp ba nguồn:** `Top-100 VSTAN ∪ Top-100 GRU4Rec ∪ sản phẩm trong tiền tố`. VSTAN mạnh ở ý định ngắn hạn, GRU4Rec phủ mọi truy vấn, còn sản phẩm trong tiền tố bắt các lượt quay lại (`42,61%` đích Test là sản phẩm đã có trong tiền tố).
-- **Trần độ phủ:** đích nằm trong tập ứng viên ở `78,46%` truy vấn `next` (`92,69%` ở `strong`). Đích không nằm trong tập ứng viên thì Tầng 2 không thể gợi ý được, nên đây là giới hạn trên của HR@20. HR@20 của Reranker (`0,6643`) còn cách trần này một khoảng.
+- **Trần độ phủ:** đích nằm trong tập ứng viên ở `78,46%` truy vấn `next` (`92,69%` ở `strong`). Đích không nằm trong tập ứng viên thì Tầng 2 không thể gợi ý được, nên đây là giới hạn trên của HR@20. HR@20 của Reranker (`0,6643`) còn cách trần này một khoảng. Cấu hình cuối nâng trần lên `81,54%` (`94,11%` ở `strong`) và đạt HR@20 `0,6963`.
 
 ### 4.6. Tầng 2: đặc trưng, CoCartGraph và LightGBM LambdaRank
 
@@ -214,11 +214,11 @@ Hệ thống phải đưa ra Top-20 cho nhóm kế tiếp $g_4$. Giả sử th�
 | Mốc cơ sở | Popularity trọng số `1:2:1` | Popularity đếm đều | Validation `0,0057` so với `0,0047`; mốc chuẩn trong các công bố, dùng làm lớp bù |
 | Họ láng giềng | **VSTAN** | SKNN, STAN; ItemKNN | Validation SKNN `0,4292` < STAN `0,4493` < VSTAN `0,4496`. STAN/VSTAN thêm trọng số vị trí, ưu tiên sản phẩm gần bước cuối của tiền tố. ItemKNN chỉ nhìn từng cặp sản phẩm, không nhìn cả phiên, nên bị loại sau giữa kỳ |
 | Trọng số hành vi cho VSTAN | Trọng số đều | `1:2:1`, `1:2:5`, `1:5:10` | Validation giảm còn `0,4493`, `0,4483`, `0,4472`: lượt thêm giỏ hiếm (`2,50%`) làm phép so khớp láng giềng kém ổn định |
-| Mô hình nơ-ron | **GRU4Rec** cài lại theo đủ tính năng chính thức | NARM, SR-GNN, Transformer (SASRec…) | Chưa thử các mạng khác. Chọn GRU4Rec vì là mốc nơ-ron được dùng trong các công bố đối chiếu trên RetailRocket, có bản chính thức của tác giả và danh sách tính năng cần có để cài lại đúng (Hidasi & Czapp 2023), và Ludewig et al. (2021) cho thấy các mạng phức tạp hơn không vượt rõ ràng nhóm KNN trên dữ liệu phiên |
+| Mô hình nơ-ron | **GRU4Rec** cài lại theo các tính năng chính của bản chính thức | NARM, SR-GNN, Transformer (SASRec…) | Chưa thử các mạng khác. Chọn GRU4Rec vì là mốc nơ-ron được dùng trong các công bố đối chiếu trên RetailRocket, có bản chính thức của tác giả và danh sách tính năng cần có để cài lại đúng (Hidasi & Czapp 2023), và Ludewig et al. (2021) cho thấy các mạng phức tạp hơn không vượt rõ ràng nhóm KNN trên dữ liệu phiên |
 | Hàm mất mát GRU4Rec | **BPR-max**, `2.048` mẫu âm | Hàm mất mát cặp đơn giản, không lấy mẫu âm khó | Danh mục `78.110` sản phẩm, đa số mẫu âm quá dễ; BPR-max dồn tín hiệu học vào mẫu âm khó, đúng cấu hình tác giả khuyến nghị. Validation `0,4574`, cao nhất Tầng 1 |
-| Kiến trúc | **Hai tầng** | Chỉ dùng một mô hình Tầng 1 | Một mô hình đơn không kết hợp được điểm mạnh của KNN, GRU4Rec và món lặp. Tính `29` đặc trưng cho cả `78.110` sản phẩm mỗi truy vấn thì quá tốn; Tầng 1 rút xuống `~150` ứng viên. Kết quả: `+0,0342` (`next`), `+0,0301` (`strong`) |
-| Nguồn ứng viên | VSTAN ∪ GRU4Rec ∪ tiền tố | Chỉ một nguồn | Hai nguồn bù nhau: VSTAN fallback `15,49%`, GRU4Rec `0,00%`; VSTAN mạnh ở `strong` và phiên dài, GRU4Rec mạnh ở phiên ngắn. Tiền tố bắt `42,61%` đích lặp. Hợp lại phủ `78,46%` đích `next`, `92,69%` đích `strong` (Validation) |
-| Tiền xử lý thêm trước khi học | Giữ nguyên dữ liệu | Gộp lượt xem lặp liền nhau; chỉ học `60`/`30`/`14` ngày gần nhất; bỏ phiên trên `50` bước | Validation: gộp lượt lặp làm `next` giảm nhẹ sau Reranker (`0,4950 → 0,4943`); VSTAN chỉ học `60` ngày giảm từ `0,4496` còn `0,4316`; bỏ phiên trên `50` bước không tăng (`0,4494`) |
+| Kiến trúc | **Hai tầng** | Chỉ dùng một mô hình Tầng 1 | Một mô hình đơn không kết hợp được điểm mạnh của KNN, GRU4Rec và món lặp. Tính `42` đặc trưng (bản nền `29`) cho cả `78.110` sản phẩm mỗi truy vấn thì quá tốn; Tầng 1 rút xuống khoảng `220` ứng viên (bản nền `~150`). Kết quả: `+0,0342` (`next`), `+0,0301` (`strong`) |
+| Nguồn ứng viên | VSTAN ∪ GRU4Rec ∪ tiền tố | Chỉ một nguồn | Hai nguồn bù nhau: VSTAN fallback `15,49%`, GRU4Rec `0,00%`; VSTAN mạnh ở `strong` và phiên dài, GRU4Rec mạnh ở phiên ngắn. Tiền tố bắt `42,61%` đích lặp. Hợp lại phủ `78,46%` đích `next`, `92,69%` đích `strong` (Validation); cấu hình cuối thêm ba nguồn, phủ `81,54%` và `94,11%` |
+| Tiền xử lý thêm trước khi học | Giữ nguyên dữ liệu | Gộp lượt xem lặp liền nhau; chỉ học `60`/`30`/`14` ngày gần nhất; bỏ phiên trên `50` bước | Các lượt thử trên Validation không cho thấy cải thiện rõ. Số liệu của các lượt thử này chưa được lưu trong `reports/` nên không trích ở đây |
 | Bộ xếp hạng Tầng 2 | **LightGBM LambdaRank** | Cộng điểm cố định cho món lặp (BOOST/REMIND của Latifi et al. 2021); trung bình điểm hai nguồn; phân loại từng sản phẩm độc lập | LambdaRank tối ưu trực tiếp NDCG@20 trên từng cặp ứng viên trong cùng truy vấn, tự học *khi nào* và *bao nhiêu* nên đẩy món lặp thay vì cộng một lượng cố định. Cây quyết định hợp với đặc trưng dạng bảng, khác thang đo, huấn luyện nhanh và đọc được Feature Gain. (Các phương án khác chỉ đối chiếu qua văn liệu, chưa chạy trong đồ án) |
 | Cách dùng tín hiệu hành vi | **Đặc trưng ở Tầng 2** | Đưa thẳng vào Tầng 1 | Tầng 2: `+0,0026` / `+0,0086`; Tầng 1: VSTAN trọng số hành vi giảm, GRU4Rec + embedding hành vi `−0,0006` / `−0,0068` |
 | Điểm Tầng 1 làm đặc trưng | Thứ hạng và `score_gap` | Điểm thô | Điểm thô đổi thang đo khi Tầng 1 học lại trên Train + Validation; khoảng cách tới điểm cao nhất của chính truy vấn ổn định khi chuyển sang Test |
@@ -260,5 +260,5 @@ Giả sử đích C nằm ở **hạng 3** trong danh sách 20:
 | STAN | SKNN có thêm trọng số cho bước gần đây, phiên gần đây và sản phẩm đứng gần nhau. |
 | VSTAN | STAN có thêm IDF để giảm ảnh hưởng của sản phẩm quá phổ biến; mạnh nhất họ KNN nhưng phải fallback `15,49%`. |
 | GRU4Rec (BPR-max) | Mạng hồi quy đọc chuỗi phiên, chấm điểm mọi sản phẩm; BPR-max tập trung phạt các mẫu âm khó. |
-| Reranker LightGBM | Hợp ứng viên từ hai mô hình, tính 29 đặc trưng và học xếp hạng trực tiếp theo NDCG@20. |
+| Reranker LightGBM (bản nền) | Hợp ứng viên từ hai mô hình, tính 29 đặc trưng và học xếp hạng trực tiếp theo NDCG@20. |
 | Reranker mở rộng (cấu hình cuối) | Thêm đồ thị đồng xem, GRU4Rec đa hành vi, tồn kho, nhịp phiên và các phiên trước của khách; giúp nhất ở món chưa có trong phiên. |

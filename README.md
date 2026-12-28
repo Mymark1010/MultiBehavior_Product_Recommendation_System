@@ -1,14 +1,14 @@
 # Hệ thống Gợi ý Theo Phiên Đa Hành vi trên Dữ liệu RetailRocket
 
 - **Kho lưu trữ:** `Mymark1010/MultiBehavior_Product_Recommendation_System`
-- **Giao thức thực nghiệm:** `configs/protocol.json` và phần bổ sung `configs/reranker_mo_rong.json` (đơn hạt giống `seed = 2026`, chốt cấu hình trước khi chấm Test)
+- **Giao thức thực nghiệm:** `configs/protocol.json` và phần bổ sung `configs/reranker_mo_rong.json` (kết quả báo cáo dùng `seed = 2026`, chốt cấu hình trước khi chấm Test; khi chọn Reranker mở rộng trên Validation có thử thêm seed `2027–2029`, xem `reports/10_reranker_mo_rong/chon_cau_hinh.json`)
 
 Đồ án xây dựng đường ống gợi ý sản phẩm theo phiên hai tầng trên dữ liệu **RetailRocket** (`2.755.641` sự kiện sạch: `96,68%` `view`, `2,50%` `addtocart`, `0,81%` `transaction` trên `1.761.675` phiên 30 phút):
 
 - **Tầng 1 (truy hồi):** hợp ứng viên từ VSTAN, GRU4Rec gốc, GRU4Rec đa hành vi, đồ thị đồng xem và các phiên trước của cùng người dùng (mỗi nguồn tối đa 100), cộng các sản phẩm đã có trong phiên.
 - **Tầng 2 (xếp hạng lại):** LightGBM LambdaRank với `42` đặc trưng (cấu hình cuối `full_signals`; bản nền `behavior_features` có `29`).
 
-Dữ liệu được kiểm soát rò rỉ nghiêm ngặt: gộp nhóm dấu thời gian, chia nguyên phiên `80/10/10` theo thời gian, tra thuộc tính *as-of*. Để đối chiếu trực tiếp với văn liệu chuẩn, nhóm lọc bỏ item hiếm (`< 5` lần trên Train, còn `78.110` sản phẩm), loại OOV (`0%`) và tắt lọc `available = 0`.
+Dữ liệu được kiểm soát rò rỉ nghiêm ngặt: gộp nhóm dấu thời gian, chia nguyên phiên `80/10/10` theo thời gian, tra thuộc tính *as-of*. Để đối chiếu trực tiếp với văn liệu chuẩn, giao thức lọc bỏ item hiếm (`< 5` lần trên Train, còn `78.110` sản phẩm), loại OOV (`0%`) và tắt lọc `available = 0`.
 
 Kết quả được trình bày theo **hai bài toán**:
 - **Bài toán 1 — sản phẩm tương tác kế tiếp (`next`)**
@@ -301,7 +301,8 @@ Project/
 │   └── Đánh giá.md                    # Kết quả theo 2 bài toán next/strong & đối chiếu 4 công bố
 ├── models/                            # Trọng số GRU4Rec (.pt) và booster LightGBM (.txt) do notebook 07–08, 10–11 tạo
 ├── notebooks/                         # 12 notebook (đã gỡ output)
-├── reports/                           # Kết quả JSON chính thức (01..11)
+├── reports/                           # Kết quả JSON chính thức (01..11) và hình của báo cáo (figures/)
+├── scripts/                           # ve_hinh_bao_cao.py: vẽ hình báo cáo từ metrics.json (cần thêm gói matplotlib)
 ├── src/rr/                            # Gói Python: data/, models/, eval/
 ├── tests/                             # 72 kiểm thử đơn vị
 ├── pyproject.toml                     # Khai báo gói rr và cấu hình pytest
